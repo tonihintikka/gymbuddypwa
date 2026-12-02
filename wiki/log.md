@@ -51,3 +51,7 @@ The header timer and the summary duration both use `formatElapsed(workout.date)`
 ## [2026-12-02] ingest | set form resets per exercise
 
 The set form is keyed by active index plus exercise id. Weight starts from the exercise's own last set, reps stay after logging, a range target is no longer put into the number input. Page: [workout-flow.md](workout-flow.md).
+
+## [2026-12-02] ingest | Last time row and shorter suggestion
+
+`findLastSessionForExercise` and `LastSessionRow` show the previous session of an exercise under its header. `useSetRecommendation` became `useExerciseHistory`. The suggestion message states only the action and names the source date when it comes from an older workout. Pages: [workout-flow.md](workout-flow.md), [rir-tracking.md](rir-tracking.md).

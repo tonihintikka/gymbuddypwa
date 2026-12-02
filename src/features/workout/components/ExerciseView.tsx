@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Exercise, LoggedExercise, ProgramExercise } from '../../../types/models';
 import { SetInputForm } from './SetInputForm';
 import { LoggedSetsList } from './LoggedSetsList';
-import { useSetRecommendation } from '../hooks/useSetRecommendation';
+import { useExerciseHistory } from '../hooks/useExerciseHistory';
+import { LastSessionRow } from './LastSessionRow';
 import { formatKg } from '../rir';
 import { setFormDefaults } from '../setFormDefaults';
 
@@ -28,7 +29,9 @@ export const ExerciseView = ({
   onLogSet,
   onDeleteSet
 }: ExerciseViewProps) => {
-  const recommendation = useSetRecommendation(exercise.id, programExercise?.targetRir);
+  const { lastSession, recommendation } = useExerciseHistory(exercise.id, programExercise?.targetRir);
+  // Tapping a set in the "Last time" row fills weight and reps. The nonce makes the same tap work twice.
+  const [pickedSet, setPickedSet] = useState<{ weight: number; reps: number; nonce: number } | null>(null);
   const [weightPresetNonce, setWeightPresetNonce] = useState(0);
   // Read once per mount. The parent gives ExerciseView a key per exercise, so this is the
   // state of the exercise when it was opened (for example weight 60 after going Back to it).
@@ -62,6 +65,13 @@ export const ExerciseView = ({
         )}
       </div>
 
+      {lastSession && (
+        <LastSessionRow
+          session={lastSession}
+          onPickSet={set => setPickedSet(prev => ({ weight: set.weight, reps: set.reps, nonce: (prev?.nonce ?? 0) + 1 }))}
+        />
+      )}
+
       {recommendation && (
         <div className="set-recommendation" role="status">
           <p>{recommendation.message}</p>
@@ -82,6 +92,7 @@ export const ExerciseView = ({
         weightPresetNonce={weightPresetNonce}
         initialWeight={defaults.weight}
         initialReps={defaults.reps}
+        pickedSet={pickedSet}
       />
 
       <LoggedSetsList

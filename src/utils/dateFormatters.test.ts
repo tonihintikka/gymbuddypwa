@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatElapsed } from './dateFormatters';
+import { formatDayMonth, formatElapsed, formatSessionDate } from './dateFormatters';
 
 describe('formatElapsed', () => {
   const start = new Date('2026-12-02T10:00:00.000Z');
@@ -20,5 +20,19 @@ describe('formatElapsed', () => {
 
   it('treats a start in the future as zero', () => {
     expect(formatElapsed(start, new Date('2026-12-02T09:59:00.000Z'))).toBe('00:00:00');
+  });
+});
+
+describe('formatSessionDate', () => {
+  const now = new Date(2026, 11, 2, 9, 0, 0); // 2 Dec 2026, local time
+
+  it('says Today and Yesterday by calendar day, not by 24-hour distance', () => {
+    expect(formatSessionDate(new Date(2026, 11, 2, 0, 5), now)).toBe('Today');
+    expect(formatSessionDate(new Date(2026, 11, 1, 23, 55), now)).toBe('Yesterday');
+  });
+
+  it('uses day and short month for older dates', () => {
+    expect(formatSessionDate(new Date(2026, 10, 12, 18, 0), now)).toBe('12 Nov');
+    expect(formatDayMonth(new Date(2026, 10, 5))).toBe('5 Nov');
   });
 });

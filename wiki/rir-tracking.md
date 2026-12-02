@@ -4,8 +4,9 @@ RIR means reps in reserve: how many more reps you could have done before you cou
 
 ## Source
 
-- [rir.ts](../src/features/workout/rir.ts) — `findLastSetWithRir`, `recommendFromLastRir`, `DEFAULT_WEIGHT_INCREMENT_KG` (2.5).
-- [useSetRecommendation](../src/features/workout/hooks/useSetRecommendation.ts)
+- [rir.ts](../src/features/workout/rir.ts) — `findLastSetWithRir`, `findLastSessionForExercise`, `recommendFromLastRir`, `DEFAULT_WEIGHT_INCREMENT_KG` (2.5).
+- [useExerciseHistory](../src/features/workout/hooks/useExerciseHistory.ts)
+- [LastSessionRow](../src/features/workout/components/LastSessionRow.tsx)
 - [SetInputForm](../src/features/workout/components/SetInputForm.tsx), [ExerciseView](../src/features/workout/components/ExerciseView.tsx)
 - [resolveProgramExercise](../src/features/workout/resolveProgramExercise.ts)
 - [usePrograms](../src/features/program/hooks/usePrograms.ts), [mergeProgramTargets](../src/features/program/mergeProgramTargets.ts)
@@ -56,7 +57,7 @@ Both fields are optional. Logs and programs saved before this change do not have
 | Surface | What you see |
 |---------|----------------|
 | Set logger (`SetInputForm`) | Buttons 0–5. Optional. A second tap clears the choice. Resets after each logged set. |
-| Active exercise (`ExerciseView`) | Target line includes `RIR n` when the template has `targetRir`. |
+| Active exercise (`ExerciseView`) | Target line includes `RIR n` when the template has `targetRir`. The Last time row shows `RIR n` on past sets that have it. |
 | Logged sets, summary, history | The number, or an en dash when it was not recorded. History edit is a 0–5 field. |
 | Program detail | Each exercise shows `RIR n`. Multi-day programs list days (the flat `exercises` array on `five-day-40plus` is empty, so the day list is what makes the targets visible). |
 | Day picker | Day card meta appends `RIR 2` or `RIR 2–3`. |
@@ -67,7 +68,7 @@ Adding an exercise to a flat program accepts an optional target RIR (`AddExercis
 
 ## Recommendation
 
-Pure functions in [rir.ts](../src/features/workout/rir.ts). [useSetRecommendation](../src/features/workout/hooks/useSetRecommendation.ts) reads `workoutLogs` and calls them. The in-progress workout is not saved yet, so today's sets do not change the hint.
+Pure functions in [rir.ts](../src/features/workout/rir.ts). [useExerciseHistory](../src/features/workout/hooks/useExerciseHistory.ts) reads `workoutLogs` and calls them. The in-progress workout lives in the `activeWorkout` settings record, not in `workoutLogs`, so today's sets do not change the hint or the row.
 
 1. Find the newest saved workout that contains this exercise and at least one set with `rir` in 0–5. Sessions that skipped RIR are ignored.
 2. Inside that session, use the last set that has an RIR.
@@ -82,6 +83,18 @@ Pure functions in [rir.ts](../src/features/workout/rir.ts). [useSetRecommendatio
 2.5 kg is one 1.25 kg plate per side. The logger is in kilograms, and that is the smallest usual barbell jump. A 5 kg jump is large for someone starting over: an RIR 3 set often becomes an RIR 0 set. The same step is used for every exercise, including dumbbells and bodyweight. It is a hint. "Use N kg" copies it into the weight field. The user can still type something else.
 
 No previous RIR means no banner.
+
+### Last time row
+
+`findLastSessionForExercise` returns the newest saved workout (by `date`) that has this exercise with at least one set, with the sets of every entry of that exercise in order (an exercise can appear twice in one workout). [LastSessionRow](../src/features/workout/components/LastSessionRow.tsx) prints them as `60×10 · 60×9 RIR 1 · 57.5×8`, with `RIR n` only on sets that have it. The row carries the numbers, so the suggestion only states the action:
+
+| Action | Message |
+|--------|---------|
+| ease-up | `Keep 60 kg and stop sooner (aim RIR 2–3).` |
+| keep | `Keep 60 kg.` |
+| increase | `Try 62.5 kg (+2.5 kg).` |
+
+When the last session had no RIR, the suggestion comes from an older workout and the message starts with the source: `Based on RIR 3 on 5 Nov. Try 62.5 kg (+2.5 kg).` Thresholds and the 2.5 kg step are unchanged.
 
 ## Seed and migration
 

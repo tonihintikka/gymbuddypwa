@@ -21,6 +21,8 @@ interface SetInputFormProps {
   /** Starting values. The parent remounts the form (key) for each exercise. */
   initialWeight?: string;
   initialReps?: string;
+  /** Weight and reps to copy into the form when `nonce` changes. */
+  pickedSet?: { weight: number; reps: number; nonce: number } | null;
 }
 
 export const SetInputForm = ({
@@ -30,6 +32,7 @@ export const SetInputForm = ({
   weightPresetNonce = 0,
   initialWeight = '',
   initialReps = singleTargetReps(programExercise?.targetReps),
+  pickedSet = null,
 }: SetInputFormProps) => {
   const [weight, setWeight] = useState(initialWeight);
   const [reps, setReps] = useState(initialReps);
@@ -42,6 +45,12 @@ export const SetInputForm = ({
     if (!weightPresetNonce || weightPreset == null || Number.isNaN(weightPreset)) return;
     setWeight(formatKg(weightPreset));
   }, [weightPresetNonce, weightPreset]);
+
+  useEffect(() => {
+    if (!pickedSet) return;
+    setWeight(formatKg(pickedSet.weight));
+    setReps(String(pickedSet.reps));
+  }, [pickedSet]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

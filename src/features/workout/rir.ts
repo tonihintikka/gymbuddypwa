@@ -6,7 +6,7 @@
  * for someone returning to training; it tends to turn an RIR 3 set into
  * an RIR 0 set. The number is a hint. The user still chooses the weight.
  */
-import { WorkoutLog } from '../../types/models';
+import { SetLog, WorkoutLog } from '../../types/models';
 
 export const DEFAULT_WEIGHT_INCREMENT_KG = 2.5;
 
@@ -25,6 +25,13 @@ export interface LastRirSet {
   rir: number;
   reps: number;
   workoutId: string;
+}
+
+/** Every set of one exercise in the newest saved workout that has it. */
+export interface LastSession {
+  workoutId: string;
+  date: Date;
+  sets: SetLog[];
 }
 
 export function formatKg(weight: number): string {
@@ -72,10 +79,44 @@ export function findLastSetWithRir(
   return null;
 }
 
+/**
+ * Newest saved workout (by date) that has this exercise with at least one set.
+ * If the exercise appears twice in that workout, the sets of both entries are
+ * joined in order. Entries with no sets do not count. Returns null when the
+ * exercise was never logged.
+ */
+export function findLastSessionForExercise(
+  logs: WorkoutLog[],
+  exerciseId: string,
+  options?: { excludeWorkoutId?: string },
+): LastSession | null {
+  const sorted = [...logs].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+
+  for (const log of sorted) {
+    if (options?.excludeWorkoutId && log.id === options.excludeWorkoutId) continue;
+    const sets = log.loggedExercises
+      .filter(entry => entry.exerciseId === exerciseId)
+      .flatMap(entry => entry.sets);
+    if (sets.length > 0) {
+      return { workoutId: log.id, date: new Date(log.date), sets };
+    }
+  }
+
+  return null;
+}
+
+/** `60×10`, or `60×9 RIR 1` when the set recorded RIR. */
+export function formatSetSummary(set: SetLog): string {
+  const base = `${formatKg(set.weight)}×${set.reps}`;
+  return typeof set.rir === 'number' && Number.isFinite(set.rir) ? `${base} RIR ${formatKg(set.rir)}` : base;
+}
+
 export function recommendFromLastRir(
   lastWeight: number,
   lastRir: number,
-  options?: { targetRir?: number; incrementKg?: number },
+  options?: { targetRir?: number; incrementKg?: number; sourceDateLabel?: string },
 ): SetRecommendation | null {
   if (!isLoggedRir(lastRir) || !Number.isFinite(lastWeight) || lastWeight < 0) {
     return null;
@@ -85,13 +126,17 @@ export function recommendFromLastRir(
   const weightLabel = `${formatKg(lastWeight)} kg`;
   const aim = options?.targetRir != null ? `RIR ${options.targetRir}` : 'RIR 2–3';
 
+  // The "Last time" row already shows what was lifted, so the message is only the action.
+  // When the RIR comes from an older workout than the row shows, say which one.
+  const basedOn = options?.sourceDateLabel ? `Based on RIR ${lastRir} on ${options.sourceDateLabel}. ` : '';
+
   if (lastRir <= 1) {
     return {
       action: 'ease-up',
       lastWeight,
       lastRir,
       suggestedWeight: lastWeight,
-      message: `Last time ${weightLabel} felt like RIR ${lastRir}. Keep ${weightLabel} and stop sooner (aim ${aim}).`,
+      message: `${basedOn}Keep ${weightLabel} and stop sooner (aim ${aim}).`,
     };
   }
 
@@ -102,7 +147,7 @@ export function recommendFromLastRir(
       lastWeight,
       lastRir,
       suggestedWeight,
-      message: `Last time ${weightLabel} was RIR ${lastRir}. Try ${formatKg(suggestedWeight)} kg (+${formatKg(increment)} kg).`,
+      message: `${basedOn}Try ${formatKg(suggestedWeight)} kg (+${formatKg(increment)} kg).`,
     };
   }
 
@@ -111,7 +156,7 @@ export function recommendFromLastRir(
     lastWeight,
     lastRir,
     suggestedWeight: lastWeight,
-    message: `Last time ${weightLabel} was RIR ${formatKg(lastRir)}. Keep ${weightLabel}.`,
+    message: `${basedOn}Keep ${weightLabel}.`,
   };
 }
 
