@@ -7,6 +7,13 @@ import '../../../../index.css';
 import '../../../../App.css';
 import '../Workout.css';
 
+describe('SetInputForm set number', () => {
+  it('numbers the button after the set being logged', () => {
+    render(<SetInputForm onLogSet={vi.fn()} setNumber={3} />);
+    expect(screen.getByRole('button', { name: 'Log set 3' })).toBeInTheDocument();
+  });
+});
+
 describe('SetInputForm RIR', () => {
   it('logs a set without RIR when the picker is left empty', () => {
     const onLogSet = vi.fn();
@@ -14,7 +21,7 @@ describe('SetInputForm RIR', () => {
 
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '40' } });
     fireEvent.change(screen.getByLabelText('Reps'), { target: { value: '8' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Log Set' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set 1' }));
 
     expect(onLogSet).toHaveBeenCalledWith(40, 8, false, false, false, undefined);
   });
@@ -34,7 +41,7 @@ describe('SetInputForm RIR', () => {
     expect(screen.getByRole('button', { name: 'RIR 2' })).toHaveAttribute('aria-pressed', 'false');
 
     fireEvent.click(screen.getByRole('button', { name: 'RIR 2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Log Set' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log set 1' }));
 
     expect(onLogSet).toHaveBeenCalledWith(40, 8, false, false, false, 2);
   });
@@ -42,7 +49,7 @@ describe('SetInputForm RIR', () => {
   it('keeps Log Set inside the form box (border-box, not wider than the inputs)', () => {
     const { container } = render(<SetInputForm onLogSet={vi.fn()} />);
     const form = container.querySelector('.set-input-form') as HTMLElement;
-    const button = screen.getByRole('button', { name: 'Log Set' }) as HTMLButtonElement;
+    const button = screen.getByRole('button', { name: 'Log set 1' }) as HTMLButtonElement;
     const weight = screen.getByLabelText('Weight') as HTMLInputElement;
 
     expect(getComputedStyle(button).boxSizing).toBe('border-box');

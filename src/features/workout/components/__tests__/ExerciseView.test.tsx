@@ -83,3 +83,51 @@ describe('ExerciseView last session', () => {
     expect(screen.getByLabelText('Reps')).toHaveValue(10);
   });
 });
+
+describe('ExerciseView set progress', () => {
+  const sets = (n: number) => Array.from({ length: n }, () => ({ weight: 60, reps: 8 }));
+  const renderWith = (done: number, targetSets = 3) =>
+    render(
+      <ExerciseView
+        exercise={{ id: 'squat', name: 'Squat', isCustom: false }}
+        loggedExercise={{ exerciseId: 'squat', sets: sets(done) }}
+        programExercise={{ exerciseId: 'squat', targetSets, targetReps: '8-12', targetRir: 3 }}
+        onLogSet={vi.fn()}
+      />,
+    );
+
+  beforeEach(() => {
+    db.items = [];
+  });
+
+  it('counts the logged sets against the target and keeps the reps and RIR targets', () => {
+    const { container } = renderWith(2);
+    const line = container.querySelector('.exercise-targets') as HTMLElement;
+    expect(line.textContent).toContain('2 of 3 sets');
+    expect(line.textContent).toContain('8-12 reps');
+    expect(line.textContent).toContain('RIR 3');
+    expect(line.textContent).not.toContain('Target:');
+    expect(container.querySelector('.target-sets-done')).toBeNull();
+  });
+
+  it('numbers the Log set button after the set being logged', () => {
+    renderWith(2);
+    expect(screen.getByRole('button', { name: 'Log set 3' })).toBeInTheDocument();
+  });
+
+  it('marks the target as done at the count and when more sets are logged', () => {
+    const { container, unmount } = renderWith(3);
+    expect(container.querySelector('.target-sets-done')?.textContent).toContain('✓');
+    expect(container.querySelector('.target-sets-done')?.textContent).toContain('3 of 3 sets');
+    unmount();
+
+    const over = renderWith(4);
+    expect(over.container.querySelector('.target-sets-done')?.textContent).toContain('4 of 3 sets');
+    expect(screen.getByRole('button', { name: 'Log set 5' })).toBeInTheDocument();
+  });
+
+  it('uses the singular for a target of one set', () => {
+    const { container } = renderWith(0, 1);
+    expect(container.querySelector('.target-sets')?.textContent).toBe('0 of 1 set');
+  });
+});

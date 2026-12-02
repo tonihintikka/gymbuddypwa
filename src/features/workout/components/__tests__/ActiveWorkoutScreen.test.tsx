@@ -99,7 +99,7 @@ describe('ActiveWorkoutScreen set form per exercise', () => {
   const logSet = (weight: string, reps: string) => {
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: weight } });
     fireEvent.change(screen.getByLabelText('Reps'), { target: { value: reps } });
-    fireEvent.click(screen.getByRole('button', { name: 'Log Set' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Log set \d+$/ }));
   };
 
   it('does not carry the weight to the next exercise and restores it on the way back', () => {

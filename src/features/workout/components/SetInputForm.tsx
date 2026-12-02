@@ -23,6 +23,8 @@ interface SetInputFormProps {
   initialReps?: string;
   /** Weight and reps to copy into the form when `nonce` changes. */
   pickedSet?: { weight: number; reps: number; nonce: number } | null;
+  /** Number of the set being logged (sets already logged + 1). */
+  setNumber?: number;
 }
 
 export const SetInputForm = ({
@@ -33,6 +35,7 @@ export const SetInputForm = ({
   initialWeight = '',
   initialReps = singleTargetReps(programExercise?.targetReps),
   pickedSet = null,
+  setNumber = 1,
 }: SetInputFormProps) => {
   const [weight, setWeight] = useState(initialWeight);
   const [reps, setReps] = useState(initialReps);
@@ -173,7 +176,7 @@ export const SetInputForm = ({
         className="log-set-btn"
         disabled={!weight || !reps}
       >
-        Log Set
+        Log set {setNumber}
       </button>
     </form>
   );

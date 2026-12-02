@@ -29,6 +29,8 @@ export const ExerciseView = ({
   onLogSet,
   onDeleteSet
 }: ExerciseViewProps) => {
+  const loggedCount = loggedExercise.sets.length;
+  const setsDone = !!programExercise?.targetSets && loggedCount >= programExercise.targetSets;
   const { lastSession, recommendation } = useExerciseHistory(exercise.id, programExercise?.targetRir);
   // Tapping a set in the "Last time" row fills weight and reps. The nonce makes the same tap work twice.
   const [pickedSet, setPickedSet] = useState<{ weight: number; reps: number; nonce: number } | null>(null);
@@ -44,8 +46,10 @@ export const ExerciseView = ({
         {programExercise && (
           <div className="exercise-targets">
             {programExercise.targetSets && (
-              <span className="target-sets">
-                Target: {programExercise.targetSets} {programExercise.targetSets === 1 ? 'set' : 'sets'}
+              <span className={`target-sets${setsDone ? ' target-sets-done' : ''}`}>
+                {setsDone && <span aria-hidden="true">✓ </span>}
+                {loggedCount} of {programExercise.targetSets} {programExercise.targetSets === 1 ? 'set' : 'sets'}
+                {setsDone && <span className="visually-hidden"> (done)</span>}
               </span>
             )}
             {programExercise.targetReps && (
@@ -93,6 +97,7 @@ export const ExerciseView = ({
         initialWeight={defaults.weight}
         initialReps={defaults.reps}
         pickedSet={pickedSet}
+        setNumber={loggedCount + 1}
       />
 
       <LoggedSetsList

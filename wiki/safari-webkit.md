@@ -14,7 +14,7 @@ The reset is one declaration block. Longhands after `all: unset` in that block a
 - `-webkit-appearance: none` and `appearance: none`
 - `min-width: 0` and `max-width: 100%`
 
-Log Set does not use `width: 100%`. `.set-input-form` is a column flex container. The button is `align-self: stretch` with horizontal padding `0`, so a content-box button still ends on the form's content edge, the same left and right inset as the Weight and Reps fields. Add Exercise under the card uses the same stretch.
+The button label is `Log set N` (the set being logged); the layout rules are the same. Log Set does not use `width: 100%`. `.set-input-form` is a column flex container. The button is `align-self: stretch` with horizontal padding `0`, so a content-box button still ends on the form's content edge, the same left and right inset as the Weight and Reps fields. Add Exercise under the card uses the same stretch.
 
 ## Bottom nav
 

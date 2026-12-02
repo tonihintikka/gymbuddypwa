@@ -9,6 +9,7 @@ All notable changes to GymTrack PWA are documented here.
 - A "Last time" row under the exercise header: the date and every set (with RIR where logged) of the previous saved workout. Tapping a set fills the form.
 
 ### Changed
+- The target line shows progress (`2 of 3 sets`, with a check mark at the target) and the button says `Log set 3`.
 - The RIR suggestion is shorter ("Try 62.5 kg (+2.5 kg).") because the row shows the numbers. When it comes from an older workout it names the date.
 - The set form starts fresh on each exercise: the weight from the previous exercise is no longer carried over, reps stay after logging a set, and a rep range such as 8-12 is shown as a placeholder instead of being put into the number field. Weight and reps ask for the decimal and numeric keyboards.
 - The workout timer counts from the workout's start time. It no longer restarts after a tab switch, and the header and the summary use the same duration.
