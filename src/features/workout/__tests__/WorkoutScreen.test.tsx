@@ -8,6 +8,7 @@ import { usePrograms } from '../../program/hooks/usePrograms';
 import { useExercises } from '../../exercise/hooks/useExercises';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { Exercise, Program, WorkoutLog } from '../../../types/models'; // Import types
+import { holdUpdates, markUpdateReady, releaseUpdates, resetPwaUpdateForTests, setUpdateApplier } from '../../../pwaUpdate';
 
 // Mock the hooks
 vi.mock('../../program/hooks/usePrograms', () => ({
@@ -291,6 +292,29 @@ describe('WorkoutScreen', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent('Could not save. Your sets are still here. Try again.');
       expect(screen.queryByText(/workout complete!/i)).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Save workout' })).toBeEnabled();
+    });
+
+    it('keeps a waiting update from reloading between the save and the summary', async () => {
+      // Found in an installed iOS PWA: App releases its 'active-workout' hold as soon as
+      // finishWorkout clears the workout, one render before the summary hold existed.
+      resetPwaUpdateForTests();
+      const applyUpdate = vi.fn();
+      setUpdateApplier(applyUpdate);
+      holdUpdates('active-workout');
+      markUpdateReady();
+      finishWorkoutMock.mockImplementationOnce(async () => {
+        releaseUpdates('active-workout');
+        return true;
+      });
+      providerProps.currentWorkout = workoutWithSet;
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByText(/finish workout/i));
+      fireEvent.click(screen.getByRole('button', { name: 'Save workout' }));
+
+      expect(await screen.findByText(/workout complete!/i)).toBeInTheDocument();
+      expect(applyUpdate).not.toHaveBeenCalled();
+      resetPwaUpdateForTests();
     });
   });
 

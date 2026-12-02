@@ -108,11 +108,11 @@ describe('ActiveWorkoutScreen set form per exercise', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Bench Press' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Weight')).toHaveValue(null);
+    expect(screen.getByLabelText('Weight')).toHaveValue('');
     expect(screen.getByLabelText('Reps')).toHaveValue(5); // single-number target
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-    expect(screen.getByLabelText('Weight')).toHaveValue(60);
+    expect(screen.getByLabelText('Weight')).toHaveValue('60');
   });
 
   it('keeps the logged reps after logging and leaves a range target empty on the first set', () => {
@@ -122,7 +122,7 @@ describe('ActiveWorkoutScreen set form per exercise', () => {
 
     logSet('60', '10');
     expect(screen.getByLabelText('Reps')).toHaveValue(10);
-    expect(screen.getByLabelText('Weight')).toHaveValue(60);
+    expect(screen.getByLabelText('Weight')).toHaveValue('60');
   });
 
   it('asks for the right mobile keyboards', () => {

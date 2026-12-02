@@ -123,7 +123,7 @@ export const WorkoutDetailView = ({
                         <td>{setIndex + 1}</td>
                         <td>
                           {isEditing ? (
-                            <input type="number" value={set.weight} onChange={(e) => handleSetChange(exerciseIndex, setIndex, 'weight', parseInt(e.target.value))}/>
+                            <input type="number" step="any" inputMode="decimal" value={set.weight} onChange={(e) => handleSetChange(exerciseIndex, setIndex, 'weight', parseFloat(e.target.value))}/>
                           ) : (
                             `${set.weight} kg`
                           )}

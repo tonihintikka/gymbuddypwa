@@ -14,6 +14,28 @@ describe('SetInputForm set number', () => {
   });
 });
 
+describe('SetInputForm weight', () => {
+  it('accepts a comma as the decimal separator', () => {
+    const onLogSet = vi.fn();
+    render(<SetInputForm onLogSet={onLogSet} />);
+
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '62,5' } });
+    fireEvent.change(screen.getByLabelText('Reps'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log set 1' }));
+
+    expect(onLogSet).toHaveBeenCalledWith(62.5, 8, false, false, false, undefined);
+  });
+
+  it('disables Log set while the weight is not a number yet', () => {
+    render(<SetInputForm onLogSet={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '62,' } });
+    fireEvent.change(screen.getByLabelText('Reps'), { target: { value: '8' } });
+
+    expect(screen.getByRole('button', { name: 'Log set 1' })).toBeDisabled();
+  });
+});
+
 describe('SetInputForm RIR', () => {
   it('logs a set without RIR when the picker is left empty', () => {
     const onLogSet = vi.fn();

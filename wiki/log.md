@@ -59,3 +59,7 @@ The set form is keyed by active index plus exercise id. Weight starts from the e
 ## [2026-12-02] ingest | set progress against the target
 
 The target line reads `2 of 3 sets` with a check mark at the target, and the button reads `Log set N`. Page: [workout-flow.md](workout-flow.md).
+
+## [2026-12-02] fix | decimal comma and the summary after an update
+
+Found in an installed PWA in the iOS simulator. "12,5" in the weight field did nothing, because WebKit rejects a comma in a number input and the decimal keypad on a comma region offers only ",". The weight field is now text and `parseWeightInput` accepts both separators. History edit parsed the weight with `parseInt`; it now uses `parseFloat`. Separately, a waiting service worker reloaded the page right after Save, so the summary never showed; `handleSaveWorkout` now holds updates before it saves. Pages: [workout-flow.md](workout-flow.md), [pwa.md](pwa.md).

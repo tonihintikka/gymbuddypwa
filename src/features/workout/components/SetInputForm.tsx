@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ProgramExercise } from '../../../types/models';
 import { formatKg } from '../rir';
 import { singleTargetReps } from '../setFormDefaults';
+import { parseWeightInput } from '../parseWeight';
 
 const RIR_VALUES = [0, 1, 2, 3, 4, 5] as const;
 
@@ -58,10 +59,10 @@ export const SetInputForm = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const weightNum = parseFloat(weight);
+    const weightNum = parseWeightInput(weight);
     const repsNum = parseInt(reps.toString(), 10);
 
-    if (isNaN(weightNum) || isNaN(repsNum) || weightNum < 0 || repsNum <= 0) {
+    if (weightNum === null || isNaN(repsNum) || repsNum <= 0) {
       return;
     }
 
@@ -81,10 +82,11 @@ export const SetInputForm = ({
           <label htmlFor="weight">Weight</label>
           <input
             id="weight"
-            type="number"
+            // Text, not number: WebKit rejects "62,5" in a number input and blocks the
+            // submit without a message. The decimal keypad on a comma region has only ",".
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="0.5"
+            autoComplete="off"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
             placeholder="kg"
@@ -174,7 +176,7 @@ export const SetInputForm = ({
       <button
         type="submit"
         className="log-set-btn"
-        disabled={!weight || !reps}
+        disabled={parseWeightInput(weight) === null || !reps}
       >
         Log set {setNumber}
       </button>

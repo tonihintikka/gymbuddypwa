@@ -48,7 +48,7 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
   - Weight: the last set already logged for this exercise in the workout, else empty. Nothing carries over from the previous exercise.
   - Reps: the last logged set's reps, else `targetReps` when it is a single number ("5"). A range ("8-12") leaves the field empty and stays as the placeholder, because a range cannot go into a `type="number"` input.
   - After Log Set, weight and reps stay (people usually repeat). RIR and the Failure/Paused/Slow Eccentric boxes reset.
-  - Weight has `inputMode="decimal"`, reps `inputMode="numeric"`.
+  - Weight is `type="text"` with `inputMode="decimal"`, parsed by [parseWeightInput](../src/features/workout/parseWeight.ts), which accepts `62,5` and `62.5`. On a comma region the iOS decimal keypad has only ",", and WebKit rejects "62,5" in a number input and silently blocks the submit. Log set stays disabled until the weight parses. Reps keep `type="number"` with `inputMode="numeric"`.
 - The target line shows progress, not just the target: `2 of 3 sets` (when the template has `targetSets`), followed by the reps and RIR targets. At the target it gets a check mark and the success colour (`target-sets-done`). More sets can still be logged and the count keeps going (`4 of 3 sets`).
 - The button reads `Log set N`, where N is the number of the set being logged. The navigation keeps `1 / 7`.
 - [Log Set](../src/features/workout/components/SetInputForm.tsx) stretches to the form's content box (`align-self: stretch`, no horizontal padding, no `width: 100%`). WebKit still overflows a content-box button that is `width: 100%` plus padding. See [Safari and WebKit](safari-webkit.md).

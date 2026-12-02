@@ -108,9 +108,14 @@ export const WorkoutScreen = () => {
 
     setIsSaving(true);
     setSaveError(null);
+    // Hold before saving. finishWorkout clears the workout, which releases App's
+    // 'active-workout' hold one render before the summary effect above takes over.
+    // Without this, a waiting update reloads the page and the summary never shows.
+    holdUpdates('workout-summary');
     const saved = await finishWorkout();
     setIsSaving(false);
     if (!saved) {
+      releaseUpdates('workout-summary');
       // Stay on the active screen. The workout and the stored copy are untouched.
       setSaveError('Could not save. Your sets are still here. Try again.');
       return;

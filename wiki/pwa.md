@@ -15,7 +15,7 @@ Important settings:
 
 ### Updates while training
 
-[pwaUpdate](../src/pwaUpdate.ts) keeps a set of holds. [App](../src/App.tsx) holds `active-workout` while a workout exists, and [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) holds `workout-summary` while the summary (and the save-as-program offer) is open. When `onNeedRefresh` fires and no hold is set, the update applies at once. Otherwise it applies when the last hold is released, which means after Finish and Done, or after Discard. The active workout itself survives a reload (see [workout flow](workout-flow.md)); the summary does not.
+[pwaUpdate](../src/pwaUpdate.ts) keeps a set of holds. [App](../src/App.tsx) holds `active-workout` while a workout exists, and [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) holds `workout-summary` while the summary (and the save-as-program offer) is open. `handleSaveWorkout` sets that hold before it calls `finishWorkout`: clearing the workout releases `active-workout` one render before the summary exists, and without the early hold a waiting update reloaded the page straight after Save (seen in an installed iOS PWA, 2026-12-02). A failed save releases it again. When `onNeedRefresh` fires and no hold is set, the update applies at once. Otherwise it applies when the last hold is released, which means after Finish and Done, or after Discard. The active workout itself survives a reload (see [workout flow](workout-flow.md)); the summary does not.
 
 An installed iOS PWA still picks up new versions without being removed from the home screen: `registration.update()` runs on load, on `visibilitychange` and hourly, and the waiting worker is applied from the start screen.
 

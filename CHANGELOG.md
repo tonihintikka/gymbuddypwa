@@ -4,6 +4,10 @@ All notable changes to GymTrack PWA are documented here.
 
 ## 2026-12-02
 
+### Fixed
+- A weight typed with a decimal comma (62,5) is accepted. Before, an iPhone with a comma region could not log any decimal weight: the button did nothing and showed no message. Editing a weight in History no longer drops the decimals.
+- The workout summary shows after Save even when an app update is waiting. The update now applies after Done.
+
 ### Added
 - An unfinished workout survives a reload. It is stored in the `settings` store as `activeWorkout`, restored at start (the Workout tab opens), and deleted after Finish. It never appears in History or Progress.
 - A "Last time" row under the exercise header: the date and every set (with RIR where logged) of the previous saved workout. Tapping a set fills the form.

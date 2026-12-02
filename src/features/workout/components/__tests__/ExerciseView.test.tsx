@@ -75,11 +75,11 @@ describe('ExerciseView last session', () => {
     renderView();
 
     fireEvent.click(screen.getByRole('button', { name: '57.5×8' }));
-    expect(screen.getByLabelText('Weight')).toHaveValue(57.5);
+    expect(screen.getByLabelText('Weight')).toHaveValue('57.5');
     expect(screen.getByLabelText('Reps')).toHaveValue(8);
 
     fireEvent.click(screen.getByRole('button', { name: '60×10' }));
-    expect(screen.getByLabelText('Weight')).toHaveValue(60);
+    expect(screen.getByLabelText('Weight')).toHaveValue('60');
     expect(screen.getByLabelText('Reps')).toHaveValue(10);
   });
 });
