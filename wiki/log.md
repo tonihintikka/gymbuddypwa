@@ -67,3 +67,7 @@ Found in an installed PWA in the iOS simulator. "12,5" in the weight field did n
 ## [2026-12-02] ingest | active program is derived
 
 `findActiveProgram` returns the program of the newest saved workout that has a `programId`, or `null`. Nothing is stored. Page: [workout-flow.md](workout-flow.md).
+
+## [2026-12-02] ingest | start screen opens on the active program, day preview
+
+`WorkoutStartScreen` shows the active program's days as expandable cards. The header toggles a preview (`formatProgramExerciseLine`), only the Start button starts. "Show all programs" opens the old list. `usePrograms` and `useExercises` expose `reload`. The old separate day picker state remains only for multi-day programs chosen from the full list. Page: [workout-flow.md](workout-flow.md).

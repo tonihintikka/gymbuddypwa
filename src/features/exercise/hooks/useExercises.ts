@@ -95,6 +95,7 @@ export function useExercises() {
     items: customExercises, 
     loading, 
     error, 
+    loadItems,
     saveItem, 
     deleteItem 
   } = useIndexedDB<Exercise>(STORES.EXERCISES);
@@ -140,5 +141,6 @@ export function useExercises() {
     error,
     addExercise,
     removeExercise,
+    reload: loadItems,
   };
 }

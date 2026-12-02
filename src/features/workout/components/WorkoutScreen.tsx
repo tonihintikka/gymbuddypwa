@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useWorkoutContext } from '../context/WorkoutContext';
 import { usePrograms } from '../../program/hooks/usePrograms';
 import { useExercises } from '../../exercise/hooks/useExercises';
@@ -8,6 +8,7 @@ import { WorkoutSummary } from './WorkoutSummary';
 import { FinishWorkoutDialog } from './FinishWorkoutDialog';
 import { AddExerciseToWorkoutDialog } from './AddExerciseToWorkoutDialog';
 import { SaveWorkoutAsProgramDialog } from './SaveWorkoutAsProgramDialog';
+import { findActiveProgram } from '../activeProgram';
 import { SetLog, WorkoutLog, LoggedExercise } from '../../../types/models';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { formatElapsed } from '../../../utils/dateFormatters';
@@ -29,9 +30,9 @@ export const WorkoutScreen = () => {
     discardWorkout,
   } = useWorkoutContext();
 
-  const { programs, createProgram, addExerciseToProgram } = usePrograms();
-  const { exercises } = useExercises();
-  const { loadItems: refreshPrograms } = useIndexedDB(STORES.PROGRAMS);
+  const { programs, loading: programsLoading, createProgram, addExerciseToProgram, reload: reloadPrograms } = usePrograms();
+  const { exercises, loading: exercisesLoading, reload: reloadExercises } = useExercises();
+  const { items: workoutLogs, loading: logsLoading, loadItems: reloadLogs } = useIndexedDB<WorkoutLog>(STORES.WORKOUT_LOGS);
 
   const [workoutComplete, setWorkoutComplete] = useState(false);
   const [workoutDuration, setWorkoutDuration] = useState('00:00:00');
@@ -45,10 +46,13 @@ export const WorkoutScreen = () => {
 
   // Program and "empty workout" come from the workout itself, so they survive a restore.
   const sourceWorkout = currentWorkout ?? completedWorkout;
-  const activeProgram = sourceWorkout?.programId ?? null;
+  const workoutProgramId = sourceWorkout?.programId ?? null;
   const isEmptyWorkout = !!sourceWorkout && !sourceWorkout.programId;
 
-  const programObject = activeProgram ? programs.find(p => p.id === activeProgram) : null;
+  const programObject = workoutProgramId ? programs.find(p => p.id === workoutProgramId) : null;
+
+  // Derived from the saved workouts each time the start screen shows. Nothing is stored.
+  const activeProgram = useMemo(() => findActiveProgram(workoutLogs, programs), [workoutLogs, programs]);
 
   // The summary and the save-as-program offer are lost on reload, so no update until they are closed.
   useEffect(() => {
@@ -59,9 +63,11 @@ export const WorkoutScreen = () => {
 
   useEffect(() => {
     if (!currentWorkout && !workoutComplete) {
-      refreshPrograms();
+      reloadPrograms();
+      reloadExercises();
+      reloadLogs();
     }
-  }, [currentWorkout, workoutComplete, refreshPrograms]);
+  }, [currentWorkout, workoutComplete, reloadPrograms, reloadExercises, reloadLogs]);
 
   const handleStartProgram = async (programId: string, dayId?: string) => {
     await startProgramWorkout(programId, dayId);
@@ -124,6 +130,8 @@ export const WorkoutScreen = () => {
     setCompletedWorkout({ ...currentWorkout });
     setIsFinishDialogOpen(false);
     setWorkoutComplete(true);
+    // The saved workout may change the active program. Have it ready before the summary closes.
+    reloadLogs();
   };
 
   const handleDiscardWorkout = async () => {
@@ -142,7 +150,7 @@ export const WorkoutScreen = () => {
   const resetWorkoutStates = () => {
     setWorkoutComplete(false);
     setCompletedWorkout(null);
-    refreshPrograms();
+    reloadPrograms();
   };
 
   const handleSaveAsProgram = async (programName: string, loggedExercises: LoggedExercise[]) => {
@@ -152,7 +160,7 @@ export const WorkoutScreen = () => {
         for (const loggedExercise of loggedExercises) {
           await addExerciseToProgram(newProgram.id, loggedExercise.exerciseId, loggedExercise.sets.length, loggedExercise.sets[0]?.reps.toString());
         }
-        await refreshPrograms();
+        await reloadPrograms();
       }
       setIsSaveAsProgramDialogOpen(false);
       resetWorkoutStates();
@@ -224,6 +232,9 @@ export const WorkoutScreen = () => {
   return (
     <WorkoutStartScreen
       programs={programs}
+      activeProgram={activeProgram}
+      exercises={exercises}
+      loading={programsLoading || logsLoading || exercisesLoading}
       onStartProgram={handleStartProgram}
       onStartEmpty={handleStartEmpty}
     />

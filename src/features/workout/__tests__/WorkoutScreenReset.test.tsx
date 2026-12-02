@@ -82,6 +82,7 @@ describe('WorkoutScreen', () => {
       addExerciseToProgram: mockAddExerciseToProgram,
       deleteProgram: vi.fn(),
       removeExerciseFromProgram: vi.fn(),
+      reload: vi.fn(),
     });
 
     // Setup exercises hook mock
@@ -96,6 +97,7 @@ describe('WorkoutScreen', () => {
       error: null,
       addExercise: vi.fn(),
       removeExercise: vi.fn(),
+      reload: vi.fn(),
     });
 
     // Setup DB hook mock

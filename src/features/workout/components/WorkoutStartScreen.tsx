@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Program } from '../../../types/models';
-import { formatTargetRirRange } from '../rir';
+import { Exercise, Program } from '../../../types/models';
+import { DayCard } from './DayCard';
 
 interface WorkoutStartScreenProps {
   programs: Program[];
+  /** The program of the newest saved workout, or null. See findActiveProgram. */
+  activeProgram: Program | null;
+  exercises: Exercise[];
   onStartProgram: (programId: string, dayId?: string) => void;
   onStartEmpty: () => void;
   loading?: boolean;
@@ -11,11 +14,15 @@ interface WorkoutStartScreenProps {
 
 export const WorkoutStartScreen = ({
   programs,
+  activeProgram,
+  exercises,
   onStartProgram,
   onStartEmpty,
   loading = false,
 }: WorkoutStartScreenProps) => {
   const [filter, setFilter] = useState('');
+  // Local on purpose: reloading or leaving the tab returns to the active-program view.
+  const [showAll, setShowAll] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
 
   const filteredPrograms = programs.filter(program =>
@@ -26,15 +33,62 @@ export const WorkoutStartScreen = ({
     return <div className="loading">Loading programs...</div>;
   }
 
-  // Day selection view – larger cards, clearer hierarchy
+  const emptyButton = (
+    <button className="start-empty-workout-btn" onClick={onStartEmpty}>
+      Start empty workout
+    </button>
+  );
+
+  // Active-program view: the program's days, expandable, with Start on each.
+  if (activeProgram && !showAll) {
+    const days = activeProgram.days && activeProgram.days.length > 0 ? activeProgram.days : null;
+    return (
+      <div className="workout-start-screen">
+        <div className="workout-start-header">
+          <h2>{activeProgram.name}</h2>
+          {activeProgram.description && <p className="day-select-subtitle">{activeProgram.description}</p>}
+        </div>
+
+        <ul className="day-list">
+          {days ? (
+            days.map(day => (
+              <DayCard
+                key={day.id}
+                name={day.name}
+                description={day.description}
+                exercises={day.exercises}
+                catalog={exercises}
+                onStart={() => onStartProgram(activeProgram.id, day.id)}
+              />
+            ))
+          ) : (
+            <DayCard
+              name="All exercises"
+              exercises={activeProgram.exercises}
+              catalog={exercises}
+              showNotes
+              onStart={() => onStartProgram(activeProgram.id)}
+            />
+          )}
+        </ul>
+
+        <div className="start-screen-links">
+          <button type="button" className="text-link" onClick={() => setShowAll(true)}>
+            Show all programs
+          </button>
+        </div>
+
+        <div className="start-screen-empty">{emptyButton}</div>
+      </div>
+    );
+  }
+
+  // Day picker for a multi-day program chosen from the full list.
   if (selectedProgram && selectedProgram.days && selectedProgram.days.length > 0) {
     return (
       <div className="workout-start-screen">
         <div className="workout-start-header">
-          <button
-            className="back-button"
-            onClick={() => setSelectedProgram(null)}
-          >
+          <button className="back-button" onClick={() => setSelectedProgram(null)}>
             ← Back
           </button>
           <h2>{selectedProgram.name}</h2>
@@ -42,51 +96,32 @@ export const WorkoutStartScreen = ({
         </div>
 
         <ul className="day-list">
-          {selectedProgram.days.map(day => {
-            const rirLabel = formatTargetRirRange(day.exercises);
-            return (
-            <li
+          {selectedProgram.days.map(day => (
+            <DayCard
               key={day.id}
-              className="day-card"
-              onClick={() => onStartProgram(selectedProgram.id, day.id)}
-            >
-              <div className="day-card-info">
-                <span className="day-card-name">{day.name}</span>
-                {day.description && (
-                  <span className="day-card-description">{day.description}</span>
-                )}
-                <span className="day-card-meta">
-                  {day.exercises.length} {day.exercises.length === 1 ? 'exercise' : 'exercises'}
-                  {rirLabel ? ` · ${rirLabel}` : ''}
-                </span>
-              </div>
-              <button
-                className="start-day-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onStartProgram(selectedProgram.id, day.id);
-                }}
-              >
-                Start Day
-              </button>
-            </li>
-            );
-          })}
+              name={day.name}
+              description={day.description}
+              exercises={day.exercises}
+              catalog={exercises}
+              onStart={() => onStartProgram(selectedProgram.id, day.id)}
+            />
+          ))}
         </ul>
       </div>
     );
   }
 
+  // Full list: the start screen when there is no active program.
   return (
     <div className="workout-start-screen">
       <div className="workout-start-header">
+        {activeProgram && (
+          <button type="button" className="back-button" onClick={() => setShowAll(false)}>
+            Back to {activeProgram.name}
+          </button>
+        )}
         <h2>Start Workout</h2>
-        <button
-          className="start-empty-workout-btn"
-          onClick={onStartEmpty}
-        >
-          Start Empty Workout
-        </button>
+        {emptyButton}
       </div>
 
       <div className="workout-program-section">

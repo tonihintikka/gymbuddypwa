@@ -14,21 +14,32 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - [setFormDefaults](../src/features/workout/setFormDefaults.ts)
 - [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts)
 - [pwaUpdate](../src/pwaUpdate.ts)
+- [DayCard](../src/features/workout/components/DayCard.tsx)
+- [formatProgramExercise](../src/features/workout/formatProgramExercise.ts)
 - [activeProgram](../src/features/workout/activeProgram.ts)
 
 ## Start
 
-`WorkoutStartScreen` shows:
+[WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) loads programs, exercises and `workoutLogs`, computes the active program (below) and passes `programs`, `activeProgram`, `exercises` and `loading` to `WorkoutStartScreen`. Loading is true while any of the three is loading, so the full list never flashes before the active-program view. The effect that runs when no workout is active and no summary is open calls `reload` on all three (`usePrograms` and `useExercises` expose `reload`; before, a second `useIndexedDB` instance refreshed a list nobody read). After Save, the logs are reloaded while the summary shows.
 
-- "Start Empty Workout" → `startWorkout()` with no program.
-- Program list. If a program has `days`, clicking it sets local state and shows the day picker.
-- Day picker calls `onStartProgram(programId, dayId)`.
+[WorkoutStartScreen](../src/features/workout/components/WorkoutStartScreen.tsx) has two views:
 
-`WorkoutScreen` receives this and calls `startProgramWorkout(programId, dayId)`.
+- **Active-program view** (an active program exists and "Show all programs" is off): the program name and description, one [DayCard](../src/features/workout/components/DayCard.tsx) per day in `days` order, a "Show all programs" link, and a small outlined "Start empty workout" button. A program without `days` shows one card, "All exercises", that starts with no day. No day is pre-selected: the app does not guess today's day.
+- **Full list** (no active program, a deleted active program, or "Show all programs"): "Start Workout", the small "Start empty workout" button, the search box and one row per program. A multi-day program opens a day picker built from the same DayCard. With an active program the list starts with "Back to {name}".
+
+"Show all" and the open cards are local state. They are never stored, so a reload or a finished workout returns to the active-program view.
+
+## Day preview
+
+A day card has a header button (`aria-expanded`, `aria-controls`) and a Start button. Tapping the header toggles a list of the day's exercises. Only Start calls `onStartProgram(programId, dayId)`. Several cards can be open at once, and all start collapsed. The list sits in the page flow, so it scrolls with `.app-content`.
+
+Each line comes from [formatProgramExerciseLine](../src/features/workout/formatProgramExercise.ts): `Squat 3 × 8–12, RIR 3`. Reps ranges get an en dash, a missing RIR is left out, a missing exercise shows its raw id. A flat program's card shows the whole `exercises` list in stored order and appends `notes` in brackets (several built-ins keep three workouts in one flat list). There are no weights in the preview; the active screen has the "Last time" row.
+
+`WorkoutScreen` still calls `startProgramWorkout(programId, dayId)`.
 
 ## Active program
 
-The active program is derived, never stored. [findActiveProgram](../src/features/workout/activeProgram.ts) takes the program of the newest saved workout that has a `programId` (dates sorted as `new Date(log.date)`, because a restored backup holds strings). Empty workouts are skipped. If that program no longer exists the result is `null`; it does not fall back to an older log. A workout in progress or a discarded one is not in `workoutLogs`, so it changes nothing until it is saved.
+The active program is derived, never stored. It is recomputed from `workoutLogs` each time the start screen shows. [findActiveProgram](../src/features/workout/activeProgram.ts) takes the program of the newest saved workout that has a `programId` (dates sorted as `new Date(log.date)`, because a restored backup holds strings). Empty workouts are skipped. If that program no longer exists the result is `null`; it does not fall back to an older log. A workout in progress or a discarded one is not in `workoutLogs`, so it changes nothing until it is saved.
 
 ## startProgramWorkout
 

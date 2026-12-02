@@ -376,5 +376,6 @@ export function usePrograms() {
     addExerciseToProgram,
     removeExerciseFromProgram,
     deleteProgram,
+    reload: loadItems,
   };
 }

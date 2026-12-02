@@ -99,6 +99,7 @@ describe('WorkoutScreen', () => {
       addExerciseToProgram: addExerciseToProgramMock,
       deleteProgram: deleteProgramMock, // Added
       removeExerciseFromProgram: removeExerciseFromProgramMock, // Added
+      reload: vi.fn(),
     });
 
     // Mock useExercises hook with vi.mocked and completed interface
@@ -110,6 +111,7 @@ describe('WorkoutScreen', () => {
       error: null, // Added
       addExercise: vi.fn(), // Added
       removeExercise: vi.fn(), // Added
+      reload: vi.fn(),
     });
 
     // Mock useIndexedDB hook with vi.mocked and completed interface
@@ -130,6 +132,26 @@ describe('WorkoutScreen', () => {
     // Check that the start screen elements are displayed
     expect(screen.getByText(/start empty workout/i)).toBeInTheDocument();
     expect(screen.getByText(/or select a program/i)).toBeInTheDocument();
+  });
+
+  it('opens on the active program derived from the newest saved workout', () => {
+    vi.mocked(useIndexedDB).mockReturnValue({
+      items: [
+        { id: 'w1', date: new Date('2026-11-10'), loggedExercises: [], programId: 'prog1' },
+        { id: 'w2', date: new Date('2026-11-13'), loggedExercises: [] },
+      ],
+      loading: false,
+      error: null,
+      loadItems: refreshProgramsMock,
+      saveItem: saveItemMock,
+      getItem: getItemMock,
+      deleteItem: deleteItemMock,
+    });
+    renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+    expect(screen.getByRole('heading', { name: 'Strength Program' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show all programs' })).toBeInTheDocument();
+    expect(screen.queryByText(/or select a program/i)).not.toBeInTheDocument();
   });
 
   it('should start an empty workout when "Start Empty Workout" is clicked', async () => {
