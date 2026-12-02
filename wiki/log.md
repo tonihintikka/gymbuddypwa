@@ -87,3 +87,7 @@ Documented the branch order in `WorkoutScreen` (active workout, summary, sub-vie
 ## [2026-12-02] fix | sub-view Back button and duplicate title
 
 Tested on the iOS simulator as an installed PWA. The sub-view Back button rendered as a filled blue block, like the day-card header before it. It now uses `.text-link`. The `manage-title` span is removed because `ProgramList` and `ExerciseList` render their own h2. The same run confirmed: day preview opens without starting a workout, "62,5" logs as 62.5 kg, the summary shows while an update waits and the update applies after Done, and the start screen switches to the program just trained. Pages: none changed.
+
+## [2026-12-02] fix | workout summary exercises laid out in a row
+
+`History.css` had an unused `.exercise-summary` rule (`display: flex; justify-content: flex-end`) since `bd3c869`. It styled the workout summary, where the class is used, and pushed the first exercise off a phone screen. The rule is deleted. `WorkoutSummary.test.tsx` fails if any stylesheet other than Workout.css defines `.exercise-summary`. New pages: [testing.md](testing.md) and [bugs/global-css-leaks.md](bugs/global-css-leaks.md). Findings and the testing backlog: `docs/2026-12-02-simulator-findings-and-backlog.md`. `docs/testing-instructions.md` uses the three-tab selectors.

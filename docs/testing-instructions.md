@@ -2,6 +2,8 @@
 
 This document provides comprehensive testing instructions for the GymTrack PWA application using Puppeteer. These instructions cover all major features and include steps for adding sample data and taking screenshots to verify functionality.
 
+The bottom bar has three tabs: Workout, History, Progress. Programs and Exercises open from links on the Workout start screen and return with "← Back". Updated 2026-12-02. For what a desktop browser cannot test (iOS keypad, installed PWA, service worker updates), see [wiki/testing.md](../wiki/testing.md).
+
 ## Table of Contents
 
 1. [Setup](#setup)
@@ -47,8 +49,9 @@ await puppeteer_screenshot_Puppeteer({ name: "initial-state" });
 ### Adding Exercises
 
 ```javascript
-// Navigate to Exercises tab
-await puppeteer_click_Puppeteer({ selector: "button:nth-child(2)" });
+// Open Exercises from the Workout start screen (there is no Exercises tab)
+await puppeteer_click_Puppeteer({ selector: ".app-nav button:nth-child(1)" });
+await puppeteer_click_Puppeteer({ selector: "button::-p-text(Edit exercises)" });
 await puppeteer_screenshot_Puppeteer({ name: "exercises-tab-empty" });
 
 // Click Add Exercise button
@@ -125,8 +128,9 @@ await puppeteer_screenshot_Puppeteer({ name: "exercise-deleted" });
 ### Creating a Program
 
 ```javascript
-// Navigate to Programs tab
-await puppeteer_click_Puppeteer({ selector: "button:nth-child(3)" });
+// Open Programs from the Workout start screen (there is no Programs tab)
+await puppeteer_click_Puppeteer({ selector: ".app-nav button:nth-child(1)" });
+await puppeteer_click_Puppeteer({ selector: "button::-p-text(Change program / Edit programs)" });
 await puppeteer_screenshot_Puppeteer({ name: "programs-tab-empty" });
 
 // Click Create Program button
@@ -225,7 +229,7 @@ await puppeteer_screenshot_Puppeteer({ name: "second-program-created" });
 
 ```javascript
 // Navigate to Workout tab
-await puppeteer_click_Puppeteer({ selector: "button:nth-child(1)" });
+await puppeteer_click_Puppeteer({ selector: ".app-nav button:nth-child(1)" });
 await puppeteer_screenshot_Puppeteer({ name: "workout-tab" });
 
 // Start an empty workout
@@ -358,7 +362,7 @@ await puppeteer_screenshot_Puppeteer({ name: "back-to-workout-start-2" });
 
 ```javascript
 // Navigate to History tab
-await puppeteer_click_Puppeteer({ selector: "button:nth-child(4)" });
+await puppeteer_click_Puppeteer({ selector: ".app-nav button:nth-child(2)" });
 await puppeteer_screenshot_Puppeteer({ name: "history-tab-with-workouts" });
 
 // Click on a workout to view details

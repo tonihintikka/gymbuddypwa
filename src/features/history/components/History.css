@@ -415,12 +415,6 @@
   color: white;
 }
 
-.exercise-summary {
-  display: flex;
-  justify-content: flex-end;
-  font-weight: 500;
-}
-
 .missing-exercise {
   padding: 1rem;
   background-color: var(--card-color);
