@@ -29,6 +29,10 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 
 "Show all" and the open cards are local state. They are never stored, so a reload or a finished workout returns to the active-program view.
 
+## Programs and Exercises
+
+The start screen has the links "Change program / Edit programs" and "Edit exercises" (also in the full list, so a first-time user with no program can reach them). They set `manageView` in `WorkoutScreen`, which renders the Programs or Exercises screen under a `← Back` header. `manageView` is checked after the active-workout and summary branches, is not persisted and plays no part in `holdUpdates`/`releaseUpdates`. ProgramScreen's own back button (detail to list) is separate from the header Back, which leaves the sub-view. Details: [architecture](architecture.md).
+
 ## Day preview
 
 A day card has a header button (`aria-expanded`, `aria-controls`) and a Start button. Tapping the header toggles a list of the day's exercises. Only Start calls `onStartProgram(programId, dayId)`. Several cards can be open at once, and all start collapsed. The list sits in the page flow, so it scrolls with `.app-content`.

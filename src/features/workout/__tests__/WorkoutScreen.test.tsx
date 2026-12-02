@@ -154,6 +154,44 @@ describe('WorkoutScreen', () => {
     expect(screen.queryByText(/or select a program/i)).not.toBeInTheDocument();
   });
 
+  describe('Programs and Exercises sub-views', () => {
+    it('opens Programs from the start screen and returns with Back', () => {
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Change program / Edit programs' }));
+      expect(screen.getByText('Programs', { selector: '.manage-title' })).toBeInTheDocument();
+      expect(screen.queryByText(/start empty workout/i)).not.toBeInTheDocument();
+
+      const reload = vi.mocked(usePrograms)().reload as ReturnType<typeof vi.fn>;
+      reload.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: '← Back' }));
+      expect(screen.getByText(/start empty workout/i)).toBeInTheDocument();
+      expect(reload).toHaveBeenCalled();
+    });
+
+    it('opens Exercises from the start screen', () => {
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit exercises' }));
+      expect(screen.getByText('Exercises', { selector: '.manage-title' })).toBeInTheDocument();
+    });
+
+    it('shows no links and no sub-view while a workout is active', () => {
+      providerProps.currentWorkout = {
+        id: 'w',
+        date: new Date(),
+        loggedExercises: [{ exerciseId: 'ex1', sets: [] }],
+        programId: 'prog1',
+      };
+      providerProps.activeExercise = providerProps.currentWorkout.loggedExercises[0];
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      expect(screen.queryByRole('button', { name: 'Change program / Edit programs' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Edit exercises' })).not.toBeInTheDocument();
+      expect(screen.getByText(/finish workout/i)).toBeInTheDocument();
+    });
+  });
+
   it('should start an empty workout when "Start Empty Workout" is clicked', async () => {
     renderWithProvider(<WorkoutScreen />, { value: providerProps });
     

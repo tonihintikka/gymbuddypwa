@@ -9,6 +9,9 @@ interface WorkoutStartScreenProps {
   exercises: Exercise[];
   onStartProgram: (programId: string, dayId?: string) => void;
   onStartEmpty: () => void;
+  /** Open the Programs and Exercises screens. The links show only when given. */
+  onManagePrograms?: () => void;
+  onManageExercises?: () => void;
   loading?: boolean;
 }
 
@@ -18,6 +21,8 @@ export const WorkoutStartScreen = ({
   exercises,
   onStartProgram,
   onStartEmpty,
+  onManagePrograms,
+  onManageExercises,
   loading = false,
 }: WorkoutStartScreenProps) => {
   const [filter, setFilter] = useState('');
@@ -37,6 +42,21 @@ export const WorkoutStartScreen = ({
     <button className="start-empty-workout-btn" onClick={onStartEmpty}>
       Start empty workout
     </button>
+  );
+
+  const manageLinks = (onManagePrograms || onManageExercises) && (
+    <div className="start-screen-links">
+      {onManagePrograms && (
+        <button type="button" className="text-link" onClick={onManagePrograms}>
+          Change program / Edit programs
+        </button>
+      )}
+      {onManageExercises && (
+        <button type="button" className="text-link" onClick={onManageExercises}>
+          Edit exercises
+        </button>
+      )}
+    </div>
   );
 
   // Active-program view: the program's days, expandable, with Start on each.
@@ -79,6 +99,8 @@ export const WorkoutStartScreen = ({
         </div>
 
         <div className="start-screen-empty">{emptyButton}</div>
+
+        {manageLinks}
       </div>
     );
   }
@@ -189,6 +211,8 @@ export const WorkoutStartScreen = ({
           </ul>
         )}
       </div>
+
+      {manageLinks}
     </div>
   );
 };

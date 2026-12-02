@@ -71,3 +71,7 @@ Found in an installed PWA in the iOS simulator. "12,5" in the weight field did n
 ## [2026-12-02] ingest | start screen opens on the active program, day preview
 
 `WorkoutStartScreen` shows the active program's days as expandable cards. The header toggles a preview (`formatProgramExerciseLine`), only the Start button starts. "Show all programs" opens the old list. `usePrograms` and `useExercises` expose `reload`. The old separate day picker state remains only for multi-day programs chosen from the full list. Page: [workout-flow.md](workout-flow.md).
+
+## [2026-12-02] ingest | three tabs, Programs and Exercises behind the start screen
+
+The bottom bar is Workout, History, Progress. `normalizeTab` validates the saved tab. Programs and Exercises open as a `manageView` sub-view of `WorkoutScreen` with a Back header. The two nav icons are deleted. Pages: [architecture.md](architecture.md), [workout-flow.md](workout-flow.md), [program.md](program.md), [exercise.md](exercise.md).

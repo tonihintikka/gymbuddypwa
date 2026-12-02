@@ -9,6 +9,8 @@ Templates. A workout copies a template into a `WorkoutLog`. The template stays u
 - [ProgramList](../src/features/program/components/ProgramList.tsx), [ProgramDetail](../src/features/program/components/ProgramDetail.tsx), [ProgramExerciseItem](../src/features/program/components/ProgramExerciseItem.tsx).
 - [AddExerciseToProgramForm](../src/features/program/components/AddExerciseToProgramForm.tsx) — optional target sets, reps, notes, and target RIR.
 
+Programs are managed from the Workout tab: start screen, "Change program / Edit programs" ([architecture](architecture.md)). There is no Programs tab.
+
 ## Rules
 
 - Flat programs use `Program.exercises`. Multi-day programs use `Program.days[]`. When `days` is non-empty, the start screen shows one expandable card per day and ignores the flat list. A flat program shows one card with the whole list. See [workout flow](workout-flow.md).

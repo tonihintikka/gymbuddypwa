@@ -14,6 +14,7 @@ All notable changes to GymTrack PWA are documented here.
 - A "Last time" row under the exercise header: the date and every set (with RIR where logged) of the previous saved workout. Tapping a set fills the form.
 
 ### Changed
+- The bottom bar has three tabs: Workout, History, Progress. Programs and Exercises open from the Workout start screen ("Change program / Edit programs", "Edit exercises") with a Back button. A saved Programs or Exercises tab opens Workout.
 - The Workout tab opens on the program you trained last, with its days as cards. Tap a day to see its exercises (sets, reps, RIR); only the Start button starts the workout. "Show all programs" opens the old list. "Start empty workout" is now a small secondary button.
 - The target line shows progress (`2 of 3 sets`, with a check mark at the target) and the button says `Log set 3`.
 - The RIR suggestion is shorter ("Try 62.5 kg (+2.5 kg).") because the row shows the numbers. When it comes from an older workout it names the date.

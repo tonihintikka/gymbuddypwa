@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const appCss = readFileSync(resolve(process.cwd(), 'src/App.css'), 'utf8');
 const workoutCss = readFileSync(resolve(process.cwd(), 'src/features/workout/components/Workout.css'), 'utf8');
+const appTsx = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 const appCssWithoutComments = appCss.replace(/\/\*[\s\S]*?\*\//g, '');
 
 function block(css: string, selector: string): string {
@@ -48,5 +49,18 @@ describe('bottom nav layout contract', () => {
     expect(table).toContain('min-width: 100%');
     const cells = block(workoutCss, '.sets-table th,');
     expect(cells).toContain('white-space: nowrap');
+  });
+
+  it('has exactly three nav buttons: Workout, History, Progress', () => {
+    const nav = appTsx.slice(appTsx.indexOf('<nav className="app-nav"'), appTsx.indexOf('</nav>'));
+    expect(nav.match(/<button/g)).toHaveLength(3);
+    const labels = [...nav.matchAll(/<span className="nav-label">([^<]+)<\/span>/g)].map(match => match[1]);
+    expect(labels).toEqual(['Workout', 'History', 'Progress']);
+    expect(appTsx).not.toContain('nav-exercises');
+    expect(appTsx).not.toContain('nav-programs');
+  });
+
+  it('lets three buttons fill the bar with flex: 1', () => {
+    expect(block(appCss, '.app-nav button {')).toContain('flex: 1');
   });
 });

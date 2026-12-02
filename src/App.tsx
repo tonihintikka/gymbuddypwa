@@ -2,11 +2,10 @@ import { useState, useEffect } from 'react'
 import './App.css'
 
 // Import hooks and components
-import { useExercises, ExerciseScreen } from './features/exercise'
-import { usePrograms, ProgramScreen } from './features/program'
 import { useWorkout, WorkoutScreen, WorkoutProvider } from './features/workout'
 import { useHistory, HistoryScreen } from './features/history'
 import { ProgressScreen } from './features/progress'
+import { normalizeTab, Tab } from './tabs'
 
 // Import PWA components
 import { PWAInstallPrompt } from './components/PWAInstallPrompt'
@@ -26,9 +25,13 @@ import { ensurePersistentStorage } from './features/backup/persistentStorage'
 
 function App() {
   const [initialized, setInitialized] = useState(false)
-  const [activeTab, setActiveTab] = useState<string>(() => {
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('activeTab') : null
-    return saved || 'workout'
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    let saved: string | null = null
+    try {
+      saved = typeof window !== 'undefined' ? window.localStorage.getItem('activeTab') : null
+    } catch (_) {}
+    // Exercises and Programs are no longer tabs. Anything unknown opens Workout.
+    return normalizeTab(saved)
   })
   const workout = useWorkout()
   const { restoreActiveWorkout } = workout
@@ -99,14 +102,6 @@ function App() {
             <WorkoutScreen />
           )}
 
-          {activeTab === 'exercises' && (
-            <ExerciseScreen />
-          )}
-
-          {activeTab === 'programs' && (
-            <ProgramScreen />
-          )}
-
           {activeTab === 'history' && (
             <HistoryScreen />
           )}
@@ -126,26 +121,6 @@ function App() {
               <img src="/icons/nav-workout.svg" alt="" />
             </span>
             <span className="nav-label">Workout</span>
-          </button>
-          <button
-            className={activeTab === 'exercises' ? 'active' : ''}
-            onClick={() => setActiveTab('exercises')}
-            aria-current={activeTab === 'exercises' ? 'page' : undefined}
-          >
-            <span className="nav-icon" aria-hidden>
-              <img src="/icons/nav-exercises.svg" alt="" />
-            </span>
-            <span className="nav-label">Exercises</span>
-          </button>
-          <button
-            className={activeTab === 'programs' ? 'active' : ''}
-            onClick={() => setActiveTab('programs')}
-            aria-current={activeTab === 'programs' ? 'page' : undefined}
-          >
-            <span className="nav-icon" aria-hidden>
-              <img src="/icons/nav-programs.svg" alt="" />
-            </span>
-            <span className="nav-label">Programs</span>
           </button>
           <button
             className={activeTab === 'history' ? 'active' : ''}

@@ -7,7 +7,7 @@ IndexedDB on this phone is the only copy of workout history until the user expor
 - [backup.ts](../src/features/backup/backup.ts) — file shape, validation, merge decisions.
 - [backupStore.ts](../src/features/backup/backupStore.ts) — read the four stores, one transaction to write them back, share or download.
 - [persistentStorage.ts](../src/features/backup/persistentStorage.ts) — `navigator.storage.persist` and `estimate`.
-- [DataSection](../src/features/backup/components/DataSection.tsx) — opened from History via **Backup & data**. The bottom nav stays five tabs.
+- [DataSection](../src/features/backup/components/DataSection.tsx) — opened from History via **Backup & data**. The bottom nav stays three tabs.
 - [App.tsx](../src/App.tsx) — calls `ensurePersistentStorage` after the database opens.
 
 ## Export

@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { useWorkoutContext } from '../context/WorkoutContext';
 import { usePrograms } from '../../program/hooks/usePrograms';
 import { useExercises } from '../../exercise/hooks/useExercises';
+import { ProgramScreen } from '../../program/components/ProgramScreen';
+import { ExerciseScreen } from '../../exercise/components/ExerciseScreen';
 import { WorkoutStartScreen } from './WorkoutStartScreen';
 import { ActiveWorkoutScreen } from './ActiveWorkoutScreen';
 import { WorkoutSummary } from './WorkoutSummary';
@@ -34,6 +36,8 @@ export const WorkoutScreen = () => {
   const { exercises, loading: exercisesLoading, reload: reloadExercises } = useExercises();
   const { items: workoutLogs, loading: logsLoading, loadItems: reloadLogs } = useIndexedDB<WorkoutLog>(STORES.WORKOUT_LOGS);
 
+  // Programs and Exercises open from the start screen, inside this tab. Not persisted.
+  const [manageView, setManageView] = useState<'programs' | 'exercises' | null>(null);
   const [workoutComplete, setWorkoutComplete] = useState(false);
   const [workoutDuration, setWorkoutDuration] = useState('00:00:00');
   const [isAddExerciseDialogOpen, setIsAddExerciseDialogOpen] = useState(false);
@@ -68,6 +72,13 @@ export const WorkoutScreen = () => {
       reloadLogs();
     }
   }, [currentWorkout, workoutComplete, reloadPrograms, reloadExercises, reloadLogs]);
+
+  const closeManageView = () => {
+    setManageView(null);
+    // Edits were made through other hook instances. Reload so the start screen and previews show them.
+    reloadPrograms();
+    reloadExercises();
+  };
 
   const handleStartProgram = async (programId: string, dayId?: string) => {
     await startProgramWorkout(programId, dayId);
@@ -229,6 +240,20 @@ export const WorkoutScreen = () => {
     );
   }
 
+  if (manageView) {
+    return (
+      <div className="manage-view">
+        <div className="manage-header">
+          <button type="button" className="manage-back" onClick={closeManageView}>
+            ← Back
+          </button>
+          <span className="manage-title">{manageView === 'programs' ? 'Programs' : 'Exercises'}</span>
+        </div>
+        {manageView === 'programs' ? <ProgramScreen /> : <ExerciseScreen />}
+      </div>
+    );
+  }
+
   return (
     <WorkoutStartScreen
       programs={programs}
@@ -237,6 +262,8 @@ export const WorkoutScreen = () => {
       loading={programsLoading || logsLoading || exercisesLoading}
       onStartProgram={handleStartProgram}
       onStartEmpty={handleStartEmpty}
+      onManagePrograms={() => setManageView('programs')}
+      onManageExercises={() => setManageView('exercises')}
     />
   );
 };

@@ -9,6 +9,8 @@ Catalog of movements. Built-ins are compiled into the app. Custom exercises are 
 - [useExerciseFilters](../src/features/exercise/hooks/useExerciseFilters.ts), [FilterChips](../src/features/exercise/components/FilterChips.tsx), [FiltersBottomSheet](../src/features/exercise/components/FiltersBottomSheet.tsx).
 - [AddExerciseForm](../src/features/exercise/components/AddExerciseForm.tsx) creates a custom exercise (UUID, `isCustom: true`).
 
+The Exercise screen opens from the Workout tab start screen ("Edit exercises"). There is no Exercises tab; see [architecture](architecture.md).
+
 ## Rules
 
 - A built-in id is a stable string (`bench-press`, `hack-squat`). The array in `useExercises` is the list.

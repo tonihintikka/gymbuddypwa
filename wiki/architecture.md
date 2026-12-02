@@ -15,6 +15,7 @@ How the app is split. The shell is [App.tsx](../src/App.tsx) and [App.css](../sr
 ```
 src/
   App.tsx                 # tab shell + providers
+  tabs.ts                 # the three tab ids, normalizeTab
   components/             # PWA chrome
   features/
     exercise/
@@ -46,12 +47,17 @@ Screens are thin. Logic lives in hooks. Components receive data and callbacks.
 |---------|----------------|
 | Active workout | React state in `useWorkout` (lifted via context) |
 | Programs, exercises, history | IndexedDB via `useIndexedDB` |
-| UI tab | localStorage + URL hash |
+| UI tab | localStorage + URL hash, validated by `normalizeTab` |
+| Programs / Exercises sub-view, "Show all programs", open day cards | Local `useState`, never stored |
 | Built-in program definitions | Static array in `usePrograms.ts`, seeded to IDB |
 
 ## Navigation
 
-[App.tsx](../src/App.tsx) owns the bottom tab bar. The active tab is stored in `localStorage` and mirrored to the hash. There is no router.
+[App.tsx](../src/App.tsx) owns the bottom tab bar: Workout, History, Progress. The active tab is stored in `localStorage` and mirrored to the hash. Nothing reads the hash. There is no router.
+
+[normalizeTab](../src/tabs.ts) validates the saved value. Anything else, including the old `exercises` and `programs`, becomes `workout`. A restored active workout also forces `workout`.
+
+Programs and Exercises are not tabs. [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) keeps `manageView` (`'programs' | 'exercises' | null`) in local state. The start screen links open it, a `← Back` header leaves it, and [ProgramScreen](../src/features/program/components/ProgramScreen.tsx) and [ExerciseScreen](../src/features/exercise/components/ExerciseScreen.tsx) are rendered unchanged inside. The active workout and the summary are checked first, so they always win. Back reloads programs and exercises so the start screen and day previews show the edits. The Workout tab stays highlighted, and tapping it does not close the sub-view.
 
 The document does not scroll. [`.app-content`](../src/App.css) is the scroller, and `.app-nav` is `position: fixed`. A page wider than the phone makes iOS Safari un-fix that bar. See [bottom nav](bugs/bottom-nav-not-fixed.md) and [PWA](pwa.md).
 
