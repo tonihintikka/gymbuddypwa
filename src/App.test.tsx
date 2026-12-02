@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { getItemById } from './services/db';
 import App from './App';
 
 vi.mock('./services/db', async () => {
@@ -64,5 +65,30 @@ describe('App navigation', () => {
     window.localStorage.setItem('activeTab', 'exercises');
     render(<App />);
     expect(await screen.findByRole('button', { name: 'Start empty workout' })).toBeInTheDocument();
+  });
+
+  it('shows the active workout, not the start screen, when one is restored over a saved History tab', async () => {
+    window.localStorage.setItem('activeTab', 'history');
+    vi.mocked(getItemById).mockResolvedValueOnce({
+      id: 'activeWorkout',
+      activeExerciseIndex: 0,
+      workout: {
+        id: 'w1',
+        date: new Date().toISOString(),
+        loggedExercises: [{ exerciseId: 'squat', sets: [] }],
+        programId: 'p1',
+      },
+    });
+
+    render(<App />);
+
+    expect(await screen.findByText(/finish workout/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start empty workout' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit exercises' })).not.toBeInTheDocument();
+
+    // History and back: still the active workout.
+    fireEvent.click(screen.getByRole('button', { name: 'History' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Workout' }));
+    expect(await screen.findByText(/finish workout/i)).toBeInTheDocument();
   });
 });

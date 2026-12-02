@@ -75,3 +75,7 @@ Found in an installed PWA in the iOS simulator. "12,5" in the weight field did n
 ## [2026-12-02] ingest | three tabs, Programs and Exercises behind the start screen
 
 The bottom bar is Workout, History, Progress. `normalizeTab` validates the saved tab. Programs and Exercises open as a `manageView` sub-view of `WorkoutScreen` with a Back header. The two nav icons are deleted. Pages: [architecture.md](architecture.md), [workout-flow.md](workout-flow.md), [program.md](program.md), [exercise.md](exercise.md).
+
+## [2026-12-02] ingest | start screen, restored workout and storage notes
+
+Documented the branch order in `WorkoutScreen` (active workout, summary, sub-view, start screen) and that the active program and sub-view state are not stored. An App test covers a restored workout over a saved History tab. Pages: [workout-flow.md](workout-flow.md), [storage.md](storage.md).

@@ -55,6 +55,10 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 
 `WorkoutScreen` does not keep its own copy of the program or of "is this an empty workout". Both come from the workout: the program is `workout.programId`, and a workout without `programId` is empty and offers save-as-program after the summary.
 
+## Start screen and the active workout
+
+[WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) checks `currentWorkout && !workoutComplete` first, then the summary, then `manageView`, then the start screen. A restored or just-started workout therefore always shows the active screen, in any tab visit: the start screen, the full list, previews and sub-views are not rendered. A reload resets "Show all programs" and `manageView`. Discarding returns to the start screen with the previous active program; saving makes the saved workout's program active. `manageView` is separate from the update holds (`active-workout`, `workout-summary`) and does not set or release them.
+
 ## Active Session
 
 `ActiveWorkoutScreen` receives the workout, program, exercises, and callbacks.

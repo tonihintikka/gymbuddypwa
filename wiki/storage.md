@@ -48,5 +48,6 @@ On startup [App.tsx](../src/App.tsx) calls `navigator.storage.persist()` when th
 
 ## What Is Not Stored
 
-- UI preferences beyond last tab (localStorage).
+- UI preferences beyond last tab (localStorage key `activeTab`: `workout`, `history` or `progress`).
+- The active program. It is computed from `workoutLogs[].programId` on every start screen render ([workout flow](workout-flow.md)). "Show all programs", open day cards and the Programs/Exercises sub-view are local React state.
 - Any user account or cloud sync.
