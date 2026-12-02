@@ -9,6 +9,7 @@ All notable changes to GymTrack PWA are documented here.
 - The workout summary shows after Save even when an app update is waiting. The update now applies after Done.
 
 ### Added
+- The active program is derived from the newest saved workout that has a program (`findActiveProgram`). Nothing is stored. The start screen uses it from the next change on.
 - An unfinished workout survives a reload. It is stored in the `settings` store as `activeWorkout`, restored at start (the Workout tab opens), and deleted after Finish. It never appears in History or Progress.
 - A "Last time" row under the exercise header: the date and every set (with RIR where logged) of the previous saved workout. Tapping a set fills the form.
 

@@ -14,6 +14,7 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - [setFormDefaults](../src/features/workout/setFormDefaults.ts)
 - [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts)
 - [pwaUpdate](../src/pwaUpdate.ts)
+- [activeProgram](../src/features/workout/activeProgram.ts)
 
 ## Start
 
@@ -24,6 +25,10 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - Day picker calls `onStartProgram(programId, dayId)`.
 
 `WorkoutScreen` receives this and calls `startProgramWorkout(programId, dayId)`.
+
+## Active program
+
+The active program is derived, never stored. [findActiveProgram](../src/features/workout/activeProgram.ts) takes the program of the newest saved workout that has a `programId` (dates sorted as `new Date(log.date)`, because a restored backup holds strings). Empty workouts are skipped. If that program no longer exists the result is `null`; it does not fall back to an older log. A workout in progress or a discarded one is not in `workoutLogs`, so it changes nothing until it is saved.
 
 ## startProgramWorkout
 
