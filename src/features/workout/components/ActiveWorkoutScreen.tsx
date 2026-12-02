@@ -140,6 +140,8 @@ export const ActiveWorkoutScreen = ({
       </div>
 
       <ExerciseView
+        // Index plus id: the same exercise can appear twice. A new key gives the set form fresh state.
+        key={`${activeExerciseIndex}:${currentLoggedExercise.exerciseId}`}
         exercise={currentExercise}
         loggedExercise={currentLoggedExercise}
         programExercise={programExercise}

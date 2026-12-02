@@ -8,6 +8,7 @@ All notable changes to GymTrack PWA are documented here.
 - An unfinished workout survives a reload. It is stored in the `settings` store as `activeWorkout`, restored at start (the Workout tab opens), and deleted after Finish. It never appears in History or Progress.
 
 ### Changed
+- The set form starts fresh on each exercise: the weight from the previous exercise is no longer carried over, reps stay after logging a set, and a rep range such as 8-12 is shown as a placeholder instead of being put into the number field. Weight and reps ask for the decimal and numeric keyboards.
 - The workout timer counts from the workout's start time. It no longer restarts after a tab switch, and the header and the summary use the same duration.
 - Finish Workout opens a dialog: save, keep training, or discard (with a second confirmation). A workout with no sets is never saved. A failed save keeps the workout and shows an error instead of the summary.
 - A new service worker no longer reloads the app in the middle of a workout. The update applies when the workout and its summary are closed (`registerType: 'prompt'`).

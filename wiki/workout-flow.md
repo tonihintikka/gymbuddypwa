@@ -11,6 +11,7 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - [dateFormatters](../src/utils/dateFormatters.ts)
 - [resolveProgramExercise](../src/features/workout/resolveProgramExercise.ts)
 - [FinishWorkoutDialog](../src/features/workout/components/FinishWorkoutDialog.tsx)
+- [setFormDefaults](../src/features/workout/setFormDefaults.ts)
 - [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts)
 - [pwaUpdate](../src/pwaUpdate.ts)
 
@@ -43,6 +44,11 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - Previous / Next change `activeExerciseIndex`.
 - `resolveProgramExercise` loads that day's template row (targets, including `targetRir`). The flat `exercises` array is not used when the program has days.
 - Logging a set appends to the current exercise's `sets` array in React state. RIR is optional (0–5 buttons).
+- The set form starts fresh on every exercise. [ActiveWorkoutScreen](../src/features/workout/components/ActiveWorkoutScreen.tsx) gives `ExerciseView` a `key` of active index plus exercise id (the same exercise can appear twice), and `ExerciseView` reads [setFormDefaults](../src/features/workout/setFormDefaults.ts) once per mount:
+  - Weight: the last set already logged for this exercise in the workout, else empty. Nothing carries over from the previous exercise.
+  - Reps: the last logged set's reps, else `targetReps` when it is a single number ("5"). A range ("8-12") leaves the field empty and stays as the placeholder, because a range cannot go into a `type="number"` input.
+  - After Log Set, weight and reps stay (people usually repeat). RIR and the Failure/Paused/Slow Eccentric boxes reset.
+  - Weight has `inputMode="decimal"`, reps `inputMode="numeric"`.
 - [Log Set](../src/features/workout/components/SetInputForm.tsx) stretches to the form's content box (`align-self: stretch`, no horizontal padding, no `width: 100%`). WebKit still overflows a content-box button that is `width: 100%` plus padding. See [Safari and WebKit](safari-webkit.md).
 - [useSetRecommendation](../src/features/workout/hooks/useSetRecommendation.ts) shows a one-line load hint from the last saved set of this exercise that has an RIR. See [RIR tracking](rir-tracking.md).
 - "Add Exercise" appends a new empty `LoggedExercise`.

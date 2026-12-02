@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ProgramExercise } from '../../../types/models';
 import { formatKg } from '../rir';
+import { singleTargetReps } from '../setFormDefaults';
 
 const RIR_VALUES = [0, 1, 2, 3, 4, 5] as const;
 
@@ -17,6 +18,9 @@ interface SetInputFormProps {
   /** Filled into the weight field when weightPresetNonce changes. */
   weightPreset?: number;
   weightPresetNonce?: number;
+  /** Starting values. The parent remounts the form (key) for each exercise. */
+  initialWeight?: string;
+  initialReps?: string;
 }
 
 export const SetInputForm = ({
@@ -24,9 +28,11 @@ export const SetInputForm = ({
   programExercise,
   weightPreset,
   weightPresetNonce = 0,
+  initialWeight = '',
+  initialReps = singleTargetReps(programExercise?.targetReps),
 }: SetInputFormProps) => {
-  const [weight, setWeight] = useState('');
-  const [reps, setReps] = useState(programExercise?.targetReps || '');
+  const [weight, setWeight] = useState(initialWeight);
+  const [reps, setReps] = useState(initialReps);
   const [isFailure, setIsFailure] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isSlowEccentric, setIsSlowEccentric] = useState(false);
@@ -49,7 +55,7 @@ export const SetInputForm = ({
 
     onLogSet(weightNum, repsNum, isFailure, isPaused, isSlowEccentric, rir ?? undefined);
 
-    setReps(programExercise?.targetReps || '');
+    // Weight and reps stay: people usually repeat the set. RIR and modifiers reset.
     setIsFailure(false);
     setIsPaused(false);
     setIsSlowEccentric(false);
@@ -64,6 +70,7 @@ export const SetInputForm = ({
           <input
             id="weight"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.5"
             value={weight}
@@ -78,6 +85,7 @@ export const SetInputForm = ({
           <input
             id="reps"
             type="number"
+            inputMode="numeric"
             min="1"
             value={reps}
             onChange={(e) => setReps(e.target.value)}

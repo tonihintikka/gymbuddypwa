@@ -4,6 +4,7 @@ import { SetInputForm } from './SetInputForm';
 import { LoggedSetsList } from './LoggedSetsList';
 import { useSetRecommendation } from '../hooks/useSetRecommendation';
 import { formatKg } from '../rir';
+import { setFormDefaults } from '../setFormDefaults';
 
 interface ExerciseViewProps {
   exercise: Exercise;
@@ -29,6 +30,9 @@ export const ExerciseView = ({
 }: ExerciseViewProps) => {
   const recommendation = useSetRecommendation(exercise.id, programExercise?.targetRir);
   const [weightPresetNonce, setWeightPresetNonce] = useState(0);
+  // Read once per mount. The parent gives ExerciseView a key per exercise, so this is the
+  // state of the exercise when it was opened (for example weight 60 after going Back to it).
+  const [defaults] = useState(() => setFormDefaults(loggedExercise.sets, programExercise?.targetReps));
 
   return (
     <div className="exercise-view">
@@ -76,6 +80,8 @@ export const ExerciseView = ({
         programExercise={programExercise}
         weightPreset={recommendation?.suggestedWeight}
         weightPresetNonce={weightPresetNonce}
+        initialWeight={defaults.weight}
+        initialReps={defaults.reps}
       />
 
       <LoggedSetsList

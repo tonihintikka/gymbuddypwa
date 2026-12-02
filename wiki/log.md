@@ -47,3 +47,7 @@ Finish opens a dialog (save, keep training, discard with a second confirmation).
 ## [2026-12-02] ingest | timer counts from the workout start
 
 The header timer and the summary duration both use `formatElapsed(workout.date)`. The header no longer restarts at 00:00:00 when the screen remounts. Page: [workout-flow.md](workout-flow.md).
+
+## [2026-12-02] ingest | set form resets per exercise
+
+The set form is keyed by active index plus exercise id. Weight starts from the exercise's own last set, reps stay after logging, a range target is no longer put into the number input. Page: [workout-flow.md](workout-flow.md).
