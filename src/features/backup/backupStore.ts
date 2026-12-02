@@ -3,6 +3,7 @@
  * Merge decisions live in backup.ts. This file only moves rows.
  */
 import { getAllItems, getDatabase, STORES } from '../../services/db';
+import { ACTIVE_WORKOUT_ID } from '../workout/activeWorkoutStore';
 import { Exercise, Program, WorkoutLog } from '../../types/models';
 import {
   BACKUP_META_ID,
@@ -33,7 +34,8 @@ export async function readAllStores(): Promise<{
     getAllItems<WorkoutLog>(STORES.WORKOUT_LOGS),
     getAllItems<BackupSettingsRecord>(STORES.SETTINGS),
   ]);
-  return { exercises, programs, workoutLogs, settings };
+  // The unfinished workout is device state, not data to carry to another phone.
+  return { exercises, programs, workoutLogs, settings: settings.filter(row => row.id !== ACTIVE_WORKOUT_ID) };
 }
 
 export async function createBackupFile(now = new Date()): Promise<BackupFile> {

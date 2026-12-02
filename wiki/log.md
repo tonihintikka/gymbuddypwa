@@ -35,3 +35,7 @@ History’s Backup & data screen exports every IndexedDB store to `gymbuddy-back
 ## [2026-11-27] fix | import the old history-only export
 
 A top-level JSON array of workout logs is accepted as history only. Empty workouts are skipped unless the user unchecks that box. An unknown exercise id still imports and is labeled “Unknown exercise”.
+
+## [2026-12-02] ingest | active workout persisted, update held during a workout
+
+The in-progress workout is mirrored to `settings` (`activeWorkout`) and restored at start. The service worker uses `registerType: 'prompt'` and applies an update only when no workout or summary is open. Pages: [workout-flow.md](workout-flow.md), [pwa.md](pwa.md), [storage.md](storage.md), [safari-webkit.md](safari-webkit.md), [backup-and-storage.md](backup-and-storage.md).

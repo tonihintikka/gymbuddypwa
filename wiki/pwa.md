@@ -2,15 +2,22 @@
 
 ## Configuration
 
-[vite.config.ts](../vite.config.ts) uses `vite-plugin-pwa` with Workbox. The manifest and service worker are generated at build time. [main.tsx](../src/main.tsx) registers the worker with `virtual:pwa-register` and reloads when an update activates. The plugin no longer injects `registerSW.js`, which registered the worker and left the open page on the old CSS. [src/pwa.ts](../src/pwa.ts) also defines `registerServiceWorker`, but nothing imports that module.
+[vite.config.ts](../vite.config.ts) uses `vite-plugin-pwa` with Workbox. The manifest and service worker are generated at build time. [main.tsx](../src/main.tsx) registers the worker with `virtual:pwa-register`. The plugin does not inject `registerSW.js`, which registered the worker and left the open page on the old CSS. [src/pwa.ts](../src/pwa.ts) also defines `registerServiceWorker`, but nothing imports that module.
 
 Important settings:
 
-- `registerType: 'autoUpdate'` (new worker calls `skipWaiting` and `clientsClaim`; the client reloads on an update)
+- `registerType: 'prompt'`: a new worker waits. [main.tsx](../src/main.tsx) calls `updateServiceWorker(true)` (post `SKIP_WAITING`, reload when the worker takes control) through [pwaUpdate](../src/pwaUpdate.ts), and only when nothing holds the update. `autoUpdate` reloaded the page the moment the worker took over, in the middle of a workout.
+- `clientsClaim: true` is set explicitly, because `prompt` does not turn it on and the first install must control the page for offline use.
 - `navigateFallback: '/index.html'` (SPA routes work offline)
 - `cleanupOutdatedCaches: true` (the previous precache is deleted once the new worker activates)
 - `registration.update()` on load, on `visibilitychange`, and hourly (iOS standalone does not check by itself)
 - Runtime caching for Google Fonts and images
+
+### Updates while training
+
+[pwaUpdate](../src/pwaUpdate.ts) keeps a set of holds. [App](../src/App.tsx) holds `active-workout` while a workout exists, and [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) holds `workout-summary` while the summary (and the save-as-program offer) is open. When `onNeedRefresh` fires and no hold is set, the update applies at once. Otherwise it applies when the last hold is released, which means after Finish and Done, or after Discard. The active workout itself survives a reload (see [workout flow](workout-flow.md)); the summary does not.
+
+An installed iOS PWA still picks up new versions without being removed from the home screen: `registration.update()` runs on load, on `visibilitychange` and hourly, and the waiting worker is applied from the start screen.
 
 Safari button and nav rules: [safari-webkit.md](safari-webkit.md).
 

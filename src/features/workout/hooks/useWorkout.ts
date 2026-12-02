@@ -1,8 +1,9 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { WorkoutLog, LoggedExercise, SetLog, Program } from '../../../types/models';
 import { STORES } from '../../../services/db';
+import { clearActiveWorkout, loadActiveWorkout, persistActiveWorkout } from '../activeWorkoutStore';
 
 export function useWorkout() {
   const [currentWorkout, setCurrentWorkout] = useState<WorkoutLog | null>(null);
@@ -10,6 +11,26 @@ export function useWorkout() {
 
   const { saveItem: saveWorkoutLog } = useIndexedDB<WorkoutLog>(STORES.WORKOUT_LOGS);
   const { getItem: getProgram } = useIndexedDB<Program>(STORES.PROGRAMS);
+
+  // Every change to the workout or the active exercise is written, so a reload resumes it.
+  useEffect(() => {
+    if (!currentWorkout) return;
+    void persistActiveWorkout(currentWorkout, activeExerciseIndex);
+  }, [currentWorkout, activeExerciseIndex]);
+
+  /** Called once at app start, after the database is open. Returns true when a workout was restored. */
+  const restoreActiveWorkout = useCallback(async () => {
+    try {
+      const restored = await loadActiveWorkout();
+      if (!restored) return false;
+      setCurrentWorkout(restored.workout);
+      setActiveExerciseIndex(restored.activeExerciseIndex);
+      return true;
+    } catch (error) {
+      console.error('Could not restore the active workout:', error);
+      return false;
+    }
+  }, []);
 
   const startWorkout = useCallback((programId?: string, dayId?: string) => {
     const newWorkout: WorkoutLog = {
@@ -115,7 +136,10 @@ export function useWorkout() {
 
     if (!workoutToSave) return false;
     try {
-      await saveWorkoutLog(workoutToSave);
+      // useIndexedDB.saveItem reports failure by returning false, not by throwing.
+      const saved = await saveWorkoutLog(workoutToSave);
+      if (!saved) throw new Error('Workout was not saved');
+      await clearActiveWorkout();
       setActiveExerciseIndex(0);
       return true;
     } catch (error) {
@@ -151,6 +175,7 @@ export function useWorkout() {
     currentWorkout,
     activeExerciseIndex,
     activeExercise: currentWorkout?.loggedExercises[activeExerciseIndex],
+    restoreActiveWorkout,
     startWorkout,
     startProgramWorkout,
     addExerciseToWorkout,

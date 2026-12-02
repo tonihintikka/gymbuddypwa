@@ -119,7 +119,8 @@ describe('WorkoutScreen', () => {
           sets: [{ weight: 100, reps: 5 }]
         }
       ],
-      programId: undefined
+      // A workout without programId counts as an empty workout and offers save-as-program on close.
+      programId: 'prog1'
     };
     
     // Start with active workout

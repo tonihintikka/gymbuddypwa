@@ -20,6 +20,7 @@ import './features/workout/components/Workout.css'
 import './features/history/components/History.css'
 
 // Import database initialization
+import { holdUpdates, releaseUpdates } from './pwaUpdate'
 import { initDatabase } from './services/db'
 import { ensurePersistentStorage } from './features/backup/persistentStorage'
 
@@ -30,12 +31,16 @@ function App() {
     return saved || 'workout'
   })
   const workout = useWorkout()
+  const { restoreActiveWorkout } = workout
+  const hasActiveWorkout = workout.currentWorkout !== null
 
   // Initialize the database on mount
   useEffect(() => {
     const init = async () => {
       try {
         await initDatabase()
+        // An unfinished workout wins over the tab saved in localStorage.
+        if (await restoreActiveWorkout()) setActiveTab('workout')
         setInitialized(true)
         ensurePersistentStorage().catch(() => {})
       } catch (error) {
@@ -44,7 +49,14 @@ function App() {
     }
 
     init()
-  }, [])
+  }, [restoreActiveWorkout])
+
+  // A service worker update reloads the page. Hold it while a workout is active.
+  useEffect(() => {
+    if (!hasActiveWorkout) return
+    holdUpdates('active-workout')
+    return () => releaseUpdates('active-workout')
+  }, [hasActiveWorkout])
 
   // Persist last active tab
   useEffect(() => {

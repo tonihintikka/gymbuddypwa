@@ -6,11 +6,13 @@ import { useExercises } from '../../exercise/hooks/useExercises';
 import { usePrograms } from '../../program/hooks/usePrograms';
 import { Exercise, Program, ProgramExercise } from '../../../types/models'; // Import types
 import { STORES } from '../../../services/db'; // Import STORES enum
+import { clearActiveWorkout, loadActiveWorkout, persistActiveWorkout } from '../activeWorkoutStore';
 
 // Mock dependencies
 vi.mock('../../../hooks/useIndexedDB'); // Keep this basic mock
 vi.mock('../../exercise/hooks/useExercises');
 vi.mock('../../program/hooks/usePrograms');
+vi.mock('../activeWorkoutStore');
 
 // Mock uuid
 vi.mock('uuid', () => ({
@@ -370,6 +372,65 @@ describe('useWorkout', () => {
         result.current.startWorkout();
       });
       expect(result.current.activeExercise).toBeUndefined();
+    });
+  });
+  describe('active workout persistence', () => {
+    beforeEach(() => {
+      vi.mocked(persistActiveWorkout).mockResolvedValue(true);
+      vi.mocked(clearActiveWorkout).mockResolvedValue(true);
+    });
+
+    it('writes on start, add exercise, log set, delete set and exercise change', () => {
+      const { result } = renderHook(() => useWorkout());
+      expect(persistActiveWorkout).not.toHaveBeenCalled();
+
+      act(() => { result.current.startWorkout(); });
+      expect(persistActiveWorkout).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'mock-uuid' }), 0);
+
+      act(() => { result.current.addExerciseToWorkout('ex1'); });
+      act(() => { result.current.addExerciseToWorkout('ex2'); });
+      expect(persistActiveWorkout).toHaveBeenLastCalledWith(
+        expect.objectContaining({ loggedExercises: [expect.anything(), expect.anything()] }),
+        1,
+      );
+
+      act(() => { result.current.logSet(1, { weight: 60, reps: 5 }); });
+      expect(vi.mocked(persistActiveWorkout).mock.lastCall?.[0].loggedExercises[1].sets).toHaveLength(1);
+
+      act(() => { result.current.deleteSet(1, 0); });
+      expect(vi.mocked(persistActiveWorkout).mock.lastCall?.[0].loggedExercises[1].sets).toHaveLength(0);
+
+      act(() => { result.current.previousExercise(); });
+      expect(vi.mocked(persistActiveWorkout).mock.lastCall?.[1]).toBe(0);
+    });
+
+    it('restores a stored workout and its active exercise', async () => {
+      const stored = {
+        id: 'w-restored',
+        date: new Date(2021, 0, 1, 0, 0, 0, 0),
+        loggedExercises: [
+          { exerciseId: 'ex1', sets: [{ weight: 60, reps: 5 }, { weight: 60, reps: 5 }] },
+          { exerciseId: 'ex2', sets: [] },
+        ],
+      };
+      vi.mocked(loadActiveWorkout).mockResolvedValue({ workout: stored, activeExerciseIndex: 1 });
+      const { result } = renderHook(() => useWorkout());
+
+      let restored = false;
+      await act(async () => { restored = await result.current.restoreActiveWorkout(); });
+
+      expect(restored).toBe(true);
+      expect(result.current.currentWorkout).toEqual(stored);
+      expect(result.current.activeExerciseIndex).toBe(1);
+    });
+
+    it('does nothing when no workout is stored', async () => {
+      vi.mocked(loadActiveWorkout).mockResolvedValue(null);
+      const { result } = renderHook(() => useWorkout());
+      let restored = true;
+      await act(async () => { restored = await result.current.restoreActiveWorkout(); });
+      expect(restored).toBe(false);
+      expect(result.current.currentWorkout).toBeNull();
     });
   });
 }); 

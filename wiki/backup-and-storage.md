@@ -30,6 +30,8 @@ File name: `gymbuddy-backup-YYYY-MM-DD.json`.
 
 On iOS, if `navigator.canShare({ files })` is true, the file goes through `navigator.share`. Otherwise the app downloads a blob. Cancelling the share sheet does not record a backup. A successful share or download writes `{ id: 'backup-meta', lastBackupAt }` in the settings store.
 
+The unfinished-workout record (`activeWorkout` in `settings`) is filtered out of the export in `readAllStores`: it belongs to this phone. Replace all on import clears the `settings` store, so it also drops that record.
+
 The data screen says when the last backup was, and nags if that was 14 days ago or never.
 
 ## Import

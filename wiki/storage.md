@@ -42,8 +42,11 @@ A backup is one JSON file, not a fifth object store. Shape and merge rules: [bac
 
 On startup [App.tsx](../src/App.tsx) calls `navigator.storage.persist()` when the origin is not already persisted.
 
+## Active workout
+
+`settings` also holds `{ id: 'activeWorkout', workout, activeExerciseIndex }` while a workout is in progress. Same store, no `DB_VERSION` change. The record is deleted after finish. It is not a row in `workoutLogs`. Code: [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts). The backup export skips it. See [workout flow](workout-flow.md).
+
 ## What Is Not Stored
 
-- Active workout state (React only, until finish).
 - UI preferences beyond last tab (localStorage).
 - Any user account or cloud sync.

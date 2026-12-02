@@ -24,10 +24,10 @@ In the WebKit check the nav's bottom edge matched `window.innerHeight` after `.a
 
 ## Service worker
 
-[vite.config.ts](../vite.config.ts) sets `registerType: 'autoUpdate'`, `skipWaiting` (generated into `sw.js`), `clientsClaim`, and `cleanupOutdatedCaches: true`.
+[vite.config.ts](../vite.config.ts) sets `registerType: 'prompt'`, `clientsClaim: true` and `cleanupOutdatedCaches: true`. The worker only skips waiting when the page sends `SKIP_WAITING`.
 
 The old injected `registerSW.js` only called `navigator.serviceWorker.register`. The new worker activated and claimed the page, but the open document kept the CSS it was parsed with. An installed iOS PWA often stays in memory, so the Log Set fix never appeared until a full reload.
 
-Registration is now [main.tsx](../src/main.tsx) via `virtual:pwa-register` (`injectRegister: null`, so the tiny script is not also injected). In auto-update mode that helper reloads the page when the new worker's `activated` event is an update. It also calls `registration.update()` on load, when the app becomes visible, and hourly, because iOS standalone does not check for a new worker on its own.
+Registration is now [main.tsx](../src/main.tsx) via `virtual:pwa-register` (`injectRegister: null`, so the tiny script is not also injected). The helper's `updateServiceWorker(true)` posts `SKIP_WAITING` and reloads the page when the worker takes control. [pwaUpdate](../src/pwaUpdate.ts) calls it when no workout is active (details in [PWA and offline](pwa.md)). It also calls `registration.update()` on load, when the app becomes visible, and hourly, because iOS standalone does not check for a new worker on its own.
 
 [src/pwa.ts](../src/pwa.ts) still defines a register function. Nothing imports it. The update banner in [PWAUpdateNotification](../src/components/PWAUpdateNotification.tsx) listens for `controllerchange` only when a controller was already active, so the first install does not claim a new version is ready. It offers a manual reload if the automatic one has not run yet.

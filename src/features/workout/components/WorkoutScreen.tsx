@@ -10,6 +10,7 @@ import { SaveWorkoutAsProgramDialog } from './SaveWorkoutAsProgramDialog';
 import { SetLog, WorkoutLog, LoggedExercise } from '../../../types/models';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { STORES } from '../../../services/db';
+import { holdUpdates, releaseUpdates } from '../../../pwaUpdate';
 
 export const WorkoutScreen = () => {
   const {
@@ -32,13 +33,23 @@ export const WorkoutScreen = () => {
   const [workoutComplete, setWorkoutComplete] = useState(false);
   const [workoutDuration, setWorkoutDuration] = useState('00:00:00');
   const [isAddExerciseDialogOpen, setIsAddExerciseDialogOpen] = useState(false);
-  const [activeProgram, setActiveProgram] = useState<string | null>(null);
 
   const [completedWorkout, setCompletedWorkout] = useState<WorkoutLog | null>(null);
-  const [isEmptyWorkout, setIsEmptyWorkout] = useState(false);
   const [isSaveAsProgramDialogOpen, setIsSaveAsProgramDialogOpen] = useState(false);
 
+  // Program and "empty workout" come from the workout itself, so they survive a restore.
+  const sourceWorkout = currentWorkout ?? completedWorkout;
+  const activeProgram = sourceWorkout?.programId ?? null;
+  const isEmptyWorkout = !!sourceWorkout && !sourceWorkout.programId;
+
   const programObject = activeProgram ? programs.find(p => p.id === activeProgram) : null;
+
+  // The summary and the save-as-program offer are lost on reload, so no update until they are closed.
+  useEffect(() => {
+    if (!workoutComplete) return;
+    holdUpdates('workout-summary');
+    return () => releaseUpdates('workout-summary');
+  }, [workoutComplete]);
 
   useEffect(() => {
     if (!currentWorkout && !workoutComplete) {
@@ -47,14 +58,11 @@ export const WorkoutScreen = () => {
   }, [currentWorkout, workoutComplete, refreshPrograms]);
 
   const handleStartProgram = async (programId: string, dayId?: string) => {
-    const result = await startProgramWorkout(programId, dayId);
-    if (result) setActiveProgram(programId);
+    await startProgramWorkout(programId, dayId);
   };
 
   const handleStartEmpty = () => {
     startWorkout();
-    setActiveProgram(null);
-    setIsEmptyWorkout(true);
   };
 
   const handleLogSet = (
@@ -107,8 +115,6 @@ export const WorkoutScreen = () => {
 
   const resetWorkoutStates = () => {
     setWorkoutComplete(false);
-    setActiveProgram(null);
-    setIsEmptyWorkout(false);
     setCompletedWorkout(null);
     refreshPrograms();
   };

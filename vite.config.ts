@@ -7,7 +7,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt' keeps a new worker waiting. main.tsx applies it (updateSW(true)) when no workout
+      // is active. With autoUpdate the page reloaded the moment the worker took over.
+      registerType: 'prompt',
       // Registration lives in main.tsx (virtual:pwa-register) so an update reloads the page.
       // The generated registerSW.js only calls navigator.serviceWorker.register and leaves
       // an installed iOS PWA on the old document.
@@ -43,6 +45,8 @@ export default defineConfig({
       },
       workbox: {
         // Fallback to index.html for SPA navigation (critical for offline on iOS)
+        // The first install must still take control of the page (offline in the first session).
+        clientsClaim: true,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/],
         // Clean up old caches
