@@ -159,7 +159,7 @@ describe('WorkoutScreen', () => {
       renderWithProvider(<WorkoutScreen />, { value: providerProps });
 
       fireEvent.click(screen.getByRole('button', { name: 'Change program / Edit programs' }));
-      expect(screen.getByText('Programs', { selector: '.manage-title' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Workout Programs' })).toBeInTheDocument();
       expect(screen.queryByText(/start empty workout/i)).not.toBeInTheDocument();
 
       const reload = vi.mocked(usePrograms)().reload as ReturnType<typeof vi.fn>;
@@ -173,7 +173,7 @@ describe('WorkoutScreen', () => {
       renderWithProvider(<WorkoutScreen />, { value: providerProps });
 
       fireEvent.click(screen.getByRole('button', { name: 'Edit exercises' }));
-      expect(screen.getByText('Exercises', { selector: '.manage-title' })).toBeInTheDocument();
+      expect(screen.getAllByRole('heading', { name: 'Exercises' })).toHaveLength(1);
     });
 
     it('shows no links and no sub-view while a workout is active', () => {

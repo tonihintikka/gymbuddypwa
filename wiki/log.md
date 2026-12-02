@@ -83,3 +83,7 @@ Documented the branch order in `WorkoutScreen` (active workout, summary, sub-vie
 ## [2026-12-02] fix | day-card header and text links had a filled background
 
 `App.css` gives every `button` a primary background and a darker one on hover. `.day-card-header` and `.text-link` are buttons, so they rendered as blue blocks with dark or blue text on top. `Workout.css` now resets the background for both, hover included. Found in the browser at 375×812; the unit tests do not compute that style. Pages: none changed.
+
+## [2026-12-02] fix | sub-view Back button and duplicate title
+
+Tested on the iOS simulator as an installed PWA. The sub-view Back button rendered as a filled blue block, like the day-card header before it. It now uses `.text-link`. The `manage-title` span is removed because `ProgramList` and `ExerciseList` render their own h2. The same run confirmed: day preview opens without starting a workout, "62,5" logs as 62.5 kg, the summary shows while an update waits and the update applies after Done, and the start screen switches to the program just trained. Pages: none changed.

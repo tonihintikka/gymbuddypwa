@@ -927,15 +927,8 @@
   margin-bottom: 0.5rem;
 }
 
-.manage-title {
-  font-weight: 600;
-  font-size: 1.1rem;
-}
-
+/* The screen below brings its own heading, so the header only holds Back.
+   .text-link resets the filled button background. */
 .manage-back {
-  color: var(--primary-color);
-  font-size: 1rem;
-  cursor: pointer;
-  padding: 0.5rem 0;
   flex-shrink: 0;
 }
