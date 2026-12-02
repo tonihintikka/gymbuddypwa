@@ -54,6 +54,7 @@ describe('WorkoutScreen', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    mockFinishWorkout.mockResolvedValue(true);
 
     providerProps = {
       currentWorkout: null,
@@ -65,6 +66,7 @@ describe('WorkoutScreen', () => {
       logSet: mockLogSet,
       deleteSet: vi.fn(),
       finishWorkout: mockFinishWorkout,
+      discardWorkout: vi.fn().mockResolvedValue(true),
       nextExercise: vi.fn(),
       previousExercise: vi.fn(),
     };
@@ -128,11 +130,12 @@ describe('WorkoutScreen', () => {
     
     const { rerender } = renderWithProvider(<WorkoutScreen />, { value: providerProps });
     
-    // Click finish workout (using capital F to match component)
+    // Finish Workout opens the dialog, "Save workout" saves
     fireEvent.click(screen.getByText(/finish workout/i));
-    
+    fireEvent.click(screen.getByRole('button', { name: 'Save workout' }));
+
     // Verify finishWorkout was called
-    expect(mockFinishWorkout).toHaveBeenCalled();
+    await waitFor(() => expect(mockFinishWorkout).toHaveBeenCalled());
     
     // Change mock to simulate workout has been finished (currentWorkout = null)
     providerProps.currentWorkout = null;

@@ -39,3 +39,7 @@ A top-level JSON array of workout logs is accepted as history only. Empty workou
 ## [2026-12-02] ingest | active workout persisted, update held during a workout
 
 The in-progress workout is mirrored to `settings` (`activeWorkout`) and restored at start. The service worker uses `registerType: 'prompt'` and applies an update only when no workout or summary is open. Pages: [workout-flow.md](workout-flow.md), [pwa.md](pwa.md), [storage.md](storage.md), [safari-webkit.md](safari-webkit.md), [backup-and-storage.md](backup-and-storage.md).
+
+## [2026-12-02] ingest | finish dialog, discard, save errors
+
+Finish opens a dialog (save, keep training, discard with a second confirmation). A failed save keeps the workout and shows an inline error. `finishWorkout` no longer reads state inside an updater. Page: [workout-flow.md](workout-flow.md).

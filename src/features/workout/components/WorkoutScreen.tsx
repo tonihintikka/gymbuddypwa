@@ -5,6 +5,7 @@ import { useExercises } from '../../exercise/hooks/useExercises';
 import { WorkoutStartScreen } from './WorkoutStartScreen';
 import { ActiveWorkoutScreen } from './ActiveWorkoutScreen';
 import { WorkoutSummary } from './WorkoutSummary';
+import { FinishWorkoutDialog } from './FinishWorkoutDialog';
 import { AddExerciseToWorkoutDialog } from './AddExerciseToWorkoutDialog';
 import { SaveWorkoutAsProgramDialog } from './SaveWorkoutAsProgramDialog';
 import { SetLog, WorkoutLog, LoggedExercise } from '../../../types/models';
@@ -23,7 +24,8 @@ export const WorkoutScreen = () => {
     deleteSet,
     nextExercise,
     previousExercise,
-    finishWorkout
+    finishWorkout,
+    discardWorkout,
   } = useWorkoutContext();
 
   const { programs, createProgram, addExerciseToProgram } = usePrograms();
@@ -34,6 +36,9 @@ export const WorkoutScreen = () => {
   const [workoutDuration, setWorkoutDuration] = useState('00:00:00');
   const [isAddExerciseDialogOpen, setIsAddExerciseDialogOpen] = useState(false);
 
+  const [isFinishDialogOpen, setIsFinishDialogOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [completedWorkout, setCompletedWorkout] = useState<WorkoutLog | null>(null);
   const [isSaveAsProgramDialogOpen, setIsSaveAsProgramDialogOpen] = useState(false);
 
@@ -89,20 +94,41 @@ export const WorkoutScreen = () => {
     addExerciseToWorkout(exerciseId);
   };
 
-  const handleFinishWorkout = async () => {
-    if (currentWorkout) {
-      const startTime = new Date(currentWorkout.date);
-      const endTime = new Date();
-      const diff = endTime.getTime() - startTime.getTime();
-      const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-      const duration = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      setWorkoutDuration(duration);
-      setCompletedWorkout({ ...currentWorkout });
-      await finishWorkout();
-      setWorkoutComplete(true);
+  const hasLoggedSets = !!currentWorkout && currentWorkout.loggedExercises.some(entry => entry.sets.length > 0);
+
+  const closeFinishDialog = () => {
+    setIsFinishDialogOpen(false);
+    setSaveError(null);
+  };
+
+  const handleSaveWorkout = async () => {
+    if (!currentWorkout || isSaving) return;
+    const startTime = new Date(currentWorkout.date);
+    const endTime = new Date();
+    const diff = endTime.getTime() - startTime.getTime();
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    const duration = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    setIsSaving(true);
+    setSaveError(null);
+    const saved = await finishWorkout();
+    setIsSaving(false);
+    if (!saved) {
+      // Stay on the active screen. The workout and the stored copy are untouched.
+      setSaveError('Could not save. Your sets are still here. Try again.');
+      return;
     }
+    setWorkoutDuration(duration);
+    setCompletedWorkout({ ...currentWorkout });
+    setIsFinishDialogOpen(false);
+    setWorkoutComplete(true);
+  };
+
+  const handleDiscardWorkout = async () => {
+    await discardWorkout();
+    closeFinishDialog();
   };
 
   const handleCloseSummary = () => {
@@ -154,7 +180,16 @@ export const WorkoutScreen = () => {
           onNextExercise={nextExercise}
           onPreviousExercise={previousExercise}
           onAddExercise={() => setIsAddExerciseDialogOpen(true)}
-          onFinishWorkout={handleFinishWorkout}
+          onFinishWorkout={() => setIsFinishDialogOpen(true)}
+        />
+        <FinishWorkoutDialog
+          isOpen={isFinishDialogOpen}
+          hasSets={hasLoggedSets}
+          isSaving={isSaving}
+          saveError={saveError}
+          onSave={handleSaveWorkout}
+          onKeepTraining={closeFinishDialog}
+          onDiscard={handleDiscardWorkout}
         />
         <AddExerciseToWorkoutDialog
           isOpen={isAddExerciseDialogOpen}

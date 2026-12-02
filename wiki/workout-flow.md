@@ -9,6 +9,7 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - [WorkoutStartScreen](../src/features/workout/components/WorkoutStartScreen.tsx)
 - [ActiveWorkoutScreen](../src/features/workout/components/ActiveWorkoutScreen.tsx)
 - [resolveProgramExercise](../src/features/workout/resolveProgramExercise.ts)
+- [FinishWorkoutDialog](../src/features/workout/components/FinishWorkoutDialog.tsx)
 - [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts)
 - [pwaUpdate](../src/pwaUpdate.ts)
 
@@ -56,19 +57,22 @@ The in-progress workout is written to the `settings` store as `{ id: 'activeWork
 
 Service worker updates wait while a workout is active or the summary is on screen. See [PWA and offline](pwa.md).
 
-## Finish
+## Finish and discard
 
-`finishWorkout`:
+"Finish Workout" in the header opens [FinishWorkoutDialog](../src/features/workout/components/FinishWorkoutDialog.tsx). Nothing is saved until the user chooses.
 
-1. Captures the current workout.
-2. Clears React state.
-3. Writes the `WorkoutLog` to IndexedDB via `saveItem`.
-4. On failure, restores the workout so the user can retry.
-5. On success, deletes the `activeWorkout` record.
+- Sets are logged: "Save workout" (primary), "Keep training", and a text-style "Discard workout".
+- No set is logged in any exercise: the dialog says so and offers only "Discard workout" and "Keep training". An empty workout is never saved.
+- "Discard workout" asks once more ("Discard this workout?"). Confirming calls `discardWorkout()`, which deletes the `activeWorkout` record and clears the state. It is the only way to throw a workout away.
 
-`useIndexedDB.saveItem` reports failure by returning `false`, not by throwing. `finishWorkout` treats `false` as a failure.
+`finishWorkout` in [useWorkout](../src/features/workout/hooks/useWorkout.ts):
 
-After finish, `WorkoutScreen` shows `WorkoutSummary`. If the workout was empty (no program), it offers to save it as a new program.
+1. Reads `currentWorkout` from the hook's current value (not from inside a `setCurrentWorkout` updater, which only worked because React ran that updater eagerly).
+2. Writes the `WorkoutLog` to IndexedDB via `saveItem`. `useIndexedDB.saveItem` reports failure by returning `false`, not by throwing, so both a `false` and a throw count as a failure.
+3. On failure it returns `false` and changes nothing: the workout stays in state and the `activeWorkout` record stays. The dialog stays open and shows "Could not save. Your sets are still here. Try again." The summary is not shown.
+4. On success it deletes the `activeWorkout` record, clears state and returns `true`.
+
+After a successful save, `WorkoutScreen` shows `WorkoutSummary`. If the workout was empty (no `programId`), it offers to save it as a new program.
 
 ## Edit History
 

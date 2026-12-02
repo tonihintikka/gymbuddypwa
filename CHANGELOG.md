@@ -8,6 +8,7 @@ All notable changes to GymTrack PWA are documented here.
 - An unfinished workout survives a reload. It is stored in the `settings` store as `activeWorkout`, restored at start (the Workout tab opens), and deleted after Finish. It never appears in History or Progress.
 
 ### Changed
+- Finish Workout opens a dialog: save, keep training, or discard (with a second confirmation). A workout with no sets is never saved. A failed save keeps the workout and shows an error instead of the summary.
 - A new service worker no longer reloads the app in the middle of a workout. The update applies when the workout and its summary are closed (`registerType: 'prompt'`).
 
 ## 2026-11-26

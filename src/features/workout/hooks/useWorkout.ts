@@ -127,27 +127,33 @@ export function useWorkout() {
     return true;
   }, []);
 
+  /** Saves the current workout. Returns false, and keeps the workout, when the save fails. */
   const finishWorkout = useCallback(async () => {
-    let workoutToSave: WorkoutLog | null = null;
-    setCurrentWorkout(prev => {
-      workoutToSave = prev;
-      return null;
-    });
-
-    if (!workoutToSave) return false;
+    if (!currentWorkout) return false;
+    const workoutToSave = currentWorkout;
     try {
       // useIndexedDB.saveItem reports failure by returning false, not by throwing.
       const saved = await saveWorkoutLog(workoutToSave);
       if (!saved) throw new Error('Workout was not saved');
-      await clearActiveWorkout();
-      setActiveExerciseIndex(0);
-      return true;
     } catch (error) {
       console.error('Error saving workout:', error);
-      setCurrentWorkout(workoutToSave);
       return false;
     }
-  }, [saveWorkoutLog]);
+    // Delete the stored copy first, then clear state in the same tick as the caller's follow-up,
+    // so the start screen does not flash between the save and the summary.
+    await clearActiveWorkout();
+    setCurrentWorkout(null);
+    setActiveExerciseIndex(0);
+    return true;
+  }, [currentWorkout, saveWorkoutLog]);
+
+  /** Throws the workout away, including the stored copy. */
+  const discardWorkout = useCallback(async () => {
+    await clearActiveWorkout();
+    setCurrentWorkout(null);
+    setActiveExerciseIndex(0);
+    return true;
+  }, []);
 
   const nextExercise = useCallback(() => {
     setActiveExerciseIndex(prev => {
@@ -182,6 +188,7 @@ export function useWorkout() {
     logSet,
     deleteSet,
     finishWorkout,
+    discardWorkout,
     nextExercise,
     previousExercise,
   };

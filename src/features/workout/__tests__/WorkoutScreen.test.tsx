@@ -44,7 +44,8 @@ describe('WorkoutScreen', () => {
   const deleteSetMock = vi.fn();
   const nextExerciseMock = vi.fn();
   const previousExerciseMock = vi.fn();
-  const finishWorkoutMock = vi.fn().mockResolvedValue(undefined);
+  const finishWorkoutMock = vi.fn().mockResolvedValue(true);
+  const discardWorkoutMock = vi.fn().mockResolvedValue(true);
   const createProgramMock = vi.fn().mockResolvedValue(true);
   const addExerciseToProgramMock = vi.fn().mockResolvedValue(true);
   const deleteProgramMock = vi.fn().mockResolvedValue(true);
@@ -83,6 +84,7 @@ describe('WorkoutScreen', () => {
       nextExercise: nextExerciseMock,
       previousExercise: previousExerciseMock,
       finishWorkout: finishWorkoutMock,
+      discardWorkout: discardWorkoutMock,
     };
 
     // Mock usePrograms hook with vi.mocked and completed interface
@@ -204,11 +206,11 @@ describe('WorkoutScreen', () => {
     
     const { rerender } = renderWithProvider(<WorkoutScreen />, { value: providerProps });
     
-    // Click finish workout
+    // Finish Workout opens a dialog. Nothing is saved until "Save workout".
     fireEvent.click(screen.getByText(/finish workout/i));
-    
-    // Verify finishWorkout was called
-    expect(finishWorkoutMock).toHaveBeenCalled();
+    expect(finishWorkoutMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save workout' }));
+    await waitFor(() => expect(finishWorkoutMock).toHaveBeenCalled());
     
     // Now change the mock to return null for currentWorkout
     providerProps.currentWorkout = null;
@@ -224,6 +226,71 @@ describe('WorkoutScreen', () => {
     await waitFor(() => {
       expect(screen.getByText(/workout complete!/i)).toBeInTheDocument();
       expect(screen.getByText(/done/i)).toBeInTheDocument();
+    });
+  });
+
+  describe('finish dialog', () => {
+    const workoutWithSet: WorkoutLog = {
+      id: 'workout-1',
+      date: new Date(),
+      loggedExercises: [{ exerciseId: 'ex1', sets: [{ weight: 100, reps: 5 }] }],
+      programId: 'prog1',
+    };
+
+    it('keeps training when the dialog is dismissed', () => {
+      providerProps.currentWorkout = workoutWithSet;
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByText(/finish workout/i));
+      fireEvent.click(screen.getByRole('button', { name: 'Keep training' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(finishWorkoutMock).not.toHaveBeenCalled();
+      expect(discardWorkoutMock).not.toHaveBeenCalled();
+    });
+
+    it('asks twice before discarding and then discards', async () => {
+      providerProps.currentWorkout = workoutWithSet;
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByText(/finish workout/i));
+      fireEvent.click(screen.getByRole('button', { name: 'Discard workout' }));
+      expect(screen.getByText('Discard this workout?')).toBeInTheDocument();
+      expect(screen.getByText('The logged sets are deleted.')).toBeInTheDocument();
+      expect(discardWorkoutMock).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Discard workout' }));
+      await waitFor(() => expect(discardWorkoutMock).toHaveBeenCalledTimes(1));
+      expect(finishWorkoutMock).not.toHaveBeenCalled();
+    });
+
+    it('does not offer to save when no sets are logged', () => {
+      providerProps.currentWorkout = {
+        id: 'workout-2',
+        date: new Date(),
+        loggedExercises: [{ exerciseId: 'ex1', sets: [] }],
+      };
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByText(/finish workout/i));
+
+      expect(screen.getByText('No sets logged')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Save workout' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Keep training' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Discard workout' })).toBeInTheDocument();
+    });
+
+    it('stays on the active screen with an inline error when the save fails', async () => {
+      finishWorkoutMock.mockResolvedValueOnce(false);
+      providerProps.currentWorkout = workoutWithSet;
+      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+
+      fireEvent.click(screen.getByText(/finish workout/i));
+      fireEvent.click(screen.getByRole('button', { name: 'Save workout' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not save. Your sets are still here. Try again.');
+      expect(screen.queryByText(/workout complete!/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Save workout' })).toBeEnabled();
     });
   });
 

@@ -432,5 +432,61 @@ describe('useWorkout', () => {
       expect(restored).toBe(false);
       expect(result.current.currentWorkout).toBeNull();
     });
+    it('saves the current workout once and deletes the stored copy on finish', async () => {
+      const { result } = renderHook(() => useWorkout());
+      act(() => { result.current.startWorkout(); });
+      act(() => { result.current.addExerciseToWorkout('ex1'); });
+      act(() => { result.current.logSet(0, { weight: 60, reps: 5 }); });
+
+      let ok = false;
+      await act(async () => { ok = await result.current.finishWorkout(); });
+
+      expect(ok).toBe(true);
+      expect(workoutLogSaveItemMock).toHaveBeenCalledTimes(1);
+      expect(workoutLogSaveItemMock.mock.calls[0][0].loggedExercises[0].sets).toHaveLength(1);
+      expect(clearActiveWorkout).toHaveBeenCalledTimes(1);
+      expect(result.current.currentWorkout).toBeNull();
+    });
+
+    it('keeps the workout and the stored copy when the save fails', async () => {
+      workoutLogSaveItemMock.mockResolvedValueOnce(false);
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { result } = renderHook(() => useWorkout());
+      act(() => { result.current.startWorkout(); });
+
+      let ok = true;
+      await act(async () => { ok = await result.current.finishWorkout(); });
+
+      expect(ok).toBe(false);
+      expect(clearActiveWorkout).not.toHaveBeenCalled();
+      expect(result.current.currentWorkout).not.toBeNull();
+    });
+
+    it('also keeps the workout when the save throws', async () => {
+      workoutLogSaveItemMock.mockRejectedValueOnce(new Error('disk full'));
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { result } = renderHook(() => useWorkout());
+      act(() => { result.current.startWorkout(); });
+
+      let ok = true;
+      await act(async () => { ok = await result.current.finishWorkout(); });
+
+      expect(ok).toBe(false);
+      expect(result.current.currentWorkout).not.toBeNull();
+    });
+
+    it('discards without saving and deletes the stored copy', async () => {
+      const { result } = renderHook(() => useWorkout());
+      act(() => { result.current.startWorkout(); });
+      act(() => { result.current.addExerciseToWorkout('ex1'); });
+      act(() => { result.current.logSet(0, { weight: 60, reps: 5 }); });
+
+      await act(async () => { await result.current.discardWorkout(); });
+
+      expect(workoutLogSaveItemMock).not.toHaveBeenCalled();
+      expect(clearActiveWorkout).toHaveBeenCalledTimes(1);
+      expect(result.current.currentWorkout).toBeNull();
+      expect(result.current.activeExerciseIndex).toBe(0);
+    });
   });
 }); 

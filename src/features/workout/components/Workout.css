@@ -744,3 +744,44 @@
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
+
+/* Finish / discard dialog: stacked full-width actions, easy to hit with a thumb */
+.dialog-actions.finish-dialog-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.finish-dialog-actions button {
+  min-height: 44px;
+}
+
+.finish-dialog-actions .finish-dialog-primary {
+  background-color: var(--success-color);
+  color: white;
+  font-weight: 600;
+}
+
+.finish-dialog-actions .finish-dialog-primary:disabled {
+  opacity: 0.6;
+}
+
+.finish-dialog-actions .finish-dialog-discard {
+  background: none;
+  color: var(--error-color);
+  font-weight: 500;
+}
+
+.finish-dialog-actions .finish-dialog-danger {
+  background-color: var(--error-color);
+  color: white;
+  font-weight: 600;
+}
+
+.finish-dialog-error {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background-color: var(--error-color);
+  color: white;
+}
