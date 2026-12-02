@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { WorkoutLog, Program, Exercise } from '../../../types/models';
 import { ExerciseView } from './ExerciseView';
 import { resolveProgramExercise } from '../resolveProgramExercise';
+import { formatElapsed } from '../../../utils/dateFormatters';
 
 interface ActiveWorkoutScreenProps {
   workout: WorkoutLog;
@@ -36,24 +37,14 @@ export const ActiveWorkoutScreen = ({
   onAddExercise,
   onFinishWorkout
 }: ActiveWorkoutScreenProps) => {
-  const [startTime] = useState<Date>(new Date());
-  const [elapsedTime, setElapsedTime] = useState<string>('00:00:00');
+  // Elapsed time runs from the workout's own start time, so it survives tab switches and reloads.
+  const startTime = workout.date;
+  const [elapsedTime, setElapsedTime] = useState<string>(() => formatElapsed(startTime));
 
-  // Update elapsed time every second
   useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date();
-      const diff = now.getTime() - startTime.getTime();
-
-      const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      setElapsedTime(
-        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
-      );
-    }, 1000);
-
+    const tick = () => setElapsedTime(formatElapsed(startTime));
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [startTime]);
 

@@ -35,3 +35,17 @@ export const formatTime = (date: Date): string => {
     hour12: true,
   });
 };
+
+/**
+ * Elapsed time between a start and now as HH:MM:SS. A string start is accepted
+ * (a workout restored from a JSON backup). A start in the future counts as zero.
+ * The workout header and the summary both use this, so they cannot disagree.
+ */
+export const formatElapsed = (start: Date | string, now: Date = new Date()): string => {
+  const diff = Math.max(0, now.getTime() - new Date(start).getTime());
+  const totalSeconds = Math.floor(diff / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds].map(n => n.toString().padStart(2, '0')).join(':');
+};

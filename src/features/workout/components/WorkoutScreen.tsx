@@ -10,6 +10,7 @@ import { AddExerciseToWorkoutDialog } from './AddExerciseToWorkoutDialog';
 import { SaveWorkoutAsProgramDialog } from './SaveWorkoutAsProgramDialog';
 import { SetLog, WorkoutLog, LoggedExercise } from '../../../types/models';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
+import { formatElapsed } from '../../../utils/dateFormatters';
 import { STORES } from '../../../services/db';
 import { holdUpdates, releaseUpdates } from '../../../pwaUpdate';
 
@@ -103,13 +104,7 @@ export const WorkoutScreen = () => {
 
   const handleSaveWorkout = async () => {
     if (!currentWorkout || isSaving) return;
-    const startTime = new Date(currentWorkout.date);
-    const endTime = new Date();
-    const diff = endTime.getTime() - startTime.getTime();
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-    const duration = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    const duration = formatElapsed(currentWorkout.date);
 
     setIsSaving(true);
     setSaveError(null);

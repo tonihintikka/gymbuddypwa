@@ -43,3 +43,7 @@ The in-progress workout is mirrored to `settings` (`activeWorkout`) and restored
 ## [2026-12-02] ingest | finish dialog, discard, save errors
 
 Finish opens a dialog (save, keep training, discard with a second confirmation). A failed save keeps the workout and shows an inline error. `finishWorkout` no longer reads state inside an updater. Page: [workout-flow.md](workout-flow.md).
+
+## [2026-12-02] ingest | timer counts from the workout start
+
+The header timer and the summary duration both use `formatElapsed(workout.date)`. The header no longer restarts at 00:00:00 when the screen remounts. Page: [workout-flow.md](workout-flow.md).

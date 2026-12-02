@@ -8,6 +8,7 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 - [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx)
 - [WorkoutStartScreen](../src/features/workout/components/WorkoutStartScreen.tsx)
 - [ActiveWorkoutScreen](../src/features/workout/components/ActiveWorkoutScreen.tsx)
+- [dateFormatters](../src/utils/dateFormatters.ts)
 - [resolveProgramExercise](../src/features/workout/resolveProgramExercise.ts)
 - [FinishWorkoutDialog](../src/features/workout/components/FinishWorkoutDialog.tsx)
 - [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts)
@@ -38,6 +39,7 @@ From the start screen to a saved log. Types: [data models](data-models.md). Load
 `ActiveWorkoutScreen` receives the workout, program, exercises, and callbacks.
 
 - Header shows program name and, if `dayId` is present, the resolved day name.
+- The header timer is `now - workout.date`, from [formatElapsed](../src/utils/dateFormatters.ts). The screen keeps no start time of its own, so switching tabs or reloading does not restart it. The summary duration uses the same helper.
 - Previous / Next change `activeExerciseIndex`.
 - `resolveProgramExercise` loads that day's template row (targets, including `targetRir`). The flat `exercises` array is not used when the program has days.
 - Logging a set appends to the current exercise's `sets` array in React state. RIR is optional (0–5 buttons).
