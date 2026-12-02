@@ -148,7 +148,16 @@
   gap: 0.75rem;
 }
 
-/* The header is a button (all: unset in index.css), so it needs its own layout. */
+/* The header and the text links are buttons. App.css gives every button a
+   filled primary background, so these two reset it, also on hover. */
+.day-card-header,
+.day-card-header:hover,
+.text-link,
+.text-link:hover {
+  background-color: transparent;
+  border-radius: 0;
+}
+
 .day-card-header {
   flex: 1;
   min-width: 0;

@@ -7,6 +7,7 @@ All notable changes to GymTrack PWA are documented here.
 ### Fixed
 - A weight typed with a decimal comma (62,5) is accepted. Before, an iPhone with a comma region could not log any decimal weight: the button did nothing and showed no message. Editing a weight in History no longer drops the decimals.
 - The workout summary shows after Save even when an app update is waiting. The update now applies after Done.
+- The day-card header and the start screen text links no longer show as solid blue blocks with unreadable text. They inherited the filled background that App.css gives every button.
 
 ### Added
 - The active program is derived from the newest saved workout that has a program (`findActiveProgram`). Nothing is stored. The start screen uses it from the next change on.

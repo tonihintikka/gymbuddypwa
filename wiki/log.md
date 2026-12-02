@@ -79,3 +79,7 @@ The bottom bar is Workout, History, Progress. `normalizeTab` validates the saved
 ## [2026-12-02] ingest | start screen, restored workout and storage notes
 
 Documented the branch order in `WorkoutScreen` (active workout, summary, sub-view, start screen) and that the active program and sub-view state are not stored. An App test covers a restored workout over a saved History tab. Pages: [workout-flow.md](workout-flow.md), [storage.md](storage.md).
+
+## [2026-12-02] fix | day-card header and text links had a filled background
+
+`App.css` gives every `button` a primary background and a darker one on hover. `.day-card-header` and `.text-link` are buttons, so they rendered as blue blocks with dark or blue text on top. `Workout.css` now resets the background for both, hover included. Found in the browser at 375×812; the unit tests do not compute that style. Pages: none changed.
