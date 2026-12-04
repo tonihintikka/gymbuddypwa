@@ -1,25 +1,15 @@
 # GymTrack PWA
 
-A progressive web application for tracking weightlifting workouts. Designed for fast, simple interactions during active training sessions.
+GymTrack lets you record sets on your phone, switch equipment during a workout and review the lifts you performed. After installation, a workout can be resumed and saved offline. Export a backup from History to keep a copy outside the device.
 
-**Documentation:** [Wiki](wiki/index.md) · [Changelog](CHANGELOG.md)
+## Current implementation
 
-## About
+- [Architecture and data ownership](wiki/architecture.md) covers the program, active workout, saved history and reports.
+- [Workout flow](wiki/workout-flow.md) covers day editing, equipment changes and logging a set with the phone keypad open.
+- [Release checks](wiki/testing.md) cover the build, the workout acceptance test and the installed iPhone app.
+- [Open simulator findings](docs/2026-12-02-simulator-findings-and-backlog.md) track outstanding mobile issues. [Archived plans](docs/archive/README.md) preserve earlier proposals.
 
-GymTrack is a mobile-first PWA that works entirely offline. All data is stored locally in IndexedDB. No account is required.
-
-Live demo: [https://gymbuddypwa.vercel.app](https://gymbuddypwa.vercel.app)
-
-## Features
-
-- **Workout logging** — large controls, set modifiers (failure, pause, slow eccentric), optional reps in reserve, exercise navigation
-- **Set suggestions** — from the last logged RIR: keep the weight, ease off, or add 2.5 kg
-- **Programs** — built-in templates (including multi-day programs) and custom programs
-- **Multi-day support** — programs can define days; the start screen shows a day picker
-- **Exercise catalog** — 50+ built-in exercises with muscle group and category filtering, plus custom exercises
-- **History** — view, edit, and export past workouts
-- **Progress** — charts for estimated 1RM, volume, and max weight
-- **Offline-first** — full functionality without network after install
+The [wiki](wiki/index.md) describes the checked-out source. See the [hosted demo](https://gymbuddypwa.vercel.app) for the deployed version.
 
 ## Technology
 

@@ -1,9 +1,4 @@
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 
-// Mock the IndexedDB
-const indexedDB = {
-  open: vi.fn(),
-};
-
-// Add to global
-global.indexedDB = indexedDB as any;
+vi.stubGlobal('indexedDB', { open: vi.fn() });

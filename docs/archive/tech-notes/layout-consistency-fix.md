@@ -110,8 +110,6 @@ Applied consistent box-sizing and width rules:
 3. CSS variables provide a consistent way to manage dimensions across components.
 4. Always test layout on screens with different amounts of content to ensure consistency.
 
-## Related Documentation
+## Current documentation
 
-- [App.css Documentation](../app-css-guide.md)
-- [Component Structure Guide](../component-structure.md)
-- [Responsive Design Guidelines](../responsive-design.md) 
+See [Architecture](../../../wiki/architecture.md) and [Safari and WebKit](../../../wiki/safari-webkit.md) for the current layout.

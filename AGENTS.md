@@ -13,3 +13,5 @@ When a change in `src/` alters behavior, structure, or a decision:
 Cross-links between pages are relative Markdown links (`[RIR](rir-tracking.md)`). Double-bracket links do not render on GitHub.
 
 `wiki/index.md` is the catalog. Read it before grepping the tree for how a feature works. `wiki/log.md` is the timeline, not a topic page.
+
+Keep current behavior in the wiki. When a plan is superseded, move it to `docs/archive/`, repair its links and add it to the archive index with a pointer to the current page. Record proposed work separately from verified behavior.

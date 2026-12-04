@@ -68,6 +68,13 @@ describe('SetInputForm RIR', () => {
     expect(onLogSet).toHaveBeenCalledWith(40, 8, false, false, false, 2);
   });
 
+  it('places Log set between the required inputs and optional effort controls', () => {
+    render(<SetInputForm onLogSet={vi.fn()} />);
+    const submit = screen.getByRole('button', { name: 'Log set 1' });
+    expect(screen.getByLabelText('Reps').compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(submit.compareDocumentPosition(screen.getByRole('button', { name: 'RIR 0' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('keeps Log Set inside the form box (border-box, not wider than the inputs)', () => {
     const { container } = render(<SetInputForm onLogSet={vi.fn()} />);
     const form = container.querySelector('.set-input-form') as HTMLElement;

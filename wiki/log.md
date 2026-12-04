@@ -90,4 +90,20 @@ Tested on the iOS simulator as an installed PWA. The sub-view Back button render
 
 ## [2026-12-02] fix | workout summary exercises laid out in a row
 
-`History.css` had an unused `.exercise-summary` rule (`display: flex; justify-content: flex-end`) since `bd3c869`. It styled the workout summary, where the class is used, and pushed the first exercise off a phone screen. The rule is deleted. `WorkoutSummary.test.tsx` fails if any stylesheet other than Workout.css defines `.exercise-summary`. New pages: [testing.md](testing.md) and [bugs/global-css-leaks.md](bugs/global-css-leaks.md). Findings and the testing backlog: `docs/2026-12-02-simulator-findings-and-backlog.md`. `docs/testing-instructions.md` uses the three-tab selectors.
+`History.css` had an unused `.exercise-summary` rule (`display: flex; justify-content: flex-end`) since `bd3c869`. It styled the workout summary, where the class is used, and pushed the first exercise off a phone screen. The rule is deleted. `WorkoutSummary.test.tsx` fails if any stylesheet other than Workout.css defines `.exercise-summary`. New pages: [testing.md](testing.md) and [bugs/global-css-leaks.md](bugs/global-css-leaks.md). Findings and the testing backlog: `docs/2026-12-02-simulator-findings-and-backlog.md`. `docs/archive/testing-instructions.md` uses the three-tab selectors.
+
+## [2026-12-03] fix | exercise progress report
+
+[Progress](progress.md) now skips workout days without the selected exercise. Cards show the latest matching day, including fractional weights, and select the corresponding chart. The tab remembers which exercise was open.
+
+## [2026-12-03] ingest | edit program days and switch equipment
+
+Documented permanent day edits and alternatives in [Programs](program.md), session-only equipment changes in [Workout flow](workout-flow.md) and their stored fields in [Data models](data-models.md).
+
+## [2026-12-03] fix | log a set with the iPhone keypad open
+
+[Workout flow](workout-flow.md) places Log set below Weight and Reps.
+
+## [2026-12-04] fix | workout recovery and release checks
+
+[Architecture](architecture.md) records who owns each stored value. [Testing](testing.md) covers the production build, offline resume, backup restore and the installed iPhone app. Earlier implementation plans are in the [archive](../docs/archive/README.md).

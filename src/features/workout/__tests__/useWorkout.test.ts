@@ -51,6 +51,7 @@ describe('useWorkout', () => {
     vi.useFakeTimers(); // Use fake timers
     vi.setSystemTime(new Date(2021, 0, 1, 0, 0, 0, 0)); // Set system time to Jan 1, 2021
     vi.clearAllMocks();
+    vi.mocked(persistActiveWorkout).mockResolvedValue(true);
     
     // Mock useIndexedDB as a factory based on store name
     vi.mocked(useIndexedDB).mockImplementation((storeName) => {
@@ -115,6 +116,18 @@ describe('useWorkout', () => {
     // No need to restore dateSpy
   });
 
+  it('retries an uncommitted workout without duplicating its sets', async () => {
+    programGetItemMock.mockResolvedValueOnce(mockProgramsData[0]);
+    const { result } = renderHook(() => useWorkout());
+    await act(async () => { await result.current.startProgramWorkout('prog1'); });
+    vi.mocked(persistActiveWorkout).mockResolvedValueOnce(false);
+    await act(async () => { result.current.logSet(0, { weight: 60, reps: 8 }); });
+    expect(result.current.checkpointStatus).toBe('failed');
+    await act(async () => { result.current.retryCheckpoint(); });
+    expect(result.current.checkpointStatus).toBe('saved');
+    expect(result.current.currentWorkout?.loggedExercises[0].sets).toEqual([{ weight: 60, reps: 8 }]);
+  });
+
   // Test 1: Initialization
   it('should initialize with null currentWorkout', () => {
     const { result } = renderHook(() => useWorkout());
@@ -159,6 +172,44 @@ describe('useWorkout', () => {
     expect(result.current.currentWorkout?.loggedExercises.length).toBe(1);
     expect(result.current.currentWorkout?.loggedExercises[0].exerciseId).toBe('ex1');
     expect(result.current.currentWorkout?.date).toEqual(new Date(2021, 0, 1));
+  });
+
+  it('starts the requested occurrence on its alternative and keeps both actual exercises after a mid-set switch', async () => {
+    const bench = { exerciseId: 'ex2', targetSets: 3, alternativeExerciseIds: ['dumbbell'] };
+    const lighterBench = { ...bench, targetSets: 2 };
+    const program = { id: 'five', days: [{ id: 'upper', exercises: [bench, lighterBench] }], exercises: [] };
+    programGetItemMock.mockResolvedValueOnce(program);
+    const { result } = renderHook(() => useWorkout());
+    await act(async () => { await result.current.startProgramWorkout('five', 'upper', { 1: 'dumbbell' }); });
+    act(() => { result.current.logSet(0, { weight: 60, reps: 8 }); });
+    act(() => { result.current.useAlternative('dumbbell'); });
+    expect(result.current.activeExerciseIndex).toBe(1);
+    expect(result.current.activeExercise?.sets).toEqual([]);
+    act(() => { result.current.logSet(1, { weight: 20, reps: 10 }); });
+    const entries = result.current.currentWorkout!.loggedExercises;
+    expect(entries.map(entry => [entry.exerciseId, entry.sets.map(set => set.weight), entry.programRow?.index])).toEqual([
+      ['ex2', [60], 0], ['dumbbell', [20], 0], ['dumbbell', [], 1],
+    ]);
+    expect(entries.map(entry => entry.programRow?.exercise.targetSets)).toEqual([3, 3, 2]);
+    expect(persistActiveWorkout).toHaveBeenLastCalledWith(result.current.currentWorkout, 1);
+    await act(async () => { await result.current.finishWorkout(); });
+    expect(workoutLogSaveItemMock).toHaveBeenCalledWith(expect.objectContaining({ loggedExercises: entries }));
+    expect(program.days[0].exercises[1].exerciseId).toBe('ex2');
+  });
+
+  it('replaces an unstarted occurrence in place and rejects an unconfigured choice', async () => {
+    const row = { exerciseId: 'bench', alternativeExerciseIds: ['db'] };
+    programGetItemMock.mockResolvedValueOnce({ exercises: [], days: [{ id: 'upper', exercises: [row] }] });
+    const { result } = renderHook(() => useWorkout());
+    await act(async () => { await result.current.startProgramWorkout('five', 'upper', { 0: 'unavailable' }); });
+    expect(result.current.activeExercise?.exerciseId).toBe('bench');
+    act(() => result.current.useAlternative('unavailable'));
+    expect(result.current.activeExercise?.exerciseId).toBe('bench');
+    act(() => result.current.useAlternative('db'));
+    expect(result.current.currentWorkout?.loggedExercises).toHaveLength(1);
+    expect(result.current.activeExercise?.exerciseId).toBe('db');
+    act(() => result.current.useAlternative('bench'));
+    expect(result.current.activeExercise?.exerciseId).toBe('bench');
   });
 
   // Test 4: Add Exercise

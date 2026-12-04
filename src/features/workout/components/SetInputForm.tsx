@@ -7,6 +7,7 @@ import { parseWeightInput } from '../parseWeight';
 const RIR_VALUES = [0, 1, 2, 3, 4, 5] as const;
 
 interface SetInputFormProps {
+  waitingForSave?: boolean;
   onLogSet: (
     weight: number,
     reps: number,
@@ -29,6 +30,7 @@ interface SetInputFormProps {
 }
 
 export const SetInputForm = ({
+  waitingForSave,
   onLogSet,
   programExercise,
   weightPreset,
@@ -109,6 +111,14 @@ export const SetInputForm = ({
         </div>
       </div>
 
+      <button
+        type="submit"
+        className="log-set-btn"
+        disabled={waitingForSave || parseWeightInput(weight) === null || !reps}
+      >
+        {waitingForSave ? 'Awaiting save…' : `Log set ${setNumber}`}
+      </button>
+
       <div className="rir-picker">
         <span className="rir-picker-label" id="rir-picker-label">
           Reps in reserve (optional)
@@ -172,14 +182,6 @@ export const SetInputForm = ({
           Slow Eccentric
         </label>
       </div>
-
-      <button
-        type="submit"
-        className="log-set-btn"
-        disabled={parseWeightInput(weight) === null || !reps}
-      >
-        Log set {setNumber}
-      </button>
     </form>
   );
 };

@@ -50,7 +50,7 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 1. Load the program from IndexedDB.
 2. If `days` exist and `dayId` is given, use that day's exercises. Otherwise fall back to first day or flat list.
 3. Create a new `WorkoutLog` with `programId` and `dayId`.
-4. Map the chosen exercises into `loggedExercises` (empty sets).
+4. Map the chosen exercises into `loggedExercises` with empty sets. A day row carries a snapshot of its targets, default exercise and alternatives, along with its position in that day.
 5. Set it as `currentWorkout`.
 
 `WorkoutScreen` does not keep its own copy of the program or of "is this an empty workout". Both come from the workout: the program is `workout.programId`, and a workout without `programId` is empty and offers save-as-program after the summary.
@@ -66,7 +66,7 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 - Header shows program name and, if `dayId` is present, the resolved day name.
 - The header timer is `now - workout.date`, from [formatElapsed](../src/utils/dateFormatters.ts). The screen keeps no start time of its own, so switching tabs or reloading does not restart it. The summary duration uses the same helper.
 - Previous / Next change `activeExerciseIndex`.
-- `resolveProgramExercise` loads that day's template row (targets, including `targetRir`). The flat `exercises` array is not used when the program has days.
+- Day workouts use the saved row snapshot for targets. Older sessions and flat programs can resolve targets from the program.
 - Logging a set appends to the current exercise's `sets` array in React state. RIR is optional (0–5 buttons).
 - The set form starts fresh on every exercise. [ActiveWorkoutScreen](../src/features/workout/components/ActiveWorkoutScreen.tsx) gives `ExerciseView` a `key` of active index plus exercise id (the same exercise can appear twice), and `ExerciseView` reads [setFormDefaults](../src/features/workout/setFormDefaults.ts) once per mount:
   - Weight: the last set already logged for this exercise in the workout, else empty. Nothing carries over from the previous exercise.
@@ -74,7 +74,7 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
   - After Log Set, weight and reps stay (people usually repeat). RIR and the Failure/Paused/Slow Eccentric boxes reset.
   - Weight is `type="text"` with `inputMode="decimal"`, parsed by [parseWeightInput](../src/features/workout/parseWeight.ts), which accepts `62,5` and `62.5`. On a comma region the iOS decimal keypad has only ",", and WebKit rejects "62,5" in a number input and silently blocks the submit. Log set stays disabled until the weight parses. Reps keep `type="number"` with `inputMode="numeric"`.
 - The target line shows progress, not just the target: `2 of 3 sets` (when the template has `targetSets`), followed by the reps and RIR targets. At the target it gets a check mark and the success colour (`target-sets-done`). More sets can still be logged and the count keeps going (`4 of 3 sets`).
-- The button reads `Log set N`, where N is the number of the set being logged. The navigation keeps `1 / 7`.
+- The next Log set button becomes available after IndexedDB commits the active workout. A failed write offers Retry save and keeps the workout in memory. Weight and Reps are followed immediately by the submit button. RIR and modifiers follow below. The button reads `Log set N`, where N is the number of the set being logged. The navigation keeps `1 / 7`.
 - [Log Set](../src/features/workout/components/SetInputForm.tsx) stretches to the form's content box (`align-self: stretch`, no horizontal padding, no `width: 100%`). WebKit still overflows a content-box button that is `width: 100%` plus padding. See [Safari and WebKit](safari-webkit.md).
 - Under the exercise header, above the set form, [LastSessionRow](../src/features/workout/components/LastSessionRow.tsx) shows `Last time · 12 Nov` and every set of this exercise in the newest saved workout that has it (`60×10 · 60×9 RIR 1 · 57.5×8`). `RIR n` appears only on sets that recorded it. The date reads Today, Yesterday, or day and short month. If the exercise has no saved sets, nothing is shown. Tapping a set copies its weight and reps into the form.
 - [useExerciseHistory](../src/features/workout/hooks/useExerciseHistory.ts) reads `workoutLogs` for both the row and a one-line load hint from the last saved set that has an RIR. The active workout is not in `workoutLogs`, so it is never a source. See [RIR tracking](rir-tracking.md).
@@ -112,3 +112,7 @@ After a successful save, `WorkoutScreen` shows `WorkoutSummary`. If the workout 
 ## Edit History
 
 [useHistory.updateWorkoutLog](../src/features/history/hooks/useHistory.ts) writes an edited `WorkoutLog` back to IndexedDB and reloads. Used by [WorkoutDetailView](../src/features/history/components/WorkoutDetailView.tsx). See [history](history.md).
+
+## Using other equipment
+
+In an expanded preview, tap **Alternatives** beside the exercise and choose **Use today**. Start uses that choice once. Closing the preview clears it. During a workout, the same control can switch an exercise in place until its first set. After that, a switch opens another entry for the same program row. Each entry keeps the sets performed on that equipment, while the target set counter includes both. History and load hints use the actual exercise ID. [Alternative picker](../src/features/workout/components/AlternativePicker.tsx) and [workout state](../src/features/workout/hooks/useWorkout.ts).

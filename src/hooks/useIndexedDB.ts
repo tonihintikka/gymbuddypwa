@@ -13,9 +13,9 @@ export function useIndexedDB<T>(storeName: string) {
   const [error, setError] = useState<string | null>(null);
 
   // Load all items from the store
-  const loadItems = useCallback(async () => {
+  const loadItems = useCallback(async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       setError(null);
       const data = await getAllItems<T>(storeName);
       setItems(data);

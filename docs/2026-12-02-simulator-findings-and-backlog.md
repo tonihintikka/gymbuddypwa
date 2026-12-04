@@ -11,7 +11,7 @@ The workout-session flow and the navigation change were tested on the iOS simula
 | Day-card header and start screen links rendered as solid blue blocks | Desktop browser | Fixed `fc05272` |
 | Sub-view Back button rendered as a blue block; "Exercises" title showed twice | Simulator | Fixed `6b12dbc` |
 | Workout summary laid out the exercises in a row and pushed the first one off screen (old `History.css` rule) | Simulator | Fixed in the commit that adds this note |
-| Log set button is below the fold once the RIR picker and checkboxes show | Simulator | Open |
+| Log set button is below the fold once the RIR picker and checkboxes show | Simulator | Fixed locally on 2026-12-03 |
 | The finish dialog's overlay does not cover the bottom bar | Simulator | Open |
 | The first tap on Finish Workout right after a scroll did nothing; the second opened the dialog | Simulator | Open, not reproduced yet |
 | On the 5-day program the long description pushes "Start empty workout" below the fold on a 402×874 screen | Simulator | Open, minor |
@@ -19,6 +19,12 @@ The workout-session flow and the navigation change were tested on the iOS simula
 Unit tests were green for every row. Three of the bugs are one class, CSS written for one screen styling another, described in [global CSS leaks](../wiki/bugs/global-css-leaks.md).
 
 Also confirmed on the simulator: the day preview opens without starting a workout; the active program switches to the one just trained; an update that arrives mid-workout waits and applies after Done on the summary.
+
+## Follow-up from 2026-12-03: focus during set entry
+
+Reproduced twice in Safari on the iPhone 17 Pro simulator (iOS 26.1), using native XCTest taps and the software keypad. Start Day 1, tap Weight, enter 60, tap Reps and enter 8. The caret stayed in Reps. Opening the keypad reduced the visible page height from 714 to 394 CSS pixels and Safari scrolled 320 pixels. Log set was already below the fold before entry (top at 849 pixels). With the keypad open XCTest could not tap it. Dismissing the keypad still required one upward swipe to reach it. Logging the set kept the form at the same screen position.
+
+[Simulator screenshot after entering eight reps](images/ios-set-entry-keyboard.png). After moving Log set below Weight and Reps, the same native simulator test entered 60 kg and 8 reps and tapped Log set with the keypad open. One more tap logged the second set without a swipe. [Screenshot after the fix](images/ios-set-entry-keyboard-fixed.png). On 2026-12-04 the [installed iPhone release check](../wiki/testing.md) also passed.
 
 ## How to keep these from coming back
 
@@ -35,13 +41,12 @@ What automation cannot replace: Playwright's WebKit is desktop WebKit, not iOS S
 
 Ordered by value for the effort. Sizes are rough.
 
-1. **Fix Log set below the fold** (S). The button should be visible with the keypad closed on a 402×874 screen. Options: move the modifiers behind a "More" toggle, or a sticky Log set bar. Needs a decision.
+1. **Keep the installed-app release check**. Log set passed on 2026-12-04 with the software keypad open. Repeat when the set form or app layout changes.
 2. **Overlay covers the bottom bar** (S). The dialog overlay sits under the fixed nav. Raise the overlay's `z-index` above `.app-nav`, or hide the nav while a dialog is open.
-3. **Playwright e2e suite** (M). `@playwright/test` with the WebKit project and a 375×812 viewport. First tests: the two regression cases above, start a day from the day preview, open and leave the Programs sub-view. Serve `vite preview` for the update test and swap `dist/` between two builds. Install note: the package goes through the 7-day install quarantine, and the browser download is a separate step because npm runs with `ignore-scripts`.
+3. **Extend browser coverage**. The [workout acceptance test](../scripts/workout-acceptance.mjs) covers substitution, offline recovery and backup restore in Chrome. Add WebKit coverage for decimal input and the update-during-save scenario.
 4. **Invariant checks in the e2e suite** (S after 3). Overflow, console errors, and `@axe-core/playwright` for contrast, on each screen the suite visits.
 5. **Property test for `parseWeightInput`** (S). `fast-check`: random strings never give `NaN`, a negative number, or a value that differs from the same input with "." and ",". Same quarantine note.
 6. **Scope feature CSS** (M). CSS Modules or a feature class prefix, so a rule cannot leak to another screen. Larger change; do it after the e2e suite exists to catch regressions.
 7. **Investigate the missed Finish tap** (S). Check whether a tap during scroll momentum is dropped by iOS or by a re-render.
-8. **Rewrite docs/testing-instructions.md** (S). It still drives Puppeteer by `nth-child` selectors. The tab selectors were updated on 2026-12-02. Replace it with the e2e suite once item 3 exists.
 
 What can be left out for now: the CSS scoping (6) until something else leaks, and the description length on the start screen.

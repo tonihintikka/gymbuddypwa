@@ -20,7 +20,7 @@ Mirrors `src/features/`.
 - [Workout flow](workout-flow.md) — start a session, log sets, finish, and write the log.
 - [RIR tracking](rir-tracking.md) — reps in reserve on a set, target RIR, and the next-session load hint.
 - [History](history.md) — past workouts, edits, and JSON export.
-- [Progress](progress.md) — charts computed from workout logs. Nothing is stored separately.
+- [Progress](progress.md) — daily exercise results, chart selection and the last exercise viewed.
 
 ## PWA
 

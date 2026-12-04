@@ -48,6 +48,21 @@ describe('mergeMissingTargetRir', () => {
     expect(merged?.description).toBe(code.description);
   });
 
+  it('seeds only missing alternatives on original rows and respects an explicit empty list', () => {
+    const builtIn = builtInPrograms.find(p => p.id === 'five-day-40plus')!;
+    const saved: Program = structuredClone(builtIn);
+    delete saved.days![0].exercises[0].alternativeExerciseIds;
+    saved.days![1].exercises[0].alternativeExerciseIds = [];
+    saved.description = 'Custom description';
+    const merged = mergeMissingTargetRir(saved, builtIn)!;
+    expect(merged.days![0].exercises[0].alternativeExerciseIds).toEqual(['dumbbell-bench-press', 'smith-incline-bench-press']);
+    expect(merged.days![1].exercises[0].alternativeExerciseIds).toEqual([]);
+    expect(merged.description).toBe('Custom description');
+    expect(mergeMissingTargetRir(merged, builtIn)).toBeNull();
+    saved.days![0].exercises[0].exerciseId = 'different';
+    expect(mergeMissingTargetRir(saved, builtIn)).toBeNull();
+  });
+
   it('does nothing when targets are already present', () => {
     const saved: Program = {
       ...code,

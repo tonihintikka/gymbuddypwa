@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Exercise, Program } from '../../../types/models';
+import { Exercise, Program, ProgramDay, ProgramExercise } from '../../../types/models';
 import { DayCard } from './DayCard';
 
 interface WorkoutStartScreenProps {
@@ -7,7 +7,8 @@ interface WorkoutStartScreenProps {
   /** The program of the newest saved workout, or null. See findActiveProgram. */
   activeProgram: Program | null;
   exercises: Exercise[];
-  onStartProgram: (programId: string, dayId?: string) => void;
+  onStartProgram: (programId: string, dayId?: string, choices?: Record<number, string>) => void;
+  onEditDay?: (programId: string, dayId: string, original: ProgramExercise[], draft: ProgramExercise[]) => Promise<void>;
   onStartEmpty: () => void;
   /** Open the Programs and Exercises screens. The links show only when given. */
   onManagePrograms?: () => void;
@@ -21,6 +22,7 @@ export const WorkoutStartScreen = ({
   exercises,
   onStartProgram,
   onStartEmpty,
+  onEditDay,
   onManagePrograms,
   onManageExercises,
   loading = false,
@@ -28,7 +30,8 @@ export const WorkoutStartScreen = ({
   const [filter, setFilter] = useState('');
   // Local on purpose: reloading or leaving the tab returns to the active-program view.
   const [showAll, setShowAll] = useState(false);
-  const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedProgram = programs.find(p => p.id === selectedId);
 
   const filteredPrograms = programs.filter(program =>
     program.name.toLowerCase().includes(filter.toLowerCase())
@@ -59,6 +62,13 @@ export const WorkoutStartScreen = ({
     </div>
   );
 
+  const renderDay = (program: Program, day: ProgramDay) => (
+    <DayCard key={`${program.id}:${day.id}`} name={day.name} description={day.description}
+      exercises={day.exercises} catalog={exercises}
+      onSave={onEditDay && ((original, draft) => onEditDay(program.id, day.id, original, draft))}
+      onStart={choices => choices ? onStartProgram(program.id, day.id, choices) : onStartProgram(program.id, day.id)} />
+  );
+
   // Active-program view: the program's days, expandable, with Start on each.
   if (activeProgram && !showAll) {
     const days = activeProgram.days && activeProgram.days.length > 0 ? activeProgram.days : null;
@@ -71,16 +81,7 @@ export const WorkoutStartScreen = ({
 
         <ul className="day-list">
           {days ? (
-            days.map(day => (
-              <DayCard
-                key={day.id}
-                name={day.name}
-                description={day.description}
-                exercises={day.exercises}
-                catalog={exercises}
-                onStart={() => onStartProgram(activeProgram.id, day.id)}
-              />
-            ))
+            days.map(day => renderDay(activeProgram, day))
           ) : (
             <DayCard
               name="All exercises"
@@ -110,7 +111,7 @@ export const WorkoutStartScreen = ({
     return (
       <div className="workout-start-screen">
         <div className="workout-start-header">
-          <button className="back-button" onClick={() => setSelectedProgram(null)}>
+          <button className="back-button" onClick={() => setSelectedId(null)}>
             ← Back
           </button>
           <h2>{selectedProgram.name}</h2>
@@ -118,16 +119,7 @@ export const WorkoutStartScreen = ({
         </div>
 
         <ul className="day-list">
-          {selectedProgram.days.map(day => (
-            <DayCard
-              key={day.id}
-              name={day.name}
-              description={day.description}
-              exercises={day.exercises}
-              catalog={exercises}
-              onStart={() => onStartProgram(selectedProgram.id, day.id)}
-            />
-          ))}
+          {selectedProgram.days.map(day => renderDay(selectedProgram, day))}
         </ul>
       </div>
     );
@@ -178,7 +170,7 @@ export const WorkoutStartScreen = ({
                   className="program-item"
                   onClick={() => {
                     if (hasDays) {
-                      setSelectedProgram(program);
+                      setSelectedId(program.id);
                     } else {
                       onStartProgram(program.id);
                     }
@@ -197,7 +189,7 @@ export const WorkoutStartScreen = ({
                     onClick={(e) => {
                       e.stopPropagation();
                       if (hasDays) {
-                        setSelectedProgram(program);
+                        setSelectedId(program.id);
                       } else {
                         onStartProgram(program.id);
                       }

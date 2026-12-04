@@ -10,7 +10,7 @@ This spec covers the active workout screen only. It comes from a UX review of th
 
 The rest comes from reading the code.
 
-Read first: [wiki/workout-flow.md](../wiki/workout-flow.md), [wiki/rir-tracking.md](../wiki/rir-tracking.md), [wiki/pwa.md](../wiki/pwa.md), [wiki/safari-webkit.md](../wiki/safari-webkit.md).
+Read first: [wiki/workout-flow.md](../../wiki/workout-flow.md), [wiki/rir-tracking.md](../../wiki/rir-tracking.md), [wiki/pwa.md](../../wiki/pwa.md), [wiki/safari-webkit.md](../../wiki/safari-webkit.md).
 
 ## Priorities
 
@@ -27,7 +27,7 @@ Do them in this order. Each one should be its own commit.
 
 ## 1. Persist the active workout
 
-Today `currentWorkout` lives only in React state ([useWorkout](../src/features/workout/hooks/useWorkout.ts)). Nothing is written until Finish.
+Today `currentWorkout` lives only in React state ([useWorkout](../../src/features/workout/hooks/useWorkout.ts)). Nothing is written until Finish.
 
 Requirements:
 
@@ -41,8 +41,8 @@ Requirements:
 
 PWA updates:
 
-- `registerType: 'autoUpdate'` plus `registerSW` in [main.tsx](../src/main.tsx) reloads the page when a new worker takes over. While a workout is active, do not reload. Apply the update when the start screen is next shown, or after Finish.
-- Keep the iOS behaviour described in [wiki/pwa.md](../wiki/pwa.md): an installed PWA must still pick up new versions without the user removing it from the home screen. If the cleanest way is `registerType: 'prompt'` and calling `updateSW(true)` yourself, do that and update the wiki page.
+- `registerType: 'autoUpdate'` plus `registerSW` in [main.tsx](../../src/main.tsx) reloads the page when a new worker takes over. While a workout is active, do not reload. Apply the update when the start screen is next shown, or after Finish.
+- Keep the iOS behaviour described in [wiki/pwa.md](../../wiki/pwa.md): an installed PWA must still pick up new versions without the user removing it from the home screen. If the cleanest way is `registerType: 'prompt'` and calling `updateSW(true)` yourself, do that and update the wiki page.
 
 Acceptance:
 
@@ -62,7 +62,7 @@ Acceptance:
 ## 3. Timer
 
 - Elapsed time is `now - workout.date`, not the time the component mounted.
-- The summary duration uses the same function. Put it in one helper (for example in [dateFormatters.ts](../src/utils/dateFormatters.ts)) and use it in both places.
+- The summary duration uses the same function. Put it in one helper (for example in [dateFormatters.ts](../../src/utils/dateFormatters.ts)) and use it in both places.
 
 Acceptance: switch tabs during a workout and back, the timer has not restarted. Header time at finish and summary duration differ by at most a second.
 
@@ -92,7 +92,7 @@ Content:
 
 Suggestion:
 
-- Keep the existing rule in [rir.ts](../src/features/workout/rir.ts) (`findLastSetWithRir`, `recommendFromLastRir`) and the "Use N kg" button.
+- Keep the existing rule in [rir.ts](../../src/features/workout/rir.ts) (`findLastSetWithRir`, `recommendFromLastRir`) and the "Use N kg" button.
 - The suggestion's message now repeats what the row shows ("Last time 60 kg was RIR 2..."). Shorten it to the action:
   - ease-up: `Keep 60 kg and stop sooner (aim RIR 2–3).`
   - keep: `Keep 60 kg.`
@@ -121,7 +121,7 @@ Leave these for later. Do not start them on this branch.
 
 ## Constraints
 
-- Follow [AGENTS.md](../AGENTS.md): update the wiki pages for each area changed (`workout-flow.md`, `rir-tracking.md`, `pwa.md`, `storage.md` as needed), add entries to `wiki/log.md`, and add a line to `CHANGELOG.md`.
+- Follow [AGENTS.md](../../AGENTS.md): update the wiki pages for each area changed (`workout-flow.md`, `rir-tracking.md`, `pwa.md`, `storage.md` as needed), add entries to `wiki/log.md`, and add a line to `CHANGELOG.md`.
 - No new dependencies. Package installs on this machine run with a 7-day release-age quarantine and no install scripts.
 - `npm test`, `npm run lint` and `npm run build` pass at the end. Existing tests are updated only where the spec changes the behaviour they check.
-- Keep the WebKit layout rules in [wiki/safari-webkit.md](../wiki/safari-webkit.md), especially around the Log Set button.
+- Keep the WebKit layout rules in [wiki/safari-webkit.md](../../wiki/safari-webkit.md), especially around the Log Set button.

@@ -27,7 +27,7 @@ export const ProgramScreen = () => {
     if (success) {
       setIsAddDialogOpen(false);
     }
-    return success;
+    return Boolean(success);
   };
 
   const handleDeleteProgram = async (programId: string) => {

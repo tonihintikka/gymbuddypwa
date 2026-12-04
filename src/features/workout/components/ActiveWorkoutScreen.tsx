@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { WorkoutLog, Program, Exercise } from '../../../types/models';
+import { AlternativePicker } from './AlternativePicker';
 import { ExerciseView } from './ExerciseView';
 import { resolveProgramExercise } from '../resolveProgramExercise';
 import { formatElapsed } from '../../../utils/dateFormatters';
 
 interface ActiveWorkoutScreenProps {
+  waitingForSave?: boolean;
   workout: WorkoutLog;
   program?: Program | null;
   exercises: Exercise[];
@@ -19,6 +21,7 @@ interface ActiveWorkoutScreenProps {
     rir?: number,
   ) => void;
   onDeleteSet: (exerciseIndex: number, setIndex: number) => void;
+  onUseAlternative?: (id: string) => void;
   onNextExercise: () => void;
   onPreviousExercise: () => void;
   onAddExercise: () => void;
@@ -26,6 +29,7 @@ interface ActiveWorkoutScreenProps {
 }
 
 export const ActiveWorkoutScreen = ({
+  waitingForSave,
   workout,
   program,
   exercises,
@@ -35,6 +39,7 @@ export const ActiveWorkoutScreen = ({
   onNextExercise,
   onPreviousExercise,
   onAddExercise,
+  onUseAlternative,
   onFinishWorkout
 }: ActiveWorkoutScreenProps) => {
   // Elapsed time runs from the workout's own start time, so it survives tab switches and reloads.
@@ -67,7 +72,8 @@ export const ActiveWorkoutScreen = ({
   };
 
   // Day programs store targets on the day. The flat list is often empty.
-  const programExercise = resolveProgramExercise(
+  const row = currentLoggedExercise.programRow;
+  const programExercise = row?.exercise ?? resolveProgramExercise(
     program,
     workout.dayId,
     activeExerciseIndex,
@@ -139,12 +145,19 @@ export const ActiveWorkoutScreen = ({
         </button>
       </div>
 
+      {row && onUseAlternative && (
+        <AlternativePicker key={`alternatives:${activeExerciseIndex}:${currentExercise.id}`} entry={row.exercise}
+          currentId={currentExercise.id} catalog={exercises} onSelect={onUseAlternative} />
+      )}
       <ExerciseView
+        waitingForSave={waitingForSave}
         // Index plus id: the same exercise can appear twice. A new key gives the set form fresh state.
         key={`${activeExerciseIndex}:${currentLoggedExercise.exerciseId}`}
         exercise={currentExercise}
         loggedExercise={currentLoggedExercise}
         programExercise={programExercise}
+        rowSetCount={row && workout.loggedExercises.reduce((count, item) =>
+          item.programRow?.index === row.index ? count + item.sets.length : count, 0)}
         onLogSet={handleLogSet}
         onDeleteSet={handleDeleteSet}
       />

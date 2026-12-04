@@ -8,9 +8,11 @@ import { formatKg } from '../rir';
 import { setFormDefaults } from '../setFormDefaults';
 
 interface ExerciseViewProps {
+  waitingForSave?: boolean;
   exercise: Exercise;
   loggedExercise: LoggedExercise;
   programExercise?: ProgramExercise;
+  rowSetCount?: number;
   onLogSet: (
     weight: number,
     reps: number,
@@ -23,13 +25,15 @@ interface ExerciseViewProps {
 }
 
 export const ExerciseView = ({
+  waitingForSave,
   exercise,
   loggedExercise,
+  rowSetCount,
   programExercise,
   onLogSet,
   onDeleteSet
 }: ExerciseViewProps) => {
-  const loggedCount = loggedExercise.sets.length;
+  const loggedCount = rowSetCount ?? loggedExercise.sets.length;
   const setsDone = !!programExercise?.targetSets && loggedCount >= programExercise.targetSets;
   const { lastSession, recommendation } = useExerciseHistory(exercise.id, programExercise?.targetRir);
   // Tapping a set in the "Last time" row fills weight and reps. The nonce makes the same tap work twice.
@@ -90,6 +94,7 @@ export const ExerciseView = ({
       )}
 
       <SetInputForm
+        waitingForSave={waitingForSave}
         onLogSet={onLogSet}
         programExercise={programExercise}
         weightPreset={recommendation?.suggestedWeight}

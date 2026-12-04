@@ -50,6 +50,26 @@ describe('ActiveWorkoutScreen timer', () => {
   });
 });
 
+describe('active substitutions', () => {
+  it('shows just one picker and a fresh weight field after splitting a row with logged sets', () => {
+    const row = { index: 0, exercise: { exerciseId: 'bench', alternativeExerciseIds: ['db'], targetSets: 3 } };
+    const previous = { programRow: row, exerciseId: 'db', sets: [{ weight: 20, reps: 8 }] };
+    const catalog = [{ id: 'db', name: 'DB bench', isCustom: false }, { id: 'bench', name: 'Bench', isCustom: false }];
+    const props = { exercises: catalog, onLogSet: vi.fn(), onDeleteSet: vi.fn(), onNextExercise: vi.fn(),
+      onPreviousExercise: vi.fn(), onUseAlternative: vi.fn(), onAddExercise: vi.fn(), onFinishWorkout: vi.fn() };
+    const view = render(<ActiveWorkoutScreen {...props} activeExerciseIndex={0}
+      workout={{ ...workout, loggedExercises: [previous] }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Alternatives' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use Bench today' }));
+    view.rerender(<ActiveWorkoutScreen {...props} activeExerciseIndex={1}
+      workout={{ ...workout, loggedExercises: [previous, { programRow: row, exerciseId: 'bench', sets: [] }] }} />);
+    expect(screen.getAllByRole('button', { name: 'Alternatives' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /use .* today/i })).not.toBeInTheDocument();
+    expect(screen.getByText('1 of 3 sets')).toBeVisible();
+    expect(screen.getByLabelText('Weight')).toHaveValue('');
+  });
+});
+
 describe('ActiveWorkoutScreen set form per exercise', () => {
   const exercises = [
     { id: 'squat', name: 'Squat', isCustom: false },

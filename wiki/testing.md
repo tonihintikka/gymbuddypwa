@@ -1,41 +1,30 @@
-# Testing
+# Testing GymTrack
 
-What is tested, how, and what each layer cannot see. Commands are in [package.json](../package.json): `npm test` (Vitest, run once), `npm run lint` (ESLint), `npm run build` (type check and production build). Plans for more automation are in [docs/2026-12-02-simulator-findings-and-backlog.md](../docs/2026-12-02-simulator-findings-and-backlog.md), not here.
+## Before a release
 
-## Unit and component tests
+From the repository root, run `npm test` and `npm run acceptance`. The latter runs the TypeScript application and Vite project checks, builds the production PWA and tests it in a fresh Chrome profile. It starts its own loopback server and requires Google Chrome on the machine. Run `npm run typecheck` for the type checks alone. Run `npm run lint` separately.
 
-Vitest with jsdom and React Testing Library. Setup: [src/test/setup.ts](../src/test/setup.ts). On 2026-12-02: 29 files, 206 tests.
+The [workout acceptance script](../scripts/workout-acceptance.mjs) uses the normal workout, history, progress and backup screens. The first browser profile performs the workout. The second starts with empty history and imports the actual JSON download. Both profiles are temporary.
 
-Tests sit next to the code in `__tests__/` folders. Hooks that touch IndexedDB are mocked per test file (`vi.mock('../../program/hooks/usePrograms')` and the like).
+| Check | Expected result |
+| --- | --- |
+| Start Day 1 of the five-day program. Log 60 kg × 8 on Bench Press, switch to Dumbbell Bench Press and log 22.5 kg × 9. | The next button reads Log set 3 once the workout snapshot is saved. |
+| Close the page, reopen it offline and save the workout. | The app restores the active exercise. History shows one workout with two sets. |
+| Select each exercise in Progress. | Bench press shows 60 kg and 8 reps. Dumbbell bench press shows 22.5 kg and 9 reps. |
+| Export from History → Backup & data. Import into the empty profile and open Progress again. | The same workout count, set count and exercise results appear. |
 
-Two limits matter in practice:
+## Installed iPhone app
 
-- **CSS is not applied.** Vitest leaves `.css` imports empty here, so `getComputedStyle` does not see the app's rules. Tests that guard a layout rule read the stylesheet as text instead: [SetInputForm.test.tsx](../src/features/workout/components/__tests__/SetInputForm.test.tsx) (the Log set button box) and [WorkoutSummary.test.tsx](../src/features/workout/components/__tests__/WorkoutSummary.test.tsx) (only Workout.css may style `.exercise-summary`).
-- **No real browser, no service worker.** The update hold is tested against the real [pwaUpdate](../src/pwaUpdate.ts) module with the service worker faked.
+Use a simulator with test data. Serve the production build with `npm run preview -- --host 127.0.0.1 --port 5180 --strictPort`. In simulator Safari visit the loopback address, use Share → Add to Home Screen, then open the icon.
 
-Contract tests check the repo itself: [wikiIndex.contract.test.ts](../src/layout/wikiIndex.contract.test.ts) fails when a wiki page is missing from [index.md](index.md) or links to a file that does not exist.
+1. Repeat the two sets in the table. Enter weight and reps with the software keyboard visible. Tap Log set once per set without dismissing the keyboard or swiping.
+2. When Log set 3 appears, close the app from the app switcher. Reopen from its icon and finish. Check the two exercises in Progress.
+3. For an update check, make a new production build available during an active workout. The workout and its summary should stay on screen until Done. See [PWA updates](pwa.md).
 
-Lint has 21 known problems (20 errors, 1 warning) that predate the 2026-12 work. A change should not add to that count.
+On 2026-12-04 the installed PWA passed steps 1 and 2 in an iPhone 17 Pro simulator running iOS 26.1. XCTest tapped both Log set buttons while the software keyboard was open, terminated the web app, reopened it from its icon and verified the two maximum weights in Progress. The Chrome test covers the offline launch and backup restore.
 
-## Browser checks
+## Unit and component checks
 
-There is no end-to-end test suite. [docs/testing-instructions.md](../docs/testing-instructions.md) holds step lists for an agent driving a browser through Puppeteer. During development the dev server is checked at 375×812, mainly for horizontal overflow (`document.documentElement.scrollWidth` against `innerWidth`) and computed button styles.
+Vitest runs React Testing Library tests in jsdom. The [active workout store tests](../src/features/workout/__tests__/activeWorkoutStore.test.ts) exercise persistence ordering. The [wiki catalog test](../src/layout/wikiIndex.contract.test.ts) resolves wiki links. jsdom does not apply the app styles or show an iPhone keyboard. Use the installed app for safe areas, input focus and the keyboard.
 
-## iOS simulator
-
-The Xcode iOS simulator runs the app in real iOS WebKit, installed to the home screen as a standalone PWA. It is the only place where these can be checked before a phone:
-
-- the decimal keypad of a comma region (it offers only ",")
-- standalone display mode and the safe areas
-- a service worker update arriving during a workout
-- the app being closed from the app switcher
-
-Procedure, as run on 2026-12-02:
-
-1. `npm run build`, then `npm run preview -- --port 5180 --strictPort`. The dev server runs without the service worker.
-2. In the simulator's Safari open `http://localhost:5180`, then Share, Add to Home Screen, and launch from the icon.
-3. To simulate a release, edit `dist/index.html` (a visible badge works) and change the `index.html` revision in `dist/sw.js`. Press Home and reopen the app. Run `npm run build` afterwards to restore `dist/`.
-
-Bugs this found that unit tests did not: the decimal comma ([workout flow](workout-flow.md)), the summary skipped by a waiting update ([PWA](pwa.md)), and three [CSS leaks](bugs/global-css-leaks.md).
-
-Taps, swipes and typing came from the Claude desktop app's simulator tool. `xcrun simctl` alone can boot the simulator, open a URL and take screenshots, but it cannot tap.
+[Simulator findings](../docs/2026-12-02-simulator-findings-and-backlog.md) record observed failures and the remaining work.

@@ -13,7 +13,8 @@
   padding-top: 0.5rem;
 }
 
-.header-row {
+.progress-header .header-row {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -39,7 +40,7 @@
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 .kpi-card {
@@ -50,13 +51,22 @@
   text-align: left;
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
 }
-.kpi-header { display: flex; justify-content: space-between; color: var(--text-color); }
-.kpi-title { font-size: 0.9rem; font-weight: 500; }
-.kpi-delta { font-weight: 600; }
-.kpi-delta.up { color: #1b5e20; }
-.kpi-delta.down { color: #b71c1c; }
-.kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; color: var(--text-color); }
-.kpi-sparkline { height: 24px; }
+.progress-screen .kpi-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+.progress-screen .kpi-card:hover { background: var(--primary-light); }
+.progress-screen button:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
+.progress-screen .kpi-card[aria-pressed="true"] {
+  border-color: var(--primary-color);
+  box-shadow: inset 0 0 0 2px var(--primary-color);
+}
+.kpi-title, .kpi-change { font-size: 0.9rem; }
+.kpi-value { font-size: 1.35rem; }
+.progress-dates { display: grid; gap: 0.2rem; }
 
 .chart-carousel { background: var(--card-color); border: 1px solid #9e9e9e; border-radius: 8px; padding: 0.5rem; }
 .carousel-header { display: flex; align-items: center; justify-content: space-between; }
@@ -75,13 +85,3 @@
   line-height: 1;
   font-size: 16px;
 }
-.carousel-dots { display: flex; gap: 6px; justify-content: center; padding-top: 0.5rem; }
-.dot {
-  padding: 0; /* remove global padding */
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  border: 1px solid var(--divider-color);
-  background: transparent;
-}
-.dot.active { background: var(--primary-color); border-color: var(--primary-color); }

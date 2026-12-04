@@ -15,7 +15,7 @@ This document provides instructions for the Gemini agent to effectively assist w
 
 - **State Management:** Use custom React Hooks (`useSomething`) and React Context for state management. The main workout state is managed in `src/features/workout/context/WorkoutContext.tsx`. Avoid introducing new state management libraries like Redux or Zustand.
 - **Component Structure:** Components are organized by feature under `src/features/`. Each feature has its own `components`, `hooks`, and `__tests__` subdirectories. Shared components are in `src/components/`.
-- **Styling:** Use Material UI for components and the `styled` API for component-specific styling. Do not introduce other styling libraries like styled-components or Tailwind CSS.
+- **Styling:** Use the existing feature CSS and app styles. Do not introduce other styling libraries like styled-components or Tailwind CSS.
 - **Data Models:** All core data types (e.g., `WorkoutLog`, `Exercise`, `Program`) are centralized in `src/types/models.ts`. Always use these types.
 - **Database:** All IndexedDB logic is handled by the `src/services/db.ts` service and abstracted by the `useIndexedDB` hook. Do not interact with IndexedDB directly in components.
 - **File Naming:**

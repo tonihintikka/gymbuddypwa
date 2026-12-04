@@ -19,15 +19,15 @@
   - Improved general button and input styling for better mobile experience
 
 ## Feature Requests
-- [ ] Add ability to edit workout programs (see docs/feature-plans.md)
-- [ ] Add ability to duplicate workout programs (see docs/feature-plans.md)
-- [ ] Add ability to share workout programs (see docs/feature-plans.md)
-- [x] Allow saving an empty workout as a new program (see docs/feature-plans.md)
+- [ ] Add ability to edit workout programs (see feature-plans.md)
+- [ ] Add ability to duplicate workout programs (see feature-plans.md)
+- [ ] Add ability to share workout programs (see feature-plans.md)
+- [x] Allow saving an empty workout as a new program (see feature-plans.md)
   - Created SaveWorkoutAsProgramDialog component for user input
   - Updated WorkoutScreen to track empty workouts and trigger dialog after completion
   - Implemented conversion of workout exercises to program format
   - Added common dialog styling for better UX consistency
-- [x] Add "Export All Data" button to export history, programs, and exercises (see docs/feature-plans.md)
+- [x] Add "Export All Data" button to export history, programs, and exercises (see feature-plans.md)
   - Implemented using the exportWorkoutLogs function in useHistory hook
   - Added export button to HistoryScreen component
   - Exports workout history as a JSON file

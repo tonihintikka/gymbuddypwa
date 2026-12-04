@@ -16,6 +16,7 @@ function isFiniteRir(value: number | undefined): value is number {
  */
 export function mergeMissingTargetRir(saved: Program, code: Program): Program | null {
   let changed = false;
+  let filledRir = false;
 
   const mergeList = (
     savedList: ProgramExercise[] | undefined,
@@ -35,11 +36,18 @@ export function mergeMissingTargetRir(saved: Program, code: Program): Program | 
       }
     }
 
-    return savedExercises.map(exercise => {
+    return savedExercises.map((savedExercise, index) => {
+      let exercise = savedExercise;
+      const original = codeExercises[index];
+      if (exercise.alternativeExerciseIds === undefined && original?.exerciseId === exercise.exerciseId && original.alternativeExerciseIds) {
+        exercise = { ...exercise, alternativeExerciseIds: original.alternativeExerciseIds };
+        changed = true;
+      }
       if (isFiniteRir(exercise.targetRir)) return exercise;
       const target = targetById.get(exercise.exerciseId);
       if (target == null || target === 'ambiguous') return exercise;
       changed = true;
+      filledRir = true;
       return { ...exercise, targetRir: target };
     });
   };
@@ -58,7 +66,7 @@ export function mergeMissingTargetRir(saved: Program, code: Program): Program | 
   let description = saved.description;
   const codeDescription = code.description;
   const descriptionIsLegacy = !!saved.description?.includes(LEGACY_FIVE_DAY_DESCRIPTION_SNIPPET);
-  if (codeDescription && saved.description !== codeDescription && (changed || descriptionIsLegacy)) {
+  if (codeDescription && saved.description !== codeDescription && (filledRir || descriptionIsLegacy)) {
     description = codeDescription;
     changed = true;
   }

@@ -2,7 +2,7 @@
 
 This document provides comprehensive testing instructions for the GymTrack PWA application using Puppeteer. These instructions cover all major features and include steps for adding sample data and taking screenshots to verify functionality.
 
-The bottom bar has three tabs: Workout, History, Progress. Programs and Exercises open from links on the Workout start screen and return with "← Back". Updated 2026-12-02. For what a desktop browser cannot test (iOS keypad, installed PWA, service worker updates), see [wiki/testing.md](../wiki/testing.md).
+The bottom bar has three tabs: Workout, History, Progress. Programs and Exercises open from links on the Workout start screen and return with "← Back". Updated 2026-12-02. For what a desktop browser cannot test (iOS keypad, installed PWA, service worker updates), see [wiki/testing.md](../../wiki/testing.md).
 
 ## Table of Contents
 

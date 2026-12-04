@@ -2,6 +2,13 @@
 
 All notable changes to GymTrack PWA are documented here.
 
+## Unreleased
+
+- Edit a program day or substitute equipment for one workout. Sets appear under the exercise performed.
+- Progress charts use matching training days and show fractional weights. Log set is directly below the weight and rep fields.
+- The next set button waits for the active workout write to commit. The acceptance test closes the page, resumes offline and restores an exported backup into an empty profile.
+- The production build now checks both TypeScript projects before bundling.
+
 ## 2026-12-02
 
 ### Fixed

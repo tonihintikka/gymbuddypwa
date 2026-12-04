@@ -99,11 +99,6 @@ export const saveItem = <T>(storeName: string, item: T): Promise<T> => {
         const store = transaction.objectStore(storeName);
         const request = store.put(item);
 
-        request.onsuccess = () => {
-          console.log(`Item saved successfully to ${storeName}`);
-          resolve(item);
-        };
-
         request.onerror = (event) => {
           console.error(`Error saving item to ${storeName}:`, event);
           reject('Error saving item to database');
@@ -111,8 +106,10 @@ export const saveItem = <T>(storeName: string, item: T): Promise<T> => {
 
         transaction.oncomplete = () => {
           console.log(`Transaction completed for saving to ${storeName}`);
+          resolve(item);
         };
 
+        transaction.onabort = () => reject(transaction.error ?? new Error('Save transaction aborted'));
         transaction.onerror = (event) => {
           console.error(`Transaction error for saving to ${storeName}:`, event);
         };

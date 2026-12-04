@@ -6,13 +6,13 @@ This spec covers the bottom navigation and the Workout tab's start screen. It bu
 
 What the code does today, checked on 2026-12-02:
 
-- [App.tsx](../src/App.tsx) renders five bottom tabs: Workout, Exercises, Programs, History, Progress. The tab id is read from `localStorage` (`activeTab`) with no validation, and written back together with `window.location.hash`. The hash is only written. Nothing reads it.
-- [WorkoutStartScreen](../src/features/workout/components/WorkoutStartScreen.tsx) lists every program with a search box. Tapping a program with `days` opens a separate day picker view ("Select a day to start"). Tapping a program without `days` starts it at once. In the day picker the whole `li.day-card` has an `onClick` that starts the workout, next to a "Start Day" button that does the same. A day card shows the day name, description, exercise count and the target RIR range. It does not show the exercises.
+- [App.tsx](../../src/App.tsx) renders five bottom tabs: Workout, Exercises, Programs, History, Progress. The tab id is read from `localStorage` (`activeTab`) with no validation, and written back together with `window.location.hash`. The hash is only written. Nothing reads it.
+- [WorkoutStartScreen](../../src/features/workout/components/WorkoutStartScreen.tsx) lists every program with a search box. Tapping a program with `days` opens a separate day picker view ("Select a day to start"). Tapping a program without `days` starts it at once. In the day picker the whole `li.day-card` has an `onClick` that starts the workout, next to a "Start Day" button that does the same. A day card shows the day name, description, exercise count and the target RIR range. It does not show the exercises.
 - "Start Empty Workout" is the first, full-size element of the start screen.
-- Only one built-in program has `days` (`five-day-40plus` in [usePrograms.ts](../src/features/program/hooks/usePrograms.ts)). The other built-ins, and every program a user creates, keep one flat `exercises` list. [ProgramDetail](../src/features/program/components/ProgramDetail.tsx) lists the flat list only.
-- [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) renders the active workout when `currentWorkout` is set, the summary after Finish, and otherwise the start screen. The restored workout from the previous branch ([activeWorkoutStore.ts](../src/features/workout/activeWorkoutStore.ts), `restoreActiveWorkout` in [useWorkout](../src/features/workout/hooks/useWorkout.ts)) fills `currentWorkout` before the first render, and App switches to the Workout tab.
+- Only one built-in program has `days` (`five-day-40plus` in [usePrograms.ts](../../src/features/program/hooks/usePrograms.ts)). The other built-ins, and every program a user creates, keep one flat `exercises` list. [ProgramDetail](../../src/features/program/components/ProgramDetail.tsx) lists the flat list only.
+- [WorkoutScreen](../../src/features/workout/components/WorkoutScreen.tsx) renders the active workout when `currentWorkout` is set, the summary after Finish, and otherwise the start screen. The restored workout from the previous branch ([activeWorkoutStore.ts](../../src/features/workout/activeWorkoutStore.ts), `restoreActiveWorkout` in [useWorkout](../../src/features/workout/hooks/useWorkout.ts)) fills `currentWorkout` before the first render, and App switches to the Workout tab.
 
-Read first: [wiki/workout-flow.md](../wiki/workout-flow.md), [wiki/program.md](../wiki/program.md), [wiki/exercise.md](../wiki/exercise.md), [wiki/architecture.md](../wiki/architecture.md), [wiki/safari-webkit.md](../wiki/safari-webkit.md).
+Read first: [wiki/workout-flow.md](../../wiki/workout-flow.md), [wiki/program.md](../../wiki/program.md), [wiki/exercise.md](../../wiki/exercise.md), [wiki/architecture.md](../../wiki/architecture.md), [wiki/safari-webkit.md](../../wiki/safari-webkit.md).
 
 ## Priorities
 
@@ -33,7 +33,7 @@ Definition: the active program is the program of the most recent workout in `wor
 
 Requirements:
 
-- Add a pure function `findActiveProgram(logs: WorkoutLog[], programs: Program[]): Program | null`, for example in `src/features/workout/activeProgram.ts`, next to [rir.ts](../src/features/workout/rir.ts).
+- Add a pure function `findActiveProgram(logs: WorkoutLog[], programs: Program[]): Program | null`, for example in `src/features/workout/activeProgram.ts`, next to [rir.ts](../../src/features/workout/rir.ts).
 - Sort by `date` descending, the same way `findLastSessionForExercise` does (`new Date(log.date)`, because backups restore dates as strings).
 - Skip a log with no `programId`. These are empty workouts.
 - Take the first remaining log. If no program in `programs` has that `programId` (deleted program), the result is `null`. Do not fall through to the next-older log. A deleted program means the same as no history: show everything.
@@ -84,7 +84,7 @@ Requirements:
 
 ### 2.3 Data loading
 
-- `WorkoutStartScreen` receives `activeProgram: Program | null` and `exercises: Exercise[]` as props. [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) computes the active program with `findActiveProgram`.
+- `WorkoutStartScreen` receives `activeProgram: Program | null` and `exercises: Exercise[]` as props. [WorkoutScreen](../../src/features/workout/components/WorkoutScreen.tsx) computes the active program with `findActiveProgram`.
 - `WorkoutScreen` reads `workoutLogs` with `useIndexedDB(STORES.WORKOUT_LOGS)` and calls `loadItems` in the effect that now runs when `!currentWorkout && !workoutComplete`. That effect is the right trigger for logs.
 - Fix a related bug on the way. That same effect calls `refreshPrograms` from a second `useIndexedDB(STORES.PROGRAMS)` instance, which does not update the `programs` that `usePrograms` returns. Expose a `reload` from `usePrograms` (and from `useExercises` if it has none) and call those instead. Without this, a program edited in section 4 shows stale in the start screen.
 - While programs or logs are loading, show the existing "Loading programs..." state. Do not flash the full list and then switch to the active-program view.
@@ -94,7 +94,7 @@ Acceptance:
 - First launch (no logs): full list, as today, with "Start empty workout" as a smaller button.
 - After one saved Upper workout: reload, the start screen shows Upper and its days. "Show all programs" shows the list. Reload again, back to Upper.
 - Start Lower from the full list, log a set, Finish, close the summary: the start screen shows Lower.
-- Delete the active program (custom programs only; built-ins cannot be deleted, see `deleteProgram` in [usePrograms.ts](../src/features/program/hooks/usePrograms.ts)): the full list shows, no error.
+- Delete the active program (custom programs only; built-ins cannot be deleted, see `deleteProgram` in [usePrograms.ts](../../src/features/program/hooks/usePrograms.ts)): the full list shows, no error.
 - The start screen at 375 px has no horizontal scroll.
 
 ## 3. Day preview
@@ -107,7 +107,7 @@ Requirements:
 - The Start button calls `onStartProgram(programId, dayId)`. Nothing else starts a workout: remove the `li onClick` that does it today, and make sure a tap on the header does not reach the Start handler.
 - The preview is a list, one line per exercise, in the day's order: `{exercise name} {targetSets} × {targetReps}, RIR {targetRir}`. Example: `Squat 3 × 8–12, RIR 3`.
 - Name comes from `exercises` by `exerciseId`. If the exercise no longer exists, show the raw `exerciseId`. Do not hide the line.
-- Format of the targets, from [ProgramExercise](../src/types/models.ts) (`targetSets`, `targetReps` string, `targetRir`, all optional):
+- Format of the targets, from [ProgramExercise](../../src/types/models.ts) (`targetSets`, `targetReps` string, `targetRir`, all optional):
   - Sets and reps: `3 × 8–12`. Replace the ASCII hyphen in a range such as `8-12` with an en dash, as the example shows. Keep other values as typed (`max`, `30-60s` becomes `30–60s`).
   - Only sets known: `3 sets`. Only reps known: `8–12 reps`. Neither: the name alone.
   - RIR: `, RIR 3` when `targetRir` is set, nothing otherwise. Old templates have no RIR, so many lines will have none.
@@ -115,7 +115,7 @@ Requirements:
 - Several cards may be open at once. Collapsed is the default on every render of the start screen. The open state is local and not persisted.
 - Expanding a card must not move the Start button off screen on a 375×812 screen for a day of up to eight exercises. If it would, the preview scrolls with the page (`.app-content`), not inside the card.
 - Flat (single-day) programs: the single card from section 2.1 expands the same way and lists `program.exercises`. For the built-ins that keep several workouts in one flat list with `notes: 'Workout 1'` (for example `three-day-split`), the preview shows the whole list in stored order and appends the note in plain text after the line. This repeats what the program already does when started today (it logs every flat exercise) and is not changed here.
-- Pure formatting goes in one function, for example `formatProgramExerciseLine(exercise, name)` in `src/features/workout/`, with a unit test next to [rir.test.ts](../src/features/workout/__tests__/rir.test.ts).
+- Pure formatting goes in one function, for example `formatProgramExerciseLine(exercise, name)` in `src/features/workout/`, with a unit test next to [rir.test.ts](../../src/features/workout/__tests__/rir.test.ts).
 
 Acceptance:
 
@@ -129,8 +129,8 @@ Acceptance:
 ### 4.1 Three tabs
 
 - The bottom bar has Workout, History, Progress, in that order.
-- Remove the Exercises and Programs buttons from [App.tsx](../src/App.tsx), and the `exercises` and `programs` branches in `<main>`. Remove the two nav icons (`public/icons/nav-exercises.svg`, `nav-programs.svg`) once nothing references them. Check the service worker precache config before deleting.
-- `.app-nav button { flex: 1 }` already spreads buttons evenly. No CSS change is expected. The WebKit rules in [wiki/safari-webkit.md](../wiki/safari-webkit.md) stay.
+- Remove the Exercises and Programs buttons from [App.tsx](../../src/App.tsx), and the `exercises` and `programs` branches in `<main>`. Remove the two nav icons (`public/icons/nav-exercises.svg`, `nav-programs.svg`) once nothing references them. Check the service worker precache config before deleting.
+- `.app-nav button { flex: 1 }` already spreads buttons evenly. No CSS change is expected. The WebKit rules in [wiki/safari-webkit.md](../../wiki/safari-webkit.md) stay.
 - `activeTab` is validated when it is read. Allowed values: `workout`, `history`, `progress`. Any other saved value, including `exercises` and `programs`, becomes `workout`. A restored active workout also forces `workout`, as today.
 - The hash: nothing reads it today, so no route can currently land on `#exercises` or `#programs` from a link. Keep writing `#{activeTab}`. If an implementation later starts reading the hash, it must go through the same validation. Add the validation as a small pure function (for example `normalizeTab(value: unknown): Tab`) and test it with `'exercises'`, `'programs'`, `'#programs'`, `null` and garbage.
 
@@ -140,9 +140,9 @@ Choice: a sub-view inside the Workout tab, opened from the start screen, with a 
 
 Why this and not the alternatives:
 
-- There is no router ([wiki/architecture.md](../wiki/architecture.md)). A sub-view is one `useState` in [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) and needs no new dependency, no URL scheme and no change to the tab bar.
-- [ProgramScreen](../src/features/program/components/ProgramScreen.tsx) and [ExerciseScreen](../src/features/exercise/components/ExerciseScreen.tsx) already work as stand-alone screens with no props. They are reused as they are.
-- A modal or full-screen overlay would add focus handling and a second scroll container, which the iOS nav rules in [wiki/safari-webkit.md](../wiki/safari-webkit.md) make risky.
+- There is no router ([wiki/architecture.md](../../wiki/architecture.md)). A sub-view is one `useState` in [WorkoutScreen](../../src/features/workout/components/WorkoutScreen.tsx) and needs no new dependency, no URL scheme and no change to the tab bar.
+- [ProgramScreen](../../src/features/program/components/ProgramScreen.tsx) and [ExerciseScreen](../../src/features/exercise/components/ExerciseScreen.tsx) already work as stand-alone screens with no props. They are reused as they are.
+- A modal or full-screen overlay would add focus handling and a second scroll container, which the iOS nav rules in [wiki/safari-webkit.md](../../wiki/safari-webkit.md) make risky.
 - Putting them under History or Progress would mix editing with read-only screens.
 
 Requirements:
@@ -164,7 +164,7 @@ Acceptance:
 
 ## 5. Interaction with the restored workout
 
-- An active (restored or just started) workout always renders the active workout screen in the Workout tab. The start screen, the full list, the previews and the sub-views are not rendered. [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) already checks `currentWorkout && !workoutComplete` first. Keep that order, and put every new branch below it.
+- An active (restored or just started) workout always renders the active workout screen in the Workout tab. The start screen, the full list, the previews and the sub-views are not rendered. [WorkoutScreen](../../src/features/workout/components/WorkoutScreen.tsx) already checks `currentWorkout && !workoutComplete` first. Keep that order, and put every new branch below it.
 - App start with a stored `activeWorkout`: `restoreActiveWorkout` runs after `initDatabase`, App sets the tab to `workout` and renders. The loading state of section 2.3 must not render the start screen even for one frame while the restore is pending. Today `initialized` is set only after the restore, so no change is needed. Keep it that way.
 - A workout that is not finished is not a source for the active program (section 1). A user who starts Lower, reloads, and resumes still sees Upper as active on the start screen after discarding. After saving, Lower is active.
 - Tab switching during a workout: History and Progress stay reachable. Returning to Workout shows the active workout screen, never the start screen.
@@ -180,7 +180,7 @@ Acceptance:
 
 No data model migration.
 
-- `DB_VERSION` stays 1 in [db.ts](../src/services/db.ts). No new store, no new index, no new field on `Program`, `WorkoutLog` or in `settings`.
+- `DB_VERSION` stays 1 in [db.ts](../../src/services/db.ts). No new store, no new index, no new field on `Program`, `WorkoutLog` or in `settings`.
 - The active program is computed from `workoutLogs[].programId` on every start screen render. The preview reads `program.days` and `program.exercises` and the `exercises` store.
 - No backup format change. Export, merge and replace behave as before. An imported backup changes the active program by changing the newest log, which is the intended result.
 - `localStorage` keeps one key, `activeTab`, with a narrower set of allowed values.
@@ -193,17 +193,17 @@ Unit:
 - `formatProgramExerciseLine`: cases from section 3 (full, sets only, reps only, neither, hyphen to en dash, no RIR, missing exercise).
 - `normalizeTab`: cases from section 4.1.
 
-Component, in the style of [WorkoutStartScreen.test.tsx](../src/features/workout/components/__tests__/WorkoutStartScreen.test.tsx):
+Component, in the style of [WorkoutStartScreen.test.tsx](../../src/features/workout/components/__tests__/WorkoutStartScreen.test.tsx):
 
 - Replace the tests that assume the program list is the first view and that a day card or program row click starts a workout (`calls onStartProgram when a program item is clicked`, `shows day selection for multi-day programs`, `can go back from day selection`, `starts the selected day...`) with equivalents for the new flow. Keep the filter, loading, empty-state and "Start empty workout" tests, updated for the new button text and size class.
 - New: active view lists all days; header tap expands and does not call `onStartProgram`; Start calls it with `(programId, dayId)`; flat program shows one card; "Show all programs" shows the list and "Back to" returns; no active program shows the list with no "Back to".
-- [WorkoutScreen.test.tsx](../src/features/workout/__tests__/WorkoutScreen.test.tsx): "Change program / Edit programs" opens the Programs screen and Back returns to the start screen. With a `currentWorkout` set, the active screen renders and the links are absent.
+- [WorkoutScreen.test.tsx](../../src/features/workout/__tests__/WorkoutScreen.test.tsx): "Change program / Edit programs" opens the Programs screen and Back returns to the start screen. With a `currentWorkout` set, the active screen renders and the links are absent.
 
 App level: a render test with `localStorage.activeTab = 'programs'` shows the workout start screen and three nav buttons.
 
-Bottom nav contract: [bottomNav.contract.test.ts](../src/layout/bottomNav.contract.test.ts) reads CSS text only. None of its current assertions (`position: fixed`, safe-area padding, no `100vw`, scrolling main column, sets table scroll) depend on the number of tabs, so they should keep passing without edits. The test does need two additions, because it is the guard for this layout:
+Bottom nav contract: [bottomNav.contract.test.ts](../../src/layout/bottomNav.contract.test.ts) reads CSS text only. None of its current assertions (`position: fixed`, safe-area padding, no `100vw`, scrolling main column, sets table scroll) depend on the number of tabs, so they should keep passing without edits. The test does need two additions, because it is the guard for this layout:
 
-- Read [App.tsx](../src/App.tsx) as text and assert the nav contains exactly three `<button` elements with the labels Workout, History, Progress, and no `nav-exercises` or `nav-programs`.
+- Read [App.tsx](../../src/App.tsx) as text and assert the nav contains exactly three `<button` elements with the labels Workout, History, Progress, and no `nav-exercises` or `nav-programs`.
 - Assert `.app-nav button` still has `flex: 1`, since three buttons now rely on it to fill the bar.
 
 If an implementation moves the nav markup out of `App.tsx`, point the first assertion at the new file.
@@ -219,13 +219,13 @@ Leave these out. They were considered and rejected, or left for later.
 - Persisting "Show all programs", expanded cards or the sub-view.
 - A router, deep links to Programs or Exercises, or reading the URL hash.
 - Closing the sub-view by tapping the Workout tab.
-- Fixing [ProgramDetail](../src/features/program/components/ProgramDetail.tsx) so it shows `days` for multi-day programs. It lists the flat list only today.
+- Fixing [ProgramDetail](../../src/features/program/components/ProgramDetail.tsx) so it shows `days` for multi-day programs. It lists the flat list only today.
 - Any change to the active workout screen, the summary or the finish flow.
 
 ## Constraints
 
-- Follow [AGENTS.md](../AGENTS.md): update `wiki/architecture.md` (navigation, state boundaries), `wiki/workout-flow.md` (start screen, active program, preview), `wiki/program.md` and `wiki/exercise.md` where they mention the tabs, add entries to `wiki/log.md`, and add a line to `CHANGELOG.md`.
+- Follow [AGENTS.md](../../AGENTS.md): update `wiki/architecture.md` (navigation, state boundaries), `wiki/workout-flow.md` (start screen, active program, preview), `wiki/program.md` and `wiki/exercise.md` where they mention the tabs, add entries to `wiki/log.md`, and add a line to `CHANGELOG.md`.
 - No new dependencies. Package installs on this machine run with a 7-day release-age quarantine and no install scripts.
 - `npm test`, `npm run lint` and `npm run build` pass at the end. Existing tests are updated only where this spec changes the behaviour they check.
-- Keep the WebKit layout rules in [wiki/safari-webkit.md](../wiki/safari-webkit.md): no `100vw`, no element wider than the viewport, and `.app-content` stays the scroller.
+- Keep the WebKit layout rules in [wiki/safari-webkit.md](../../wiki/safari-webkit.md): no `100vw`, no element wider than the viewport, and `.app-content` stays the scroller.
 - No data model migration and no `DB_VERSION` change (section 6).

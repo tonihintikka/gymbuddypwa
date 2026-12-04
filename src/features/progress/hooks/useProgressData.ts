@@ -1,88 +1,53 @@
-import { useEffect, useMemo, useState } from 'react';
-import { LoggedExercise, WorkoutLog } from '../../../types/models';
-import { useIndexedDB } from '../../../hooks/useIndexedDB';
-import { STORES } from '../../../services/db';
+import { useMemo } from 'react';
+import type { WorkoutLog } from '../../../types/models';
 import type { TimeRange } from '../components/TimeRangePicker';
 
-interface DailyPoint {
-  date: string; // yyyy-mm-dd
+export interface DailyPoint {
+  date: number; // Local midnight, in milliseconds.
   estimated1RM: number;
   maxWeight: number;
   totalVolume: number;
   totalReps: number;
 }
 
-export function useProgressData(exerciseId: string | null, range: TimeRange) {
-  const { items: workouts, loading: itemsLoading, error: dbError } = useIndexedDB<WorkoutLog>(STORES.WORKOUT_LOGS);
-  const [data, setData] = useState<DailyPoint[]>([]);
+export type Metric = Exclude<keyof DailyPoint, 'date'>;
 
-  useEffect(() => {
-    try {
-      const map = new Map<string, DailyPoint>();
-      const cutoff = rangeToCutoff(range);
-      for (const w of (workouts || [])) {
-        const d = new Date(w.date);
-        if (cutoff && d < cutoff) continue;
-        const day = d.toISOString().slice(0, 10);
-        let dp = map.get(day);
-        if (!dp) {
-          dp = { date: day, estimated1RM: 0, maxWeight: 0, totalVolume: 0, totalReps: 0 };
-          map.set(day, dp);
-        }
-        for (const ex of w.loggedExercises) {
-          if (exerciseId && ex.exerciseId !== exerciseId) continue;
-          for (const set of ex.sets) {
-            const est1rm = set.weight * (1 + set.reps / 30);
-            dp.estimated1RM = Math.max(dp.estimated1RM, est1rm);
-            dp.maxWeight = Math.max(dp.maxWeight, set.weight);
-            dp.totalVolume += set.weight * set.reps;
-            dp.totalReps += set.reps;
-          }
-        }
+function rangeStart(range: TimeRange, today: Date) {
+  const start = new Date(today);
+  start.setHours(0, 0, 0, 0);
+  if (range === 'ALL') return -Infinity;
+  if (range === '1Y') start.setFullYear(start.getFullYear() - 1);
+  else start.setDate(start.getDate() - parseInt(range, 10) + 1);
+  return start.getTime();
+}
+
+export function buildProgressReport(workouts: WorkoutLog[], exerciseId: string | undefined, range: TimeRange, today = new Date()) {
+  const days = new Map<number, DailyPoint>();
+  const cutoff = rangeStart(range, today);
+  for (const workout of workouts) {
+    const day = new Date(workout.date).setHours(0, 0, 0, 0);
+    if (!Number.isFinite(day) || day < cutoff) continue;
+
+    for (const exercise of workout.loggedExercises) {
+      if (exercise.exerciseId !== exerciseId || !exercise.sets.length) continue;
+      const point = days.get(day) ?? { date: day, estimated1RM: 0, maxWeight: 0, totalVolume: 0, totalReps: 0 };
+      for (const { weight, reps } of exercise.sets) {
+        point.estimated1RM = Math.max(point.estimated1RM, weight * (1 + reps / 30));
+        point.maxWeight = Math.max(point.maxWeight, weight);
+        point.totalVolume += weight * reps;
+        point.totalReps += reps;
       }
-      const points = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
-      const ds = downsample(points, 60);
-      setData(ds);
-    } catch {
-      // Swallow; dbError will surface
+      days.set(day, point);
     }
-  }, [workouts, exerciseId, range]);
-
-  const deltas = useMemo(() => computeDeltas(data), [data]);
-
-  return { data, loading: itemsLoading, error: dbError, deltas };
-}
-
-function rangeToCutoff(range: TimeRange): Date | null {
-  const now = new Date();
-  const d = new Date(now);
-  if (range === '7D') d.setDate(now.getDate() - 7);
-  else if (range === '30D') d.setDate(now.getDate() - 30);
-  else if (range === '90D') d.setDate(now.getDate() - 90);
-  else if (range === '1Y') d.setFullYear(now.getFullYear() - 1);
-  else return null;
-  return d;
-}
-
-function downsample<T>(points: T[], target: number): T[] {
-  if (points.length <= target) return points;
-  const step = points.length / target;
-  const res: T[] = [];
-  for (let i = 0; i < target; i++) {
-    res.push(points[Math.floor(i * step)]);
   }
-  return res;
+
+  const points = [...days.values()].sort((a, b) => a.date - b.date);
+  const limit = 60;
+  const chart = points.length <= limit ? points : Array.from({ length: limit }, (_, i) =>
+    points[Math.round(i * (points.length - 1) / (limit - 1))]);
+  return { latest: points[points.length - 1], baseline: points.length > 1 ? points[0] : undefined, chart };
 }
 
-function computeDeltas(points: DailyPoint[]) {
-  if (points.length < 2) return { oneRm: 0, maxWeight: 0, volume: 0, reps: 0 };
-  const first = points[0];
-  const last = points[points.length - 1];
-  const pct = (a: number, b: number) => (a === 0 ? 0 : Math.round(((b - a) / a) * 100));
-  return {
-    oneRm: pct(first.estimated1RM, last.estimated1RM),
-    maxWeight: pct(first.maxWeight, last.maxWeight),
-    volume: pct(first.totalVolume, last.totalVolume),
-    reps: pct(first.totalReps, last.totalReps),
-  };
+export function useProgressData(workouts: WorkoutLog[], exerciseId: string | undefined, range: TimeRange) {
+  return useMemo(() => buildProgressReport(workouts, exerciseId, range), [workouts, exerciseId, range]);
 }

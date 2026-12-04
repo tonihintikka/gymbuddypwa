@@ -19,4 +19,10 @@ Programs are managed from the Workout tab: start screen, "Change program / Edit 
 - Built-in ids cannot be deleted (`deleteProgram` refuses them). Custom programs can.
 - Seeding and the days migration live in [storage](storage.md).
 
+## Editing a program day
+
+Expand a day and tap **Edit day**. Replace opens the exercise catalog, including custom exercises. Each row keeps its position, targets and notes. Add or remove alternatives on that row. Save changes commits the draft to the selected day. Cancel closes it. If another tab changed the day while the editor was open, reopen the editor to load that version. [Day editor](../src/features/workout/components/DayEditor.tsx) and [day storage](../src/features/program/saveDayExercises.ts).
+
+The five-day program offers dumbbell bench press and Smith incline bench press on Day 1's bench row. Day 2's squat row offers front squat and hack squat. Existing installations fill missing lists on those original rows. An empty saved list means the user removed the choices.
+
 Types: [data models](data-models.md).

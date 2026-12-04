@@ -35,6 +35,8 @@ export interface SetLog {
  * Represents an exercise performed during a workout
  */
 export interface LoggedExercise {
+  /** Snapshot of the day row, shared by entries split across equipment. */
+  programRow?: { index: number; exercise: ProgramExercise };
   exerciseId: string;
   sets: SetLog[];
 }
@@ -54,6 +56,7 @@ export interface WorkoutLog {
  * Represents an exercise within a program template
  */
 export interface ProgramExercise {
+  alternativeExerciseIds?: string[];
   exerciseId: string;
   targetSets?: number;
   targetReps?: string; // e.g., "5" or "8-12"

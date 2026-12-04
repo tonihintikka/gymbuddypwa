@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { Program, ProgramExercise, ProgramDay } from '../../../types/models';
 import { STORES } from '../../../services/db';
+import { saveDayExercises } from '../saveDayExercises';
 import { mergeMissingTargetRir } from '../mergeProgramTargets';
 
 // Built-in workout programs
@@ -138,7 +139,7 @@ export const builtInPrograms: Program[] = [
         id: 'day1',
         name: 'Day 1 - Upper A',
         exercises: [
-          { exerciseId: 'bench-press', targetSets: 3, targetReps: '8-10', targetRir: 3 },
+          { exerciseId: 'bench-press', alternativeExerciseIds: ['dumbbell-bench-press', 'smith-incline-bench-press'], targetSets: 3, targetReps: '8-10', targetRir: 3 },
           { exerciseId: 'angled-t-bar-row', targetSets: 3, targetReps: '8-10', targetRir: 3 },
           { exerciseId: 'overhead-press', targetSets: 3, targetReps: '8-10', targetRir: 3 },
           { exerciseId: 'lat-pulldown', targetSets: 3, targetReps: '10-12', targetRir: 3 },
@@ -150,7 +151,7 @@ export const builtInPrograms: Program[] = [
         id: 'day2',
         name: 'Day 2 - Lower A',
         exercises: [
-          { exerciseId: 'squat', targetSets: 3, targetReps: '8-10', targetRir: 3 },
+          { exerciseId: 'squat', alternativeExerciseIds: ['front-squat', 'hack-squat'], targetSets: 3, targetReps: '8-10', targetRir: 3 },
           { exerciseId: 'hack-squat', targetSets: 3, targetReps: '8-10', targetRir: 3 },
           { exerciseId: 'romanian-deadlift', targetSets: 3, targetReps: '8-10', targetRir: 3 },
           { exerciseId: 'calf-raise', targetSets: 3, targetReps: '12-15', targetRir: 2 },
@@ -353,6 +354,11 @@ export function usePrograms() {
     return await saveItem(updatedProgram);
   }, [getItem, saveItem]);
 
+  const editDay = useCallback(async (programId: string, dayId: string, original: ProgramExercise[], draft: ProgramExercise[]) => {
+    await saveDayExercises(programId, dayId, original, draft);
+    await loadItems(false);
+  }, [loadItems]);
+
   // Delete a program
   const deleteProgram = useCallback(async (id: string) => {
     // Check if it's a built-in program
@@ -376,6 +382,7 @@ export function usePrograms() {
     addExerciseToProgram,
     removeExerciseFromProgram,
     deleteProgram,
+    editDay,
     reload: loadItems,
   };
 }

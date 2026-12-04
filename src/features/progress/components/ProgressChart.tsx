@@ -1,5 +1,7 @@
 
 import React from 'react';
+import type { DailyPoint, Metric } from '../hooks/useProgressData';
+import { metrics } from '../metrics';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -23,8 +25,8 @@ ChartJS.register(
 );
 
 interface ProgressChartProps {
-  progressData: any[];
-  selectedMetric: string;
+  progressData: DailyPoint[];
+  selectedMetric: Metric;
 }
 
 const ProgressChart: React.FC<ProgressChartProps> = ({ progressData, selectedMetric }) => {
@@ -32,7 +34,7 @@ const ProgressChart: React.FC<ProgressChartProps> = ({ progressData, selectedMet
     labels: progressData.map(data => new Date(data.date).toLocaleDateString()),
     datasets: [
       {
-        label: selectedMetric,
+        label: `${metrics[selectedMetric].title} (${metrics[selectedMetric].unit})`,
         data: progressData.map(data => data[selectedMetric]),
         fill: false,
         borderColor: 'rgb(75, 192, 192)',
@@ -41,7 +43,7 @@ const ProgressChart: React.FC<ProgressChartProps> = ({ progressData, selectedMet
     ],
   };
 
-  return <Line data={chartData} />;
+  return <Line role="img" aria-label={chartData.datasets[0].label} data={chartData} />;
 };
 
 export default ProgressChart;

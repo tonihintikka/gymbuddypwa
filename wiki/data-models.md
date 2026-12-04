@@ -32,6 +32,8 @@ interface Program {
 
 `ProgramExercise` carries `targetSets`, `targetReps`, optional `notes`, and optional `targetRir` (reps in reserve the set should finish with).
 
+The optional `alternativeExerciseIds` on a program row lists exercise catalog IDs available for a one-workout switch.
+
 `ProgramDay` has its own `id`, `name`, optional `description`, and `exercises`.
 
 ### Multi-day rule
@@ -50,7 +52,7 @@ interface WorkoutLog {
 }
 ```
 
-`LoggedExercise` holds `exerciseId` + an array of `SetLog`.
+`LoggedExercise` stores the actual exercise ID and its sets. For a day workout, its optional `programRow` stores the original row index and a snapshot of the program exercise. Entries split by an equipment change share the index. Older logs and added exercises can omit the field.
 
 `SetLog` stores `weight`, `reps`, optional modifiers (`isFailure`, `isPaused`, `isSlowEccentric`), and optional `rir` (0–5). Older logs simply omit `rir`. See [RIR tracking](rir-tracking.md).
 

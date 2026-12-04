@@ -12,25 +12,50 @@ export function useWorkout() {
   const { saveItem: saveWorkoutLog } = useIndexedDB<WorkoutLog>(STORES.WORKOUT_LOGS);
   const { getItem: getProgram } = useIndexedDB<Program>(STORES.PROGRAMS);
 
-  // Every change to the workout or the active exercise is written, so a reload resumes it.
+  const [checkpoint, setCheckpoint] = useState<{ workout: WorkoutLog; index: number; saved: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retryCheckpoint = () => setAttempt(value => value + 1);
+  const checkpointStatus = checkpoint?.workout === currentWorkout && checkpoint?.index === activeExerciseIndex
+    ? (checkpoint.saved ? 'saved' : 'failed') : 'saving';
+
   useEffect(() => {
-    if (!currentWorkout) return;
-    void persistActiveWorkout(currentWorkout, activeExerciseIndex);
-  }, [currentWorkout, activeExerciseIndex]);
+    if (!currentWorkout) {
+      setCheckpoint(null);
+      return;
+    }
+    let current = true;
+    void persistActiveWorkout(currentWorkout, activeExerciseIndex).then(saved => {
+      if (current) setCheckpoint({ workout: currentWorkout, index: activeExerciseIndex, saved });
+    });
+    return () => { current = false; };
+  }, [currentWorkout, activeExerciseIndex, attempt]);
 
   /** Called once at app start, after the database is open. Returns true when a workout was restored. */
   const restoreActiveWorkout = useCallback(async () => {
     try {
       const restored = await loadActiveWorkout();
       if (!restored) return false;
-      setCurrentWorkout(restored.workout);
+      let workout = restored.workout;
+      if (workout.programId && workout.dayId && !workout.loggedExercises.some(entry => entry.programRow)) {
+        const program = await getProgram(workout.programId);
+        const day = program?.days?.find(candidate => candidate.id === workout.dayId);
+        if (day) {
+          const loggedExercises = workout.loggedExercises.map((entry, index) => {
+            const exercise = day.exercises[index];
+            return exercise && exercise.exerciseId === entry.exerciseId
+              ? { ...entry, programRow: { index, exercise } } : entry;
+          });
+          workout = { ...workout, loggedExercises };
+        }
+      }
+      setCurrentWorkout(workout);
       setActiveExerciseIndex(restored.activeExerciseIndex);
       return true;
     } catch (error) {
       console.error('Could not restore the active workout:', error);
       return false;
     }
-  }, []);
+  }, [getProgram]);
 
   const startWorkout = useCallback((programId?: string, dayId?: string) => {
     const newWorkout: WorkoutLog = {
@@ -45,7 +70,7 @@ export function useWorkout() {
     return newWorkout;
   }, []);
 
-  const startProgramWorkout = useCallback(async (programId: string, dayId?: string) => {
+  const startProgramWorkout = useCallback(async (programId: string, dayId?: string, choices: Record<number, string> = {}) => {
     const program = await getProgram(programId);
     if (!program) {
       console.error("Program not found with ID:", programId);
@@ -71,10 +96,14 @@ export function useWorkout() {
     }
 
     const newWorkout = startWorkout(programId, dayId);
-    const loggedExercises: LoggedExercise[] = exercisesToLog.map(exercise => ({
-      exerciseId: exercise.exerciseId,
-      sets: [],
-    }));
+    const loggedExercises: LoggedExercise[] = exercisesToLog.map((exercise, index) => {
+      const chosenId = choices[index];
+      return {
+        exerciseId: exercise.alternativeExerciseIds?.includes(chosenId) ? chosenId : exercise.exerciseId,
+        sets: [],
+        ...(program.days?.length ? { programRow: { index, exercise } } : {}),
+      };
+    });
 
     setCurrentWorkout({
       ...newWorkout,
@@ -98,6 +127,25 @@ export function useWorkout() {
     });
     return true;
   }, []);
+
+  const useAlternative = useCallback((exerciseId: string) => {
+    if (!currentWorkout) return;
+    const entries = currentWorkout.loggedExercises;
+    const current = entries[activeExerciseIndex];
+    const row = current?.programRow;
+    if (!row || current.exerciseId === exerciseId) return;
+    if (row.exercise.exerciseId !== exerciseId && !row.exercise.alternativeExerciseIds?.includes(exerciseId)) return;
+
+    const next = [...entries];
+    const replacement: LoggedExercise = { exerciseId, sets: [], programRow: row };
+    if (current.sets.length) {
+      next.splice(activeExerciseIndex + 1, 0, replacement);
+      setActiveExerciseIndex(activeExerciseIndex + 1);
+    } else {
+      next[activeExerciseIndex] = replacement;
+    }
+    setCurrentWorkout({ ...currentWorkout, loggedExercises: next });
+  }, [activeExerciseIndex, currentWorkout]);
 
   const logSet = useCallback((exerciseIndex: number, setLog: SetLog) => {
     setCurrentWorkout(prev => {
@@ -178,6 +226,8 @@ export function useWorkout() {
   }, []);
 
   return {
+    checkpointStatus,
+    retryCheckpoint,
     currentWorkout,
     activeExerciseIndex,
     activeExercise: currentWorkout?.loggedExercises[activeExerciseIndex],
@@ -185,6 +235,7 @@ export function useWorkout() {
     startWorkout,
     startProgramWorkout,
     addExerciseToWorkout,
+    useAlternative,
     logSet,
     deleteSet,
     finishWorkout,

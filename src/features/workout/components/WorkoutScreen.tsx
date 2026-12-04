@@ -20,10 +20,13 @@ import { holdUpdates, releaseUpdates } from '../../../pwaUpdate';
 export const WorkoutScreen = () => {
   const {
     currentWorkout,
+    checkpointStatus,
+    retryCheckpoint,
     activeExerciseIndex,
     startWorkout,
     startProgramWorkout,
     addExerciseToWorkout,
+    useAlternative,
     logSet,
     deleteSet,
     nextExercise,
@@ -32,7 +35,7 @@ export const WorkoutScreen = () => {
     discardWorkout,
   } = useWorkoutContext();
 
-  const { programs, loading: programsLoading, createProgram, addExerciseToProgram, reload: reloadPrograms } = usePrograms();
+  const { programs, loading: programsLoading, createProgram, addExerciseToProgram, editDay, reload: reloadPrograms } = usePrograms();
   const { exercises, loading: exercisesLoading, reload: reloadExercises } = useExercises();
   const { items: workoutLogs, loading: logsLoading, loadItems: reloadLogs } = useIndexedDB<WorkoutLog>(STORES.WORKOUT_LOGS);
 
@@ -80,9 +83,6 @@ export const WorkoutScreen = () => {
     reloadExercises();
   };
 
-  const handleStartProgram = async (programId: string, dayId?: string) => {
-    await startProgramWorkout(programId, dayId);
-  };
 
   const handleStartEmpty = () => {
     startWorkout();
@@ -189,11 +189,16 @@ export const WorkoutScreen = () => {
   if (currentWorkout && !workoutComplete) {
     return (
       <>
+        {checkpointStatus === 'failed' && <p role="alert">
+          This workout has unsaved changes. Keep it open. <button onClick={retryCheckpoint}>Retry save</button>
+        </p>}
         <ActiveWorkoutScreen
+          waitingForSave={checkpointStatus === 'saving' || checkpointStatus === 'failed'}
           workout={currentWorkout}
           exercises={exercises}
           program={programObject}
           activeExerciseIndex={activeExerciseIndex}
+          onUseAlternative={useAlternative}
           onLogSet={handleLogSet}
           onDeleteSet={handleDeleteSet}
           onNextExercise={nextExercise}
@@ -259,7 +264,8 @@ export const WorkoutScreen = () => {
       activeProgram={activeProgram}
       exercises={exercises}
       loading={programsLoading || logsLoading || exercisesLoading}
-      onStartProgram={handleStartProgram}
+      onEditDay={editDay}
+      onStartProgram={startProgramWorkout}
       onStartEmpty={handleStartEmpty}
       onManagePrograms={() => setManageView('programs')}
       onManageExercises={() => setManageView('exercises')}

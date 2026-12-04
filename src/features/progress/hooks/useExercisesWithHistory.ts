@@ -74,7 +74,25 @@ export const useExercisesWithHistory = (exercises: Exercise[]) => {
     };
   }, [exercises, exerciseWorkoutCounts]);
 
+  const latestExercise = useMemo(() => {
+    const eligible = new Set(groupedExercises.withData.map(item => item.exercise.id));
+    let latestTime = -Infinity;
+    let latestId: string | undefined;
+    for (const workout of workoutLogs) {
+      const time = new Date(workout.date).getTime();
+      if (!(time > latestTime)) continue;
+      const match = workout.loggedExercises.find(ex => ex.sets.length && eligible.has(ex.exerciseId));
+      if (match) {
+        latestTime = time;
+        latestId = match.exerciseId;
+      }
+    }
+    return latestId;
+  }, [workoutLogs, groupedExercises]);
+
   return {
+    workoutLogs,
+    latestExercise,
     groupedExercises,
     loading,
     error,
