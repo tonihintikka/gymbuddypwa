@@ -176,6 +176,42 @@ import { STORES } from '../../../services/db';
       },
 
       {
+        id: 'lat-pulldown-wide-overhand-grip', name: 'Lat Pulldown – Wide Overhand Grip', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Lat Pulldown',
+        aliases: ["Wide Grip Lat Pulldown"],
+        description: {
+          fi: "Ylätalja leveällä myötäotteella on perinteinen versio, joka painottaa leveää selkälihasta ja yläselkää. Vedä tanko solisluun kohdalle vetämällä lapoja alas äläkä nojaa voimakkaasti taakse. Palauta tanko ylös hallitusti, äläkä vedä sitä koskaan niskan taakse.",
+          en: "Wide overhand grip lat pulldown is the classic version and emphasises the lats and upper back. Pull the bar to your collarbone by drawing your shoulder blades down, and don't lean far back. Return the bar up with control, and never pull it behind your neck.",
+        },
+      },
+
+      {
+        id: 'lat-pulldown-close-neutral-grip', name: 'Lat Pulldown – Close Neutral Grip (V-handle)', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Lat Pulldown',
+        aliases: ["V-Bar Pulldown", "Close Grip Lat Pulldown"],
+        description: {
+          fi: "Ylätalja kapealla neutraaliotteella (V-kahva) antaa pidemmän liikeradan ja kuormittaa enemmän leveän selkälihaksen alaosaa ja hauista. Liike on usein olkapäille ystävällisin. Vedä kahva rinnan yläosaan hallitusti ja palauta se ylös hitaasti.",
+          en: "Close neutral grip lat pulldown (V-handle) gives a longer range of motion and works the lower lats and biceps more. It is often the most shoulder-friendly grip. Pull the handle to the upper chest with control, and return it up slowly.",
+        },
+      },
+
+      {
+        id: 'lat-pulldown-underhand-grip', name: 'Lat Pulldown – Underhand Grip', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Lat Pulldown',
+        aliases: ["Reverse Grip Lat Pulldown"],
+        description: {
+          fi: "Ylätalja vastaotteella, kapealla tai hartianlevyisellä otteella, kuormittaa hauista enemmän ja on yleensä vahvin variaatio. Pidä ranteet suorina ja vedä tanko rinnan yläosaan. Palauta tanko ylös hallitusti.",
+          en: "Underhand grip lat pulldown, with a close or shoulder-width grip, works the biceps more and is usually the strongest variation. Keep your wrists straight and pull the bar to the upper chest. Return the bar up with control.",
+        },
+      },
+
+      {
+        id: 'lat-pulldown-wide-neutral-grip', name: 'Lat Pulldown – Wide Neutral Grip', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Lat Pulldown',
+        aliases: ["Parallel Grip Lat Pulldown"],
+        description: {
+          fi: "Ylätalja leveällä neutraaliotteella (rinnakkaiskahvat) on välimuoto leveän ja kapean otteen välillä ja usein olkapäille mukava. Vedä kahvat rinnan yläosaan vetämällä lapoja alas. Palauta kahvat ylös hallitusti.",
+          en: "Wide neutral grip lat pulldown (parallel handles) is a middle ground between wide and close grips and is often comfortable for the shoulders. Pull the handles to the upper chest by drawing your shoulder blades down. Return the handles up with control.",
+        },
+      },
+
+      {
         id: 'barbell-row', name: 'Barbell Row', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Row',
         description: {
           fi: "Kulmasoutu tangolla vahvistaa yläselkää. Pidä selkä neutraalina ja polvet hieman koukussa. Vedä tanko kohti alavatsaa ja laske se hallitusti ilman nykäisyä.",
