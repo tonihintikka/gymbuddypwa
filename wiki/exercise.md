@@ -16,6 +16,7 @@ The Exercise screen opens from the Workout tab start screen ("Edit exercises"). 
 - A built-in id is a stable string (`bench-press`, `hack-squat`). The array in `useExercises` is the list.
 - Custom exercises are loaded with [useIndexedDB](../src/hooks/useIndexedDB.ts) on `STORES.EXERCISES` and merged at runtime. They are not in the source array.
 - Filters are muscle group, category, and grouping by `baseExercise`.
+- Every built-in exercise carries an optional bilingual `description` (`{ fi, en }`) with short technique and safety cues, and some carry `aliases` (alternative English names). Both are data only and are not shown in the UI or used by search yet. See [data models](data-models.md).
 - The same catalog feeds [program editors](program.md) and the add-exercise dialog during a [workout](workout-flow.md).
 
 Shape of an `Exercise`: [data models](data-models.md).

@@ -4,6 +4,7 @@ All notable changes to GymTrack PWA are documented here.
 
 ## Unreleased
 
+- Every built-in exercise now has a short description in Finnish and English with technique and safety cues, and some have alternative names (aliases). These are stored as data only and are not shown in the app yet.
 - Edit a program day or substitute equipment for one workout. Sets appear under the exercise performed.
 - Progress charts use matching training days and show fractional weights. Log set is directly below the weight and rep fields.
 - The next set button waits for the active workout write to commit. The acceptance test closes the page, resumes offline and restores an exported backup into an empty profile.

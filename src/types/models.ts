@@ -16,6 +16,16 @@ export interface Exercise {
   category?: ExerciseCategory;
   side?: 'Front' | 'Back' | 'Other';
   baseExercise?: string;
+  /** Alternative names for the same movement. Data only; not shown in the UI yet. */
+  aliases?: string[];
+  /** Short description with technique and safety cues, in Finnish and English. Data only; not shown in the UI yet. */
+  description?: LocalizedText;
+}
+
+/** Text stored in more than one language. */
+export interface LocalizedText {
+  fi: string;
+  en: string;
 }
 
 /**

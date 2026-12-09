@@ -63,6 +63,22 @@ describe('backup file', () => {
     expect(summary).toMatchObject({ exercises: 1, programs: 1, workoutLogs: 1 });
   });
 
+  it('keeps optional exercise description and aliases through export and import', () => {
+    const described: Exercise = {
+      id: 'custom-2',
+      name: 'Custom Press',
+      isCustom: true,
+      aliases: ['Machine Press'],
+      description: { fi: 'Kuvaus suomeksi.', en: 'Description in English.' },
+    };
+    const backup = buildBackup({ exercises: [exercise, described], programs: [], workoutLogs: [], settings: [] });
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.backup.data.exercises[1]).toEqual(described);
+    expect(parsed.backup.data.exercises[0].description).toBeUndefined();
+  });
+
   it('rejects a bad file, a future schema, and a history-only export', () => {
     expect(parseBackup('not json').ok).toBe(false);
     expect(parseBackup('not json')).toMatchObject({ error: 'That file is not valid JSON.' });

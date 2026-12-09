@@ -107,3 +107,7 @@ Documented permanent day edits and alternatives in [Programs](program.md), sessi
 ## [2026-12-04] fix | workout recovery and release checks
 
 [Architecture](architecture.md) records who owns each stored value. [Testing](testing.md) covers the production build, offline resume, backup restore and the installed iPhone app. Earlier implementation plans are in the [archive](../docs/archive/README.md).
+
+## [2026-12-09] ingest | exercise descriptions and aliases
+
+`Exercise` gained optional `aliases` and bilingual `description` (`{ fi, en }`). All 71 built-ins have a description. Data only, not shown in the UI. Pages: [data models](data-models.md), [exercises](exercise.md).
