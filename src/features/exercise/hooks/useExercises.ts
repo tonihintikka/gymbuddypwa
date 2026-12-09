@@ -25,6 +25,7 @@ import { STORES } from '../../../services/db';
       { id: 'ironfit-seated-chest-press-slight-decline', name: 'IronFit Seated Chest Press – Slight Decline', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Chest Press' },
       { id: 'iconiq-plate-loaded-incline-chest-press', name: 'ICONIQ Plate-Loaded Incline Chest Press', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Incline Chest Press' },
       { id: 'primal-seated-chest-press-slight-decline', name: 'PRIMAL Seated Chest Press – Slight Decline', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Chest Press' },
+      { id: 'precor-pec-fly', name: 'PRECOR Pec Fly', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Fly' },
 
       // Back
       { id: 'pull-up', name: 'Pull-up', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Pull-up' },
@@ -53,6 +54,7 @@ import { STORES } from '../../../services/db';
       { id: 'smith-shoulder-press', name: 'Smith Shoulder Press', isCustom: false, muscleGroup: 'Shoulders', category: 'Push', side: 'Front', baseExercise: 'Overhead Press' },
       { id: 'face-pull', name: 'Face Pull', isCustom: false, muscleGroup: 'Shoulders', category: 'Pull', side: 'Back', baseExercise: 'Face Pull' },
       { id: 'cable-face-pull', name: 'Cable Face Pull', isCustom: false, muscleGroup: 'Shoulders', category: 'Pull', side: 'Back', baseExercise: 'Face Pull' },
+      { id: 'precor-rear-delt-fly', name: 'PRECOR Rear Delt Fly', isCustom: false, muscleGroup: 'Shoulders', category: 'Pull', side: 'Back', baseExercise: 'Rear Delt Fly' },
       { id: 'incline-dumbbell-press', name: 'Incline Dumbbell Press', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Incline Dumbbell Press' },
 
       // Biceps
