@@ -23,6 +23,7 @@ import { STORES } from '../../../services/db';
       { id: 'push-ups', name: 'Push-ups', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Push-up' },
       { id: 'dips', name: 'Dips', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Dips' },
       { id: 'ironfit-seated-chest-press-slight-decline', name: 'IronFit Seated Chest Press – Slight Decline', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Chest Press' },
+      { id: 'iconiq-plate-loaded-incline-chest-press', name: 'ICONIQ Plate-Loaded Incline Chest Press', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Incline Chest Press' },
 
       // Back
       { id: 'pull-up', name: 'Pull-up', isCustom: false, muscleGroup: 'Back', category: 'Pull', side: 'Back', baseExercise: 'Pull-up' },
