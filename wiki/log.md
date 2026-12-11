@@ -111,3 +111,7 @@ Documented permanent day edits and alternatives in [Programs](program.md), sessi
 ## [2026-12-09] ingest | exercise descriptions and aliases
 
 `Exercise` gained optional `aliases` and bilingual `description` (`{ fi, en }`). All 71 built-ins have a description. Data only, not shown in the UI. Pages: [data models](data-models.md), [exercises](exercise.md).
+
+## [2026-12-11] fix | Upgrade saved 40+ lower days
+
+Program loading now migrates published lower-day defaults in IndexedDB. See [Changing a built-in template](storage.md#changing-a-built-in-template) for the migration and its regression tests.

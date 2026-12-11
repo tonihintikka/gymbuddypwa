@@ -7,7 +7,7 @@ import { saveItem, getAllItems, getItemById, deleteItem } from '../services/db';
 /**
  * Generic hook for managing data in IndexedDB
  */
-export function useIndexedDB<T>(storeName: string) {
+export function useIndexedDB<T>(storeName: string, readItems: (store: string) => Promise<T[]> = getAllItems) {
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -17,14 +17,14 @@ export function useIndexedDB<T>(storeName: string) {
     try {
       if (showLoading) setLoading(true);
       setError(null);
-      const data = await getAllItems<T>(storeName);
+      const data = await readItems(storeName);
       setItems(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
     }
-  }, [storeName]);
+  }, [storeName, readItems]);
 
   // Load items on mount
   useEffect(() => {

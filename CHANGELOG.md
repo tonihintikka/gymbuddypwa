@@ -4,6 +4,8 @@ All notable changes to GymTrack PWA are documented here.
 
 ## Unreleased
 
+- Existing installations now pick up the revised 40+ lower days when their saved exercises match an earlier default. Edited days keep their custom rows.
+
 - New built-in lat pulldown grip variations: Wide Overhand, Close Neutral (V-handle), Underhand and Wide Neutral. They group under Lat Pulldown, and the existing Lat Pulldown entry is unchanged.
 - Every built-in exercise now has a short description in Finnish and English with technique and safety cues, and some have alternative names (aliases). These are stored as data only and are not shown in the app yet.
 - Edit a program day or substitute equipment for one workout. Sets appear under the exercise performed.

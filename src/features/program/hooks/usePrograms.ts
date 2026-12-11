@@ -1,13 +1,13 @@
 /**
  * Custom hook for managing workout programs
  */
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { Program, ProgramExercise, ProgramDay } from '../../../types/models';
 import { STORES } from '../../../services/db';
 import { saveDayExercises } from '../saveDayExercises';
-import { mergeMissingTargetRir } from '../mergeProgramTargets';
+import { loadPrograms } from '../loadPrograms';
 
 // Built-in workout programs
 export const builtInPrograms: Program[] = [
@@ -198,6 +198,8 @@ export const builtInPrograms: Program[] = [
   }
 ];
 
+const loadBuiltInAndCustomPrograms = () => loadPrograms(builtInPrograms);
+
 export function usePrograms() {
   const { 
     items: programsFromDB, 
@@ -207,7 +209,7 @@ export function usePrograms() {
     getItem,
     deleteItem,
     loadItems 
-  } = useIndexedDB<Program>(STORES.PROGRAMS);
+  } = useIndexedDB<Program>(STORES.PROGRAMS, loadBuiltInAndCustomPrograms);
 
   // Get custom programs (exclude any built-in ones by ID)
   const customPrograms = useMemo(() => {
@@ -232,53 +234,6 @@ export function usePrograms() {
     // Combine: saved built-ins + unsaved built-ins + custom programs
     return [...savedBuiltInPrograms, ...unsavedBuiltInPrograms, ...customPrograms];
   }, [savedBuiltInPrograms, customPrograms]);
-
-  // Initialize / migrate built-in programs in the database
-  useEffect(() => {
-    const initializeBuiltInPrograms = async () => {
-      if (loading) return;
-
-      let needsReload = false;
-
-      for (const builtIn of builtInPrograms) {
-        const saved = savedBuiltInPrograms.find(sp => sp.id === builtIn.id);
-
-        // Missing entirely → save it
-        if (!saved) {
-          console.log(`Saving missing built-in program: ${builtIn.id}`);
-          await saveItem(builtIn);
-          needsReload = true;
-          continue;
-        }
-
-        // Exists but is outdated (has days in code but not in DB, or vice versa)
-        const codeHasDays = !!builtIn.days && builtIn.days.length > 0;
-        const savedHasDays = !!saved.days && saved.days.length > 0;
-
-        if (codeHasDays && !savedHasDays) {
-          console.log(`Migrating built-in program to days structure: ${builtIn.id}`);
-          await saveItem(builtIn);
-          needsReload = true;
-          continue;
-        }
-
-        // Optional fields (targetRir) are filled in place. A full overwrite
-        // would drop exercises the user added to a built-in program.
-        const withTargets = mergeMissingTargetRir(saved, builtIn);
-        if (withTargets) {
-          console.log(`Filling missing target RIR on built-in program: ${builtIn.id}`);
-          await saveItem(withTargets);
-          needsReload = true;
-        }
-      }
-
-      if (needsReload) {
-        await loadItems();
-      }
-    };
-    
-    initializeBuiltInPrograms();
-  }, [loading, savedBuiltInPrograms, saveItem, loadItems]);
 
   // Create a new program
   const createProgram = useCallback(async (name: string, description?: string) => {

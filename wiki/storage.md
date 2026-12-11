@@ -24,17 +24,16 @@ The service exposes a singleton connection (`getDatabase`) and CRUD helpers (`sa
 
 [usePrograms](../src/features/program/hooks/usePrograms.ts) contains a static `builtInPrograms` array. See [programs](program.md).
 
-On mount (after loading finishes):
+[loadPrograms](../src/features/program/loadPrograms.ts) reads the saved programs, inserts missing templates and migrates existing built-ins in one IndexedDB transaction. It returns the committed records to the UI. Custom program IDs bypass migration. Existing flat-to-day and missing-target migrations still run.
 
-1. Missing built-in programs are written to IndexedDB.
-2. If the code version has `days` but the saved version does not, the program is overwritten (migration).
-3. If a saved built-in is missing `targetRir` where the code definition has one, [mergeMissingTargetRir](../src/features/program/mergeProgramTargets.ts) copies that number onto the matching exercise and leaves user-added exercises alone. See [RIR tracking](rir-tracking.md).
-4. Custom programs (non-matching IDs) are left alone.
-5. Built-in programs cannot be deleted via the UI.
+### Changing a built-in template
 
-`rir` on a set and `targetRir` on a template are optional fields on the existing objects. Database version stays 1. Old records load without those keys.
+A release can update the app while a phone still holds yesterday's program in IndexedDB. For example, the old 40+ Lower B starts with Hack Squat. The current default starts with Bird Dog and offers Lever Squat as a Hack Squat alternative.
 
-This is how the 5-day program and day structure reached existing users.
+1. Before editing a saved template, capture the affected rows from the last published version in Git. Include intermediate releases that a phone might have installed. For the 40+ lower days, append those rows to [previousLowerDays](../src/features/program/previousLowerDays.ts). Keep earlier entries so users can skip releases.
+2. Update the template in [usePrograms](../src/features/program/hooks/usePrograms.ts). For changes outside the two lower days, extend [migrateBuiltInProgram](../src/features/program/migrateBuiltInProgram.ts) for the affected program and field. A new program ID already takes the insert path. Changing an exercise description in the bundled catalog requires no program migration.
+3. Match the saved day against a published default before replacing its rows. Compare order, IDs, targets, notes and alternatives. A custom note or an explicitly empty alternative list can be a deliberate edit. Preserve edits and the other days. This operation writes to the programs store only. A change to row values uses the existing database schema.
+4. Add a case with the old saved data and run `npm test -- src/features/program/__tests__`. Check an untouched day, an edited day and a second load of the upgraded record. For a device check, open the older build, keep its data, then open the new build on the same origin and inspect the day preview.
 
 ## Backup
 
