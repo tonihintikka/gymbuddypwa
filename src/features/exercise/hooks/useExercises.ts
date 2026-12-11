@@ -599,6 +599,32 @@ import { STORES } from '../../../services/db';
       },
 
 
+      {
+        id: 'hip-thrust', name: 'Hip Thrust', isCustom: false, muscleGroup: 'Glutes', category: 'Legs', side: 'Back', baseExercise: 'Hip Thrust',
+        description: {
+          fi: "Lantionnosto penkkiä vasten painottaa pakaroita ja kuormittaa alaselkää vähemmän kuin kyykky. Tue yläselkä penkkiin lapaluiden kohdalta ja pidä leuka hieman rinnassa. Nosta lantio ylös pakaroita puristamalla, kunnes vartalo on suorassa linjassa, äläkä yliojenna alaselkää.",
+          en: "Hip thrust with the upper back against a bench emphasises the glutes and loads the lower back less than squats. Rest your upper back on the bench at shoulder-blade height and keep your chin slightly tucked. Drive your hips up by squeezing the glutes until your body forms a straight line, and don't overextend your lower back.",
+        },
+      },
+
+      {
+        id: 'glute-bridge', name: 'Glute Bridge', isCustom: false, muscleGroup: 'Glutes', category: 'Legs', side: 'Back', baseExercise: 'Hip Thrust',
+        description: {
+          fi: "Lantionnosto lattialla aktivoi ja vahvistaa pakaroita. Makaa selällä polvet koukussa ja nosta lantio ylös pakaroita puristamalla. Pidä kylkiluut alhaalla äläkä nosta lantiota alaselkää yliojentamalla; laske hallitusti.",
+          en: "Floor glute bridge activates and strengthens the glutes. Lie on your back with your knees bent, and lift your hips by squeezing the glutes. Keep your ribs down and don't lift by overextending the lower back; lower with control.",
+        },
+      },
+
+      {
+        id: 'back-extension', name: 'Back Extension (45°)', isCustom: false, muscleGroup: 'Glutes', category: 'Legs', side: 'Back', baseExercise: 'Back Extension',
+        aliases: ["Hyperextension", "45-degree hyperextension"],
+        description: {
+          fi: "Selän ojennus 45 asteen penkissä vahvistaa pakaroita ja takareisiä kevyellä selkäkuormalla. Kun haluat painottaa pakaroita, pyöristä yläselkää hieman ja nouse ylös pakaroita puristamalla. Pysähdy, kun vartalo on suorassa linjassa, äläkä yliojenna selkää; aloita ilman lisäpainoa.",
+          en: "Back extension on a 45-degree bench strengthens the glutes and hamstrings with little load on the spine. To emphasise the glutes, round your upper back slightly and rise by squeezing the glutes. Stop when your body is in a straight line and don't hyperextend; start with no added weight.",
+        },
+      },
+
+
       // Core / Conditioning
       {
         id: 'plank', name: 'Plank', isCustom: false, muscleGroup: 'Abs', category: 'Core', side: 'Front', baseExercise: 'Plank',
@@ -629,6 +655,30 @@ import { STORES } from '../../../services/db';
         description: {
           fi: "Vuorikiipeilijä harjoittaa keskivartaloa ja kohottaa sykettä. Pidä lankkuasento vakaana. Tuo polvia vuorotellen kohti rintaa hallitusti äläkä anna lantion pomppia.",
           en: "Mountain climbers train the core and raise the heart rate. Keep a stable plank position. Bring your knees toward your chest one at a time with control, and don't let your hips bounce.",
+        },
+      },
+
+      {
+        id: 'dead-bug', name: 'Dead Bug', isCustom: false, muscleGroup: 'Abs', category: 'Core', side: 'Front', baseExercise: 'Dead Bug',
+        description: {
+          fi: "Dead bug harjoittaa syvää keskivartaloa selinmakuulla. Pidä alaselkä kevyesti lattiassa ja ojenna vastakkaista kättä ja jalkaa hitaasti. Palauta hallitusti ja hengitä tasaisesti; tee liike vain niin laajana kuin alaselkä pysyy paikallaan.",
+          en: "Dead bug trains the deep core while lying on your back. Keep your lower back gently on the floor, and slowly extend the opposite arm and leg. Return with control and breathe steadily; only move as far as you can without your lower back lifting.",
+        },
+      },
+
+      {
+        id: 'bird-dog', name: 'Bird Dog', isCustom: false, muscleGroup: 'Abs', category: 'Core', side: 'Back', baseExercise: 'Bird Dog',
+        description: {
+          fi: "Bird dog nelinkontin harjoittaa syvää keskivartaloa, pakaroita ja alaselän tukilihaksia. Ojenna vastakkainen käsi ja jalka suoraksi ja pidä lantio vaakatasossa. Liiku hitaasti äläkä anna alaselän notkistua.",
+          en: "Bird dog, done on hands and knees, trains the deep core, glutes and the muscles that support the lower back. Extend the opposite arm and leg, and keep your hips level. Move slowly, and don't let your lower back sag.",
+        },
+      },
+
+      {
+        id: 'pallof-press', name: 'Pallof Press', isCustom: false, muscleGroup: 'Abs', category: 'Core', side: 'Front', baseExercise: 'Pallof Press',
+        description: {
+          fi: "Pallof press taljassa tai kuminauhalla harjoittaa keskivartalon kykyä vastustaa kiertoa. Seiso kylki vastukseen päin ja työnnä kahva suoraan eteen. Pidä lantio ja hartiat paikallaan äläkä anna vastuksen kiertää vartaloa; käytä kevyttä kuormaa.",
+          en: "Pallof press, with a cable or resistance band, trains the core to resist rotation. Stand side-on to the resistance and press the handle straight out in front of you. Keep your hips and shoulders still and don't let the resistance twist you; use a light load.",
         },
       },
 
