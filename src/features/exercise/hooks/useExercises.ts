@@ -527,6 +527,15 @@ import { STORES } from '../../../services/db';
       },
 
       {
+        id: 'lever-squat-plate-loaded', name: 'Lever Squat (plate-loaded)', isCustom: false, muscleGroup: 'Quads', category: 'Legs', side: 'Front', baseExercise: 'Squat',
+        aliases: ["Pendulum Squat", "Standing Lever Squat"],
+        description: {
+          fi: "Levyillä kuormattava vipukyykky (pendulum squat) tehdään seisten vinolla jalkalevyllä olkatyynyt hartioilla. Se harjoittaa etureisiä ja pakaroita, ja selkä pysyy pystymmässä kuin tankokyykyssä. Jalat korkeammalla ja leveämmällä levyllä painottavat pakaroita, alempana etureisiä. Pidä selkä neutraalina ja polvet varpaiden suuntaan, kyykisty hallitusti mukavaan syvyyteen äläkä lukitse polvia ylhäällä.",
+          en: "The plate-loaded lever squat (pendulum squat) is done standing on an angled foot platform with the shoulder pads on your shoulders. It trains the quads and glutes and keeps the torso more upright than a barbell squat. Feet higher and wider on the platform emphasise the glutes, lower emphasises the quads. Keep your spine neutral and your knees tracking over your toes, squat with control to a comfortable depth, and don't lock your knees at the top.",
+        },
+      },
+
+      {
         id: 'lunge', name: 'Lunge', isCustom: false, muscleGroup: 'Quads', category: 'Legs', side: 'Front', baseExercise: 'Lunge',
         description: {
           fi: "Askelkyykky harjoittaa etureisiä ja pakaroita sekä tasapainoa. Astu eteen hallitusti, laske takapolvi kohti lattiaa ja työnnä etujalan kautta takaisin. Lyhyempi askel on usein helpompi polville.",
