@@ -1,6 +1,6 @@
 import { fi } from '../workoutText';
 import { useState, useEffect, useMemo } from 'react';
-import { useWorkoutContext } from '../context/WorkoutContext';
+import { useWorkoutContext } from '../context/useWorkoutContext';
 import { usePrograms } from '../../program/hooks/usePrograms';
 import { useExercises } from '../../exercise/hooks/useExercises';
 import { ProgramScreen } from '../../program/components/ProgramScreen';

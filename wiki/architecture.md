@@ -64,7 +64,7 @@ The document does not scroll. [`.app-content`](../src/App.css) is the scroller, 
 
 ## Workout Context
 
-[WorkoutProvider](../src/features/workout/context/WorkoutContext.tsx) wraps the app so the active workout survives tab switches. `useWorkoutContext` exposes the same interface as [useWorkout](../src/features/workout/hooks/useWorkout.ts). The flow is [workout flow](workout-flow.md).
+[WorkoutProvider](../src/features/workout/context/WorkoutContext.tsx) wraps the app so the active workout survives tab switches. [useWorkoutContext](../src/features/workout/context/useWorkoutContext.ts) reads the value returned by [useWorkout](../src/features/workout/hooks/useWorkout.ts). The flow is [workout flow](workout-flow.md).
 
 ## Key Invariants
 

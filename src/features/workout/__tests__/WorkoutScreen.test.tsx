@@ -1,9 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom'; // Import jest-dom for toBeInTheDocument matcher
 import { WorkoutScreen } from '../components/WorkoutScreen';
-import { WorkoutProvider } from '../context/WorkoutContext';
+import { WorkoutProvider, type WorkoutContextType } from '../context/WorkoutContext';
+import { createWorkoutContext, renderWorkoutScreen } from './workoutScreenFixture';
 import { usePrograms } from '../../program/hooks/usePrograms';
 import { useExercises } from '../../exercise/hooks/useExercises';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
@@ -27,14 +28,6 @@ vi.mock('../../../hooks/useIndexedDB', () => ({
 vi.mock('uuid', () => ({
   v4: () => 'mock-uuid',
 }));
-
-const renderWithProvider = (ui: React.ReactElement, providerProps: any) => {
-  return render(
-    <WorkoutProvider {...providerProps}>
-      {ui}
-    </WorkoutProvider>
-  );
-};
 
 describe('WorkoutScreen', () => {
   // Setup mock functions and data
@@ -67,16 +60,13 @@ describe('WorkoutScreen', () => {
     { id: 'prog1', name: 'Strength Program', exercises: [] },
   ];
 
-  let providerProps: any;
+  let providerProps: WorkoutContextType;
 
   // Mock the initial state where no workout is in progress
   beforeEach(() => {
     vi.clearAllMocks();
 
-    providerProps = {
-      currentWorkout: null,
-      activeExerciseIndex: 0,
-      activeExercise: undefined, // Added activeExercise
+    providerProps = createWorkoutContext({
       startWorkout: startWorkoutMock,
       startProgramWorkout: startProgramWorkoutMock,
       addExerciseToWorkout: addExerciseToWorkoutMock,
@@ -86,7 +76,7 @@ describe('WorkoutScreen', () => {
       previousExercise: previousExerciseMock,
       finishWorkout: finishWorkoutMock,
       discardWorkout: discardWorkoutMock,
-    };
+    });
 
     // Mock usePrograms hook with vi.mocked and completed interface
     vi.mocked(usePrograms).mockReturnValue({
@@ -95,6 +85,7 @@ describe('WorkoutScreen', () => {
       builtInPrograms: [], // Added
       loading: false, // Added
       error: null, // Added
+      editDay: vi.fn(),
       createProgram: createProgramMock,
       addExerciseToProgram: addExerciseToProgramMock,
       deleteProgram: deleteProgramMock, // Added
@@ -127,7 +118,7 @@ describe('WorkoutScreen', () => {
   });
 
   it('should render the workout start screen when no workout is in progress', () => {
-    renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    renderWorkoutScreen(providerProps);
     
     // Check that the start screen elements are displayed
     expect(screen.getByText(/start empty workout/i)).toBeInTheDocument();
@@ -147,7 +138,7 @@ describe('WorkoutScreen', () => {
       getItem: getItemMock,
       deleteItem: deleteItemMock,
     });
-    renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    renderWorkoutScreen(providerProps);
 
     expect(screen.getByRole('heading', { name: 'Strength Program' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show all programs' })).toBeInTheDocument();
@@ -156,7 +147,7 @@ describe('WorkoutScreen', () => {
 
   describe('Programs and Exercises sub-views', () => {
     it('opens Programs from the start screen and returns with Back', () => {
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByRole('button', { name: 'Change program / Edit programs' }));
       expect(screen.getByRole('heading', { name: 'Workout Programs' })).toBeInTheDocument();
@@ -170,7 +161,7 @@ describe('WorkoutScreen', () => {
     });
 
     it('opens Exercises from the start screen', () => {
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByRole('button', { name: 'Edit exercises' }));
       expect(screen.getAllByRole('heading', { name: 'Exercises' })).toHaveLength(1);
@@ -184,7 +175,7 @@ describe('WorkoutScreen', () => {
         programId: 'prog1',
       };
       providerProps.activeExercise = providerProps.currentWorkout.loggedExercises[0];
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       expect(screen.queryByRole('button', { name: 'Change program / Edit programs' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Edit exercises' })).not.toBeInTheDocument();
@@ -193,7 +184,7 @@ describe('WorkoutScreen', () => {
   });
 
   it('should start an empty workout when "Start Empty Workout" is clicked', async () => {
-    renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    renderWorkoutScreen(providerProps);
     
     // Click the start empty workout button
     fireEvent.click(screen.getByText(/start empty workout/i));
@@ -215,7 +206,7 @@ describe('WorkoutScreen', () => {
     providerProps.currentWorkout = mockActiveWorkout;
     providerProps.activeExercise = mockActiveWorkout.loggedExercises[0];
     
-    renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    renderWorkoutScreen(providerProps);
     
     // Check that the active workout elements are displayed
     expect(screen.getByText(/add exercise/i)).toBeInTheDocument();
@@ -235,7 +226,7 @@ describe('WorkoutScreen', () => {
     };
     providerProps.currentWorkout = mockActiveWorkout;
     
-    renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    renderWorkoutScreen(providerProps);
     
     // Click add exercise to open dialog
     fireEvent.click(screen.getByText(/add exercise/i));
@@ -265,7 +256,7 @@ describe('WorkoutScreen', () => {
     providerProps.currentWorkout = mockActiveWorkout;
     providerProps.activeExercise = mockActiveWorkout.loggedExercises[0];
     
-    const { rerender } = renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    const { rerender } = renderWorkoutScreen(providerProps);
     
     // Finish Workout opens a dialog. Nothing is saved until "Save workout".
     fireEvent.click(screen.getByText(/finish workout/i));
@@ -278,7 +269,7 @@ describe('WorkoutScreen', () => {
     
     // Rerender the component to reflect finished state
     rerender(
-      <WorkoutProvider {...{ value: providerProps }}>
+      <WorkoutProvider value={providerProps}>
         <WorkoutScreen />
       </WorkoutProvider>
     );
@@ -300,7 +291,7 @@ describe('WorkoutScreen', () => {
 
     it('keeps training when the dialog is dismissed', () => {
       providerProps.currentWorkout = workoutWithSet;
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByText(/finish workout/i));
       fireEvent.click(screen.getByRole('button', { name: 'Keep training' }));
@@ -312,7 +303,7 @@ describe('WorkoutScreen', () => {
 
     it('asks twice before discarding and then discards', async () => {
       providerProps.currentWorkout = workoutWithSet;
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByText(/finish workout/i));
       fireEvent.click(screen.getByRole('button', { name: 'Discard workout' }));
@@ -331,7 +322,7 @@ describe('WorkoutScreen', () => {
         date: new Date(),
         loggedExercises: [{ exerciseId: 'ex1', sets: [] }],
       };
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByText(/finish workout/i));
 
@@ -344,7 +335,7 @@ describe('WorkoutScreen', () => {
     it('stays on the active screen with an inline error when the save fails', async () => {
       finishWorkoutMock.mockResolvedValueOnce(false);
       providerProps.currentWorkout = workoutWithSet;
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByText(/finish workout/i));
       fireEvent.click(screen.getByRole('button', { name: 'Save workout' }));
@@ -367,7 +358,7 @@ describe('WorkoutScreen', () => {
         return true;
       });
       providerProps.currentWorkout = workoutWithSet;
-      renderWithProvider(<WorkoutScreen />, { value: providerProps });
+      renderWorkoutScreen(providerProps);
 
       fireEvent.click(screen.getByText(/finish workout/i));
       fireEvent.click(screen.getByRole('button', { name: 'Save workout' }));

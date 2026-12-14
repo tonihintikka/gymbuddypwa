@@ -1,9 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { WorkoutScreen } from '../components/WorkoutScreen';
-import { WorkoutProvider } from '../context/WorkoutContext';
+import { WorkoutProvider, type WorkoutContextType } from '../context/WorkoutContext';
+import { createWorkoutContext, renderWorkoutScreen } from './workoutScreenFixture';
 import { usePrograms } from '../../program/hooks/usePrograms';
 import { useExercises } from '../../exercise/hooks/useExercises';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
@@ -32,14 +33,6 @@ const mockCreateProgram = vi.fn().mockResolvedValue('program-1');
 const mockAddExerciseToProgram = vi.fn().mockResolvedValue(undefined);
 const mockRefreshPrograms = vi.fn();
 
-const renderWithProvider = (ui: React.ReactElement, providerProps: any) => {
-  return render(
-    <WorkoutProvider {...providerProps}>
-      {ui}
-    </WorkoutProvider>
-  );
-};
-
 describe('WorkoutScreen', () => {
   const mockFinishWorkout = vi.fn().mockResolvedValue(true);
   const mockStartWorkout = vi.fn().mockReturnValue({
@@ -50,26 +43,18 @@ describe('WorkoutScreen', () => {
   const mockAddExerciseToWorkout = vi.fn().mockReturnValue(true);
   const mockLogSet = vi.fn().mockReturnValue(true);
 
-  let providerProps: any;
+  let providerProps: WorkoutContextType;
 
   beforeEach(() => {
     vi.resetAllMocks();
     mockFinishWorkout.mockResolvedValue(true);
 
-    providerProps = {
-      currentWorkout: null,
-      activeExerciseIndex: 0,
-      activeExercise: undefined,
+    providerProps = createWorkoutContext({
       startWorkout: mockStartWorkout,
-      startProgramWorkout: vi.fn(),
       addExerciseToWorkout: mockAddExerciseToWorkout,
       logSet: mockLogSet,
-      deleteSet: vi.fn(),
       finishWorkout: mockFinishWorkout,
-      discardWorkout: vi.fn().mockResolvedValue(true),
-      nextExercise: vi.fn(),
-      previousExercise: vi.fn(),
-    };
+    });
 
     // Setup programs hook mock
     vi.mocked(usePrograms).mockReturnValue({
@@ -78,6 +63,7 @@ describe('WorkoutScreen', () => {
       builtInPrograms: [],
       loading: false,
       error: null,
+      editDay: vi.fn(),
       createProgram: mockCreateProgram,
       addExerciseToProgram: mockAddExerciseToProgram,
       deleteProgram: vi.fn(),
@@ -130,7 +116,7 @@ describe('WorkoutScreen', () => {
     // Start with active workout
     providerProps.currentWorkout = mockCompletedWorkout;
     
-    const { rerender } = renderWithProvider(<WorkoutScreen />, { value: providerProps });
+    const { rerender } = renderWorkoutScreen(providerProps);
     
     // Finish Workout opens the dialog, "Save workout" saves
     fireEvent.click(screen.getByText(/finish workout/i));
@@ -144,7 +130,7 @@ describe('WorkoutScreen', () => {
     
     // Rerender to simulate state update after finish
     rerender(
-      <WorkoutProvider {...{ value: providerProps }}>
+      <WorkoutProvider value={providerProps}>
         <WorkoutScreen />
       </WorkoutProvider>
     );
@@ -159,7 +145,7 @@ describe('WorkoutScreen', () => {
     
     // Rerender to simulate closing summary
     rerender(
-      <WorkoutProvider {...{ value: providerProps }}>
+      <WorkoutProvider value={providerProps}>
         <WorkoutScreen />
       </WorkoutProvider>
     );

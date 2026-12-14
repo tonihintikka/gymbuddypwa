@@ -47,8 +47,8 @@ export const registerServiceWorker = async () => {
 
 // Check if the app is running in standalone mode (installed PWA)
 export const isPWA = () => {
-  return window.matchMedia('(display-mode: standalone)').matches || 
-         (window.navigator as any).standalone === true;
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    ('standalone' in navigator && navigator.standalone === true);
 };
 
 // Check if the device is online
