@@ -2,17 +2,35 @@
 
 All notable changes to GymTrack PWA are documented here.
 
-## Unreleased
+## 2026-12-14
 
-- The active workout combines the day, clock and current exercise in one header. Switching equipment keeps the same position and preserves the sets logged on each exercise.
-- The 40+ lower days include a rest timer. Existing installations pick up the durations on days that still match a published default.
+### 3D exercise guides
 
-- Tap the workout thumbnail or **Exercise guide** to explore any of the 28 movements in the 40+ program. Rotate the 3D figure, slow down a repetition or inspect joint positions offline. Devices without WebGL 2 keep the animated diagrams.
+- Tap the workout thumbnail or **Exercise guide** to open the [3D guide](wiki/exercise.md#3d-exercise-guides) for the current exercise. All 28 movements in the 40+ program, including alternatives, work offline.
+- Drag to rotate the model or choose one of five views. Play a repetition at half speed, pause it or drag the slider to inspect a position.
+- Show the joints and adjust five body measurements on the model. The settings reset when you reload the app.
+- Devices without WebGL 2 still show an animated diagram. Exercises with only a written description keep their text guide.
 
-- Existing installations now pick up the revised 40+ lower days when their saved exercises match an earlier default. Edited days keep their custom rows.
+### Active workout
 
-- New built-in lat pulldown grip variations: Wide Overhand, Close Neutral (V-handle), Underhand and Wide Neutral. They group under Lat Pulldown, and the existing Lat Pulldown entry is unchanged.
-- Every built-in exercise now has a short description in Finnish and English with technique and safety cues, and some have alternative names (aliases). These are stored as data only and are not shown in the app yet.
+- The header shows elapsed time, targets and your position in the workout. Most controls use Finnish when the device language is Finnish.
+- Search by exercise name or alias to switch exercises during a workout. The set count carries over, and the form keeps separate drafts for each exercise at that position until the workout ends or the app reloads.
+- Lower A and Lower B in the 40+ program now include rest timers. A running timer resumes when you reopen the workout. Existing installations get the new rest times on days that still match a published default.
+- Added [tests for the installed iPhone app and WebKit upgrades](wiki/testing.md) and fixed the ESLint errors and warning.
+
+[PR #1](https://github.com/tonihintikka/gymbuddypwa/pull/1) shipped in `184739a`. The 3D guides followed in `fe45769`.
+
+## 2026-12-11
+
+- Updated the 40+ lower days. Lower B starts with Bird Dog and offers Lever Squat as a Hack Squat alternative. [Program migration](wiki/storage.md#changing-a-built-in-template) preserves edited rows.
+
+## 2026-12-09
+
+- Added Finnish and English descriptions to built-in exercises and alternative names to selected entries.
+- Added four lat pulldown grips (Wide Overhand, Close Neutral with a V-handle, Underhand and Wide Neutral) and machine exercises for the chest and rear delts.
+
+## 2026-12-04
+
 - Edit a program day or substitute equipment for one workout. Sets appear under the exercise performed.
 - Progress charts use matching training days and show fractional weights. Log set is directly below the weight and rep fields.
 - The next set button waits for the active workout write to commit. The acceptance test closes the page, resumes offline and restores an exported backup into an empty profile.
