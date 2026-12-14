@@ -3,7 +3,7 @@ import './App.css'
 
 // Import hooks and components
 import { useWorkout, WorkoutScreen, WorkoutProvider } from './features/workout'
-import { useHistory, HistoryScreen } from './features/history'
+import { HistoryScreen } from './features/history'
 import { ProgressScreen } from './features/progress'
 import { normalizeTab, Tab } from './tabs'
 
@@ -26,12 +26,11 @@ import { ensurePersistentStorage } from './features/backup/persistentStorage'
 function App() {
   const [initialized, setInitialized] = useState(false)
   const [activeTab, setActiveTab] = useState<Tab>(() => {
-    let saved: string | null = null
     try {
-      saved = typeof window !== 'undefined' ? window.localStorage.getItem('activeTab') : null
-    } catch (_) {}
-    // Exercises and Programs are no longer tabs. Anything unknown opens Workout.
-    return normalizeTab(saved)
+      return normalizeTab(window.localStorage.getItem('activeTab'))
+    } catch {
+      return 'workout'
+    }
   })
   const workout = useWorkout()
   const { restoreActiveWorkout } = workout
@@ -67,7 +66,9 @@ function App() {
       window.localStorage.setItem('activeTab', activeTab)
       // Optional hash sync for simple deep links
       window.location.hash = `#${activeTab}`
-    } catch (_) {}
+    } catch {
+      // The selected tab still works in memory when the browser blocks storage.
+    }
   }, [activeTab])
 
   // Render loading state while initializing
@@ -80,14 +81,16 @@ function App() {
     )
   }
 
+  const training = activeTab === 'workout' && hasActiveWorkout
+  const finnish = training && navigator.language.startsWith('fi')
   return (
     <WorkoutProvider value={workout}>
       <div className="app-container">
-        <OfflineIndicator />
+        {!training && <OfflineIndicator />}
         <PWAUpdateNotification />
         <PWAInstallPrompt />
 
-        <header className="app-header" role="banner">
+        {!training && <header className="app-header" role="banner">
           <h1>
             <img src="/icons/icon.svg" alt="GymTrack" className="app-logo" />
             GymTrack
@@ -95,9 +98,10 @@ function App() {
           <div className="header-actions">
             {/* Add any header actions here if needed */}
           </div>
-        </header>
+        </header>}
 
-        <main className="app-content" role="main">
+        <main className={training ? 'app-content training' : 'app-content'} role="main">
+          {training && <OfflineIndicator />}
           {activeTab === 'workout' && (
             <WorkoutScreen />
           )}
@@ -111,7 +115,7 @@ function App() {
           )}
         </main>
 
-        <nav className="app-nav" role="navigation" aria-label="Bottom navigation">
+        <nav className="app-nav" role="navigation" aria-label={finnish ? 'Päänavigointi' : 'Bottom navigation'}>
           <button
             className={activeTab === 'workout' ? 'active' : ''}
             onClick={() => setActiveTab('workout')}
@@ -120,7 +124,7 @@ function App() {
             <span className="nav-icon" aria-hidden>
               <img src="/icons/nav-workout.svg" alt="" />
             </span>
-            <span className="nav-label">Workout</span>
+            <span className="nav-label">{finnish ? 'Treeni' : 'Workout'}</span>
           </button>
           <button
             className={activeTab === 'history' ? 'active' : ''}
@@ -130,7 +134,7 @@ function App() {
             <span className="nav-icon" aria-hidden>
               <img src="/icons/nav-history.svg" alt="" />
             </span>
-            <span className="nav-label">History</span>
+            <span className="nav-label">{finnish ? 'Historia' : 'History'}</span>
           </button>
           <button
             className={activeTab === 'progress' ? 'active' : ''}
@@ -140,7 +144,7 @@ function App() {
             <span className="nav-icon" aria-hidden>
               <img src="/icons/nav-progress.svg" alt="" />
             </span>
-            <span className="nav-label">Progress</span>
+            <span className="nav-label">{finnish ? 'Edistyminen' : 'Progress'}</span>
           </button>
         </nav>
       </div>

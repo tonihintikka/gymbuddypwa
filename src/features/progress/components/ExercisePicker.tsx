@@ -1,10 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Exercise } from '../../../types/models';
+import type { GroupedExercises } from '../hooks/useExercisesWithHistory';
+import type { Exercise } from '../../../types/models';
 
 type GroupedMap = { [group: string]: Exercise[] };
 
+function isHistoryGroup(groups: GroupedExercises | GroupedMap): groups is GroupedExercises {
+  return 'withData' in groups && 'withoutData' in groups;
+}
+
 interface ExercisePickerProps {
-  groupedExercises: any; // accepts shape from useExercisesWithHistory or a plain grouped map
+  groupedExercises: GroupedExercises | GroupedMap;
   selectedExerciseId: string;
   onSelect: (exerciseId: string) => void;
   onClose: () => void;
@@ -15,22 +20,9 @@ export const ExercisePicker: React.FC<ExercisePickerProps> = ({ groupedExercises
   const [filter, setFilter] = useState('');
   const lower = filter.trim().toLowerCase();
 
-  // Normalize incoming groupedExercises into a simple group -> Exercise[] map
-  const normalized: GroupedMap = useMemo(() => {
-    if (!groupedExercises) return {};
-    // Shape from useExercisesWithHistory: { withData: ExerciseWithHistory[], withoutData: ExerciseWithHistory[] }
-    if ('withData' in groupedExercises && 'withoutData' in groupedExercises) {
-      const map: GroupedMap = {};
-      // Only include exercises with history and sets, sorted by workout count desc
-      map['With Data'] = (groupedExercises.withData || [])
-        .map((it: any) => it.exercise)
-        .filter((ex: Exercise | null) => !!ex);
-      // Optionally exclude those without data entirely based on user's preference
-      // map['Other Exercises'] = (groupedExercises.withoutData || []).map((it: any) => it.exercise);
-      return map;
-    }
-    // Already a grouped map
-    return groupedExercises as GroupedMap;
+  const normalized = useMemo<GroupedMap>(() => {
+    if (!isHistoryGroup(groupedExercises)) return groupedExercises;
+    return { 'With Data': groupedExercises.withData.map(item => item.exercise) };
   }, [groupedExercises]);
 
   const handleBackdrop = (e: React.MouseEvent<HTMLDivElement>) => {

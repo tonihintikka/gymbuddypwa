@@ -14,7 +14,7 @@ interface Exercise {
   side?: 'Front' | 'Back' | 'Other';
   baseExercise?: string;
   aliases?: string[];              // alternative names; data only, not shown in the UI yet
-  description?: LocalizedText;     // { fi, en } technique and safety notes; data only, not shown in the UI yet
+  description?: LocalizedText;     // { fi, en } technique notes for the exercise guide
 }
 ```
 
@@ -34,7 +34,7 @@ interface Program {
 }
 ```
 
-`ProgramExercise` carries `targetSets`, `targetReps`, optional `notes`, and optional `targetRir` (reps in reserve the set should finish with).
+`ProgramExercise` can include a fixed `restSeconds` or a list of duration choices in seconds (`restRange`). It carries `targetSets`, `targetReps`, optional `notes`, and optional `targetRir` (reps in reserve the set should finish with).
 
 The optional `alternativeExerciseIds` on a program row lists exercise catalog IDs available for a one-workout switch.
 
@@ -56,9 +56,9 @@ interface WorkoutLog {
 }
 ```
 
-`LoggedExercise` stores the actual exercise ID and its sets. For a day workout, its optional `programRow` stores the original row index and a snapshot of the program exercise. Entries split by an equipment change share the index. Older logs and added exercises can omit the field.
+`LoggedExercise` stores the actual exercise ID and its sets. For a day workout, its optional `programRow` stores the original row index and a snapshot of the program exercise. Entries split by an equipment change share the index. A free exercise gets a shared `slotId` when the user switches equipment. Older entries without either field each occupy one position.
 
-`SetLog` stores `weight`, `reps`, optional modifiers (`isFailure`, `isPaused`, `isSlowEccentric`), and optional `rir` (0–5). Older logs simply omit `rir`. See [RIR tracking](rir-tracking.md).
+`SetLog` stores `weight`, `reps`, optional modifiers (`isFailure`, `isPaused`, `isSlowEccentric`), and optional `rir` (0–5). Timed sets have an optional `id` that identifies the source of the countdown. See [RIR tracking](rir-tracking.md).
 
 ## Relationships
 

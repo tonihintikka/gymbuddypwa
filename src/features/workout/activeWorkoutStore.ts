@@ -8,15 +8,22 @@ import { WorkoutLog } from '../../types/models';
 
 export const ACTIVE_WORKOUT_ID = 'activeWorkout';
 
+export interface Recovery {
+  setId: string;
+  until: number;
+}
+
 export interface ActiveWorkoutRecord {
   id: typeof ACTIVE_WORKOUT_ID;
   workout: WorkoutLog;
   activeExerciseIndex: number;
+  recovery?: Recovery;
 }
 
 export interface RestoredWorkout {
   workout: WorkoutLog;
   activeExerciseIndex: number;
+  recovery?: Recovery;
 }
 
 // Writes and deletes run one after another, so a slow write cannot land after
@@ -35,8 +42,8 @@ function enqueue(operation: () => Promise<unknown>): Promise<boolean> {
   return result;
 }
 
-export function persistActiveWorkout(workout: WorkoutLog, activeExerciseIndex: number): Promise<boolean> {
-  const record: ActiveWorkoutRecord = { id: ACTIVE_WORKOUT_ID, workout, activeExerciseIndex };
+export function persistActiveWorkout(workout: WorkoutLog, activeExerciseIndex: number, recovery?: Recovery): Promise<boolean> {
+  const record: ActiveWorkoutRecord = { id: ACTIVE_WORKOUT_ID, workout, activeExerciseIndex, ...(recovery && { recovery }) };
   return enqueue(() => saveItem(STORES.SETTINGS, record));
 }
 
@@ -66,5 +73,9 @@ export async function loadActiveWorkout(): Promise<RestoredWorkout | null> {
   const workout = reviveWorkout(record.workout);
   const last = Math.max(0, workout.loggedExercises.length - 1);
   const index = Number.isInteger(record.activeExerciseIndex) ? record.activeExerciseIndex : 0;
-  return { workout, activeExerciseIndex: Math.min(Math.max(0, index), last) };
+  const recovery = record.recovery;
+  const running = recovery && Number.isFinite(recovery.until) && recovery.until > Date.now()
+    && recovery.setId && workout.loggedExercises.some(entry => entry.sets.some(set => set.id === recovery.setId));
+  return { workout, activeExerciseIndex: Math.min(Math.max(0, index), last),
+    ...(running && { recovery }) };
 }

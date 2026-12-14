@@ -23,7 +23,9 @@ export const OfflineIndicator = () => {
     <div className="offline-indicator" role="status" aria-live="polite">
       <span className="offline-icon" aria-hidden>⚠️</span>
       <span className="offline-text">
-        Offline mode — workouts and data are saved locally on this device.
+        {navigator.language.startsWith('fi')
+          ? 'Ei verkkoyhteyttä. Treenit tallentuvat tähän laitteeseen.'
+          : 'Offline mode. Workouts and data are saved locally on this device.'}
       </span>
     </div>
   );

@@ -55,7 +55,11 @@ describe('bottom nav layout contract', () => {
     const nav = appTsx.slice(appTsx.indexOf('<nav className="app-nav"'), appTsx.indexOf('</nav>'));
     expect(nav.match(/<button/g)).toHaveLength(3);
     const labels = [...nav.matchAll(/<span className="nav-label">([^<]+)<\/span>/g)].map(match => match[1]);
-    expect(labels).toEqual(['Workout', 'History', 'Progress']);
+    expect(labels).toEqual([
+      "{finnish ? 'Treeni' : 'Workout'}",
+      "{finnish ? 'Historia' : 'History'}",
+      "{finnish ? 'Edistyminen' : 'Progress'}",
+    ]);
     expect(appTsx).not.toContain('nav-exercises');
     expect(appTsx).not.toContain('nav-programs');
   });

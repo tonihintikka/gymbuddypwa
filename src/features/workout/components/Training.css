@@ -1,0 +1,218 @@
+.app-content.training {
+  padding: 0 env(safe-area-inset-right) calc(68px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  background: #f4f6fb;
+  color: #182043;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.training .active-workout-screen { max-width: 40rem; margin: auto; }
+.training-header, .empty-training {
+  background: radial-gradient(ellipse at 92% 10%, #4b61c6, transparent 70%),
+    linear-gradient(112deg, #253888, #3f51b5);
+  color: white;
+  padding: calc(6px + env(safe-area-inset-top)) 18px 34px;
+}
+.training-header button {
+  color: white;
+  border: none;
+  background: transparent;
+  padding: 0 6px;
+  margin: 0;
+  min-height: 44px;
+  min-width: 44px;
+  text-align: center;
+  font-size: .9rem;
+  font-weight: 500;
+  border-radius: 12px;
+}
+.training button:active { filter: brightness(.88); }
+.training-header button:focus-visible { outline: 2px solid white; }
+.training-header button:active { background: #ffffff36; }
+.training-line, .training-nav, .training-title, .training-actions, .rest-clock, .rest-choice,
+.training-panel .set-recommendation, .training-sets li, .workout-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.training-line { flex-wrap: wrap; font-size: .95rem; }
+.training-line strong { font-weight: 600; }
+.training-line [role=timer] { font-size: .875rem; margin-right: auto; }
+.training-nav { margin: 0 -6px; font-size: .875rem; font-weight: 600; text-align: center; }
+.training-nav > div { flex: 1; }
+.training-nav button { font: 30px/1 Arial, sans-serif; background: #ffffff1c; }
+.training-nav button:disabled { opacity: .46; }
+.training-steps { display: flex; gap: 5px; margin: 5px 5px 0; }
+.training-steps span { flex: 1; height: 4px; background: #ffffff55; border-radius: 3px; }
+.training-steps .selected { background: white; }
+.training-title { margin: 3px 0 6px; min-height: 74px; }
+.training-title h1 { font-size: 1.65rem; line-height: 1.12; color: white; margin: 0; letter-spacing: -.025em; }
+.training-targets { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 6px; font-size: .875rem; }
+.training-art { flex: none; width: 25%; height: 88px; }
+.training-art [stroke="#263b48"] { stroke: white; }
+.training-art [stroke="#277a76"] { stroke: #8ee7df; }
+.training-art [stroke="#80929a"] { stroke: #afbef6; }
+.training-art [fill="#bd7d58"] { fill: #fff0d6; }
+.training-art [stroke="#bd7d58"] { stroke: #fff0d6; }
+.training-art [fill="#a64c27"] { fill: #ffba79; }
+.training-actions { flex-wrap: wrap; }
+.training-actions button, .training-actions button.motion-open {
+  flex: 1 1 8rem;
+  border: 1px solid #ffffff68;
+  color: white;
+  background: #ffffff14;
+  min-height: 48px;
+  font-size: .95rem;
+  padding: 4px;
+  margin: 0;
+  font-weight: 600;
+}
+.training-actions .motion-open::before { content: '▷ '; }
+.training-panel {
+  background: white;
+  margin: -18px 10px 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #222b600d;
+}
+.training-panel .exercise-view, .training-panel .set-input-form {
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.training-note, .training-panel .last-session-label, .training-panel .rir-picker-label {
+  margin: 0 0 6px;
+  color: #515c78;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.training-note { margin-bottom: 10px; }
+.training-panel .last-session { margin-bottom: 3px; }
+.training-panel .last-session-sets { gap: 6px; }
+.training-panel .last-session-sets li { flex: 1 1 auto; min-width: 0; }
+.training-panel .last-session-sep { display: none; }
+.training-panel .last-session-set {
+  background: #edf0fd;
+  color: #3349af;
+  min-height: 44px;
+  padding: 0 6px;
+  flex: 1;
+  white-space: normal;
+  border-radius: 10px;
+  text-align: center;
+  font-size: .9rem;
+}
+.training-panel .set-recommendation {
+  background: transparent;
+  border-bottom: 1px solid #dee2f1;
+  padding: 0;
+  margin: 0 0 8px;
+  border-radius: 0;
+}
+.training-panel .set-recommendation p { flex: 1; margin: 0; font-size: .9rem; }
+.training-panel .set-recommendation .use-suggested-weight-btn {
+  background: transparent;
+  color: #3349af;
+  padding: 4px;
+  width: auto;
+  flex-shrink: 0;
+  max-width: 48%;
+  font-size: .9rem;
+  font-weight: 600;
+  border: 0;
+}
+.training-panel .set-input-row { gap: 8px; }
+.training-panel .form-group { margin: 0; min-width: 0; }
+.training-panel .form-group label { margin: 0 0 4px; font-size: .9rem; font-weight: 600; }
+.training-panel .form-group input {
+  width: 100%;
+  margin: 0;
+  min-height: 52px;
+  padding: 4px;
+  background: #f8f9fd;
+  border: 1px solid #b7bfd6;
+  color: #182043;
+  border-radius: 11px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+.training-panel .form-group input:focus { outline: 2px solid #384eb6; }
+.training-panel .set-input-form > .log-set-btn {
+  margin: 10px 0 12px;
+  min-height: 52px;
+  padding-block: 4px;
+  font-size: 1.065rem;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.training-panel .log-set-btn[data-saved=true] { background: #146958; }
+.training-panel .rir-picker { margin: 0; }
+.training-panel .rir-buttons { gap: 4px; flex-wrap: wrap; }
+.training-panel .rir-btn { min-width: 44px; min-height: 44px; border: 0; }
+.training-panel .rir-btn[aria-pressed=false] { background: #eff2f9; color: #344064; }
+.training-panel .set-modifiers { gap: 0 10px; margin: 12px 0; }
+.training-panel .checkbox-label { min-height: 44px; padding: 0; font-size: .875rem; }
+.training-sets h2 { font-size: 1.125rem; }
+.training-sets ol { padding: 0; margin: 0; }
+.training-sets li { border-top: 1px solid #dee2f1; font-size: .9rem; padding: 6px 0; }
+.training-sets button, .rest-clock button, .rest-choice select { min-height: 44px; min-width: 44px; margin: 0; }
+.rest-clock { font-weight: 600; color: #186353; }
+.rest-choice { margin-bottom: 8px; }
+.rest-choice select { width: auto; font-size: 1rem; }
+.training .workout-actions { padding: 0 12px; }
+.training-error { position: sticky; top: env(safe-area-inset-top); z-index: 4; background: white; padding: 10px; }
+dialog.workout-sheet {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 36rem);
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  color: #182043;
+  background: white;
+}
+.workout-sheet::backdrop { background: #10152a80; }
+.workout-sheet[open] { display: flex; flex-direction: column; }
+.workout-sheet header { padding: 10px 16px; border-bottom: 1px solid #dee2f1; }
+.workout-sheet h2 { margin: 0; font-size: 1.2rem; }
+.workout-sheet-content { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain; }
+.workout-sheet button { min-height: 48px; }
+.workout-sheet .switch-option { display: block; width: 100%; margin: 4px 0; text-align: left; }
+.workout-sheet input { min-height: 44px; font-size: 1rem; }
+@media (max-height: 700px) {
+  .training-art { height: 60px; }
+  .training-header { padding-bottom: 28px; }
+  .training-panel .rir-picker-label { margin-bottom: 3px; }
+  .training-panel .set-input-form > .log-set-btn { margin: 6px 0; }
+  .training-panel .form-group input { min-height: 46px; }
+  .training-panel .last-session, .training-panel .set-recommendation { margin-bottom: 2px; }
+  .training-title { min-height: 60px; }
+  .training-note { margin-bottom: 6px; }
+  .training-panel { padding-top: 10px; }
+}
+@media (max-width: 365px) {
+  .training-header { padding-inline: 12px; }
+  .training-panel { margin-inline: 4px; padding-inline: 10px; }
+  .training-line { font-size: .85rem; gap: 4px; }
+}
+@media (max-height: 600px) {
+  .training-art { display: none; }
+  .training-title { min-height: 58px; }
+  .training-title h1 { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .training-art { animation: show-exercise .18s ease-out; }
+  .training-panel .log-set-btn { transition: background-color .15s ease; }
+  @keyframes show-exercise { from { opacity: .25; } }
+}
+
+.training .offline-indicator { position: static; background: #654012; }
+.training .offline-indicator + .active-workout-screen .training-header { padding-top: 6px; }
+.training .training-targets span { white-space: normal; }

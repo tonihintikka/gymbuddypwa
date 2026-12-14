@@ -1,26 +1,8 @@
-import React, { createContext, useContext, ReactNode } from 'react';
-import { useWorkout } from '../hooks/useWorkout';
+import type { ReactNode } from 'react';
+import { WorkoutContext, type WorkoutContextType } from './useWorkoutContext';
 
-// Define the context type
-export type WorkoutContextType = ReturnType<typeof useWorkout>;
+export type { WorkoutContextType } from './useWorkoutContext';
 
-// Create context with default values
-const WorkoutContext = createContext<WorkoutContextType | undefined>(undefined);
-
-// Create provider component
-export const WorkoutProvider: React.FC<{ children: ReactNode, value: WorkoutContextType }> = ({ children, value }) => {
-  return (
-    <WorkoutContext.Provider value={value}>
-      {children}
-    </WorkoutContext.Provider>
-  );
-};
-
-// Custom hook for using this context
-export const useWorkoutContext = () => {
-  const context = useContext(WorkoutContext);
-  if (context === undefined) {
-    throw new Error('useWorkoutContext must be used within a WorkoutProvider');
-  }
-  return context;
-}; 
+export function WorkoutProvider({ children, value }: { children: ReactNode; value: WorkoutContextType }) {
+  return <WorkoutContext.Provider value={value}>{children}</WorkoutContext.Provider>;
+}

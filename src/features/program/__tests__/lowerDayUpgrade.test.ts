@@ -15,6 +15,17 @@ describe('upgrading a saved 40+ program', () => {
     });
   }
 
+  it('adds rest times to the previous defaults once and preserves user edits', () => {
+    const saved = structuredClone(template);
+    saved.days![1].exercises = structuredClone(previousLowerDays.day2.slice(-1)[0]);
+    saved.days![3].exercises = structuredClone(previousLowerDays.day4.slice(-1)[0]);
+    saved.days![1].exercises[0].targetSets = 5;
+    const updated = migrateBuiltInProgram(saved, template)!;
+    expect(updated.days![1]).toEqual(saved.days![1]);
+    expect(updated.days![3].exercises[3].restSeconds).toBe(90);
+    expect(migrateBuiltInProgram(updated, template)).toBeNull();
+  });
+
   it('keeps an edited Lower B while upgrading an untouched Lower A', () => {
     const saved = structuredClone(template);
     saved.days![1].exercises = structuredClone(previousLowerDays.day2[1]);
