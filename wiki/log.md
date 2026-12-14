@@ -119,3 +119,7 @@ Program loading now migrates published lower-day defaults in IndexedDB. See [Cha
 ## [2026-12-14] ingest | Guides for the 40+ program
 
 All 28 exercises used across the five days and their alternatives have a movement guide in the day preview and active workout. See [Exercises](exercise.md#opening-an-exercise-guide).
+
+## [2026-12-14] ingest | Mobile workout and rest timer
+
+[Workout flow](workout-flow.md) covers position counting, set drafts and recovery after a restart. [Data models](data-models.md) records the optional fields. [Testing](testing.md#automated-iphone-workout) describes the installed PWA test.

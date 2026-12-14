@@ -28,3 +28,20 @@ On 2026-12-04 the installed PWA passed steps 1 and 2 in an iPhone 17 Pro simulat
 Vitest runs React Testing Library tests in jsdom. The [active workout store tests](../src/features/workout/__tests__/activeWorkoutStore.test.ts) exercise persistence ordering. The [wiki catalog test](../src/layout/wikiIndex.contract.test.ts) resolves wiki links. jsdom does not apply the app styles or show an iPhone keyboard. Use the installed app for safe areas, input focus and the keyboard.
 
 [Simulator findings](../docs/2026-12-02-simulator-findings-and-backlog.md) record observed failures and the remaining work.
+
+## Automated iPhone workout
+
+Use a dedicated English-language iPhone simulator with a decimal point keypad and test data. Disconnect the hardware keyboard in Simulator. The test saves a real workout to the local QA profile and terminates the standalone web app to check recovery.
+
+1. Run `npm run build` and `npm run preview -- --host 127.0.0.1 --port 5234 --strictPort`.
+2. In simulator Safari, open `http://127.0.0.1:5234/`. Add the page to the Home Screen as **GymTrack QA** with Open as Web App enabled. Keep the icon on page one or two. Start with the program list or the default 40+ program and no unfinished workout.
+3. Find the simulator UUID with `xcrun simctl list devices booted`. From the repository root run `bash scripts/ios/run.sh <UUID>`. The [runner](../scripts/ios/run.sh) copies its Xcode project to a temporary directory and prints the result folder.
+4. Open the resulting `.xcresult` in Xcode. Review both keyboard screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
+
+[Phone.swift](../scripts/ios/Phone.swift) opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
+
+Run `node scripts/guide-acceptance.mjs` after building to exercise the other viewports, a guide without artwork, offline interaction and the Finnish form. Set `WEBKIT_EXECUTABLE` to an installed Playwright WebKit executable if it lives outside the default location.
+
+## Upgrade from the previous release
+
+Build commit `4a78187` in a separate directory. Keep its `dist` folder, then build the current checkout. Run `node scripts/upgrade-acceptance.mjs /path/to/old/dist`. The [upgrade test](../scripts/upgrade-acceptance.mjs) uses a temporary WebKit profile and a loopback origin. It logs a set, edits Lower A, switches the served build and checks that Lower B gets a timer while the edited day, history and active session survive. It also opens the guide offline.

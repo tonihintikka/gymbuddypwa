@@ -1,3 +1,4 @@
+import { fi } from '../workoutText';
 import { useMemo } from 'react';
 import { useIndexedDB } from '../../../hooks/useIndexedDB';
 import { WorkoutLog } from '../../../types/models';
@@ -44,6 +45,17 @@ export function useExerciseHistory(
         targetRir,
         sourceDateLabel: source ? formatDayMonth(source.date) : undefined,
       });
+      if (fi && recommendation) {
+        const kg = recommendation.suggestedWeight.toLocaleString('fi-FI') + ' kg';
+        const origin = source ? new Date(source.date).toLocaleDateString('fi-FI') + ' · RIR ' + lastRirSet.rir + '. ' : '';
+        const aim = targetRir ?? '2–3';
+        const actions = {
+          'ease-up': 'Pidä ' + kg + ' ja lopeta aiemmin (RIR ' + aim + ').',
+          increase: 'Kokeile ' + kg + '.',
+          keep: 'Pidä ' + kg + '.',
+        };
+        recommendation.message = origin + actions[recommendation.action];
+      }
     }
 
     return { lastSession, recommendation };

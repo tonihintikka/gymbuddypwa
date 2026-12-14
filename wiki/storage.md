@@ -32,7 +32,7 @@ A release can update the app while a phone still holds yesterday's program in In
 
 1. Before editing a saved template, capture the affected rows from the last published version in Git. Include intermediate releases that a phone might have installed. For the 40+ lower days, append those rows to [previousLowerDays](../src/features/program/previousLowerDays.ts). Keep earlier entries so users can skip releases.
 2. Update the template in [usePrograms](../src/features/program/hooks/usePrograms.ts). For changes outside the two lower days, extend [migrateBuiltInProgram](../src/features/program/migrateBuiltInProgram.ts) for the affected program and field. A new program ID already takes the insert path. Changing an exercise description in the bundled catalog requires no program migration.
-3. Match the saved day against a published default before replacing its rows. Compare order, IDs, targets, notes and alternatives. A custom note or an explicitly empty alternative list can be a deliberate edit. Preserve edits and the other days. This operation writes to the programs store only. A change to row values uses the existing database schema.
+3. Match the saved day against a published default before replacing its rows. Compare order, IDs, targets, rest times, notes and alternatives. A custom note or an explicitly empty alternative list can be a deliberate edit. Preserve edits and the other days. This operation writes to the programs store only. A change to row values uses the existing database schema.
 4. Add a case with the old saved data and run `npm test -- src/features/program/__tests__`. Check an untouched day, an edited day and a second load of the upgraded record. For a device check, open the older build, keep its data, then open the new build on the same origin and inspect the day preview.
 
 ## Backup
@@ -43,7 +43,7 @@ On startup [App.tsx](../src/App.tsx) calls `navigator.storage.persist()` when th
 
 ## Active workout
 
-`settings` also holds `{ id: 'activeWorkout', workout, activeExerciseIndex }` while a workout is in progress. Same store, no `DB_VERSION` change. The record is deleted after a successful finish and after discard. It is not a row in `workoutLogs`. Code: [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts). The backup export skips it. See [workout flow](workout-flow.md).
+`settings` also holds `{ id: 'activeWorkout', workout, activeExerciseIndex, recovery? }` while a workout is in progress. Same store, no `DB_VERSION` change. The record is deleted after a successful finish and after discard. It is not a row in `workoutLogs`. Code: [activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts). The backup export skips it. See [workout flow](workout-flow.md).
 
 ## What Is Not Stored
 

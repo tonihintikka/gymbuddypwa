@@ -1,6 +1,9 @@
+import { WorkoutDialog } from './WorkoutDialog';
+import { fi } from '../workoutText';
 import { useState } from 'react';
 
 interface FinishWorkoutDialogProps {
+  programName?: string;
   isOpen: boolean;
   /** True when at least one set is logged in any exercise. */
   hasSets: boolean;
@@ -12,6 +15,7 @@ interface FinishWorkoutDialogProps {
 }
 
 export const FinishWorkoutDialog = ({
+  programName,
   isOpen,
   hasSets,
   isSaving,
@@ -29,66 +33,36 @@ export const FinishWorkoutDialog = ({
     onKeepTraining();
   };
 
+  const title = hasSets ? (fi ? 'Lopetetaanko treeni?' : 'Finish workout?')
+    : (fi ? 'Ei kirjattuja sarjoja' : 'No sets logged');
+  const discard = fi ? 'Hylkää treeni' : 'Discard workout';
+
   if (confirmingDiscard) {
-    return (
-      <div className="dialog-overlay">
-        <div className="dialog-content" role="dialog" aria-modal="true" aria-labelledby="discard-workout-title">
-          <div className="dialog-header">
-            <h2 id="discard-workout-title">Discard this workout?</h2>
-          </div>
-          <div className="dialog-body">
-            <p>{hasSets ? 'The logged sets are deleted.' : 'Nothing has been logged, so nothing is lost.'}</p>
-          </div>
-          <div className="dialog-actions finish-dialog-actions">
-            <button type="button" className="finish-dialog-danger" onClick={onDiscard}>
-              Discard workout
-            </button>
-            <button type="button" className="secondary" onClick={() => setConfirmingDiscard(false)}>
-              Back
-            </button>
-          </div>
-        </div>
+    return <WorkoutDialog key="discard" title={fi ? 'Hylätäänkö treeni?' : 'Discard this workout?'} onClose={keepTraining}>
+      <p>{hasSets ? (fi ? 'Kirjatut sarjat poistetaan.' : 'The logged sets are deleted.')
+        : (fi ? 'Treenissä ei ole sarjoja.' : 'Nothing has been logged, so nothing is lost.')}</p>
+      <div className="dialog-actions finish-dialog-actions">
+        <button className="finish-dialog-danger" onClick={onDiscard}>{discard}</button>
+        <button className="secondary" onClick={() => setConfirmingDiscard(false)}>{fi ? 'Takaisin' : 'Back'}</button>
       </div>
-    );
+    </WorkoutDialog>;
   }
 
-  return (
-    <div className="dialog-overlay">
-      <div className="dialog-content" role="dialog" aria-modal="true" aria-labelledby="finish-workout-title">
-        <div className="dialog-header">
-          <h2 id="finish-workout-title">{hasSets ? 'Finish workout?' : 'No sets logged'}</h2>
-        </div>
-        <div className="dialog-body">
-          {hasSets ? (
-            <p>Save the workout to History, or keep training.</p>
-          ) : (
-            <p>No sets are logged in this workout, so it is not saved.</p>
-          )}
-          {saveError && (
-            <p className="finish-dialog-error" role="alert">
-              {saveError}
-            </p>
-          )}
-        </div>
-        <div className="dialog-actions finish-dialog-actions">
-          {hasSets && (
-            <button type="button" className="finish-dialog-primary" onClick={onSave} disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save workout'}
-            </button>
-          )}
-          <button type="button" className="secondary" onClick={keepTraining} disabled={isSaving}>
-            Keep training
-          </button>
-          <button
-            type="button"
-            className="finish-dialog-discard"
-            onClick={() => setConfirmingDiscard(true)}
-            disabled={isSaving}
-          >
-            Discard workout
-          </button>
-        </div>
-      </div>
+  return <WorkoutDialog title={title} onClose={keepTraining} busy={isSaving}>
+    {programName && <strong>{programName}</strong>}
+    <p>{hasSets ? (fi ? 'Tallenna treeni historiaan tai jatka treeniä.' : 'Save the workout to History, or keep training.')
+      : (fi ? 'Tyhjää treeniä ei tallenneta.' : 'No sets are logged in this workout, so it is not saved.')}</p>
+    {saveError && <p className="finish-dialog-error" role="alert">{saveError}</p>}
+    <div className="dialog-actions finish-dialog-actions">
+      {hasSets && <button className="finish-dialog-primary" onClick={onSave} disabled={isSaving}>
+        {isSaving ? (fi ? 'Tallennetaan…' : 'Saving...') : (fi ? 'Tallenna treeni' : 'Save workout')}
+      </button>}
+      <button className="secondary" onClick={keepTraining} disabled={isSaving}>
+        {fi ? 'Jatka treeniä' : 'Keep training'}
+      </button>
+      <button className="finish-dialog-discard" onClick={() => setConfirmingDiscard(true)} disabled={isSaving}>
+        {discard}
+      </button>
     </div>
-  );
+  </WorkoutDialog>;
 };

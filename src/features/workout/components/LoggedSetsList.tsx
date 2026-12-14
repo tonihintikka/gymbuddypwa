@@ -1,21 +1,39 @@
+import { fi } from '../workoutText';
 import { SetLog } from '../../../types/models';
 
 interface LoggedSetsListProps {
   sets: SetLog[];
+  names?: string[];
   onDeleteSet?: (index: number) => void;
 }
 
 export const LoggedSetsList = ({ 
-  sets, 
+  sets, names,
   onDeleteSet 
 }: LoggedSetsListProps) => {
   if (sets.length === 0) {
     return (
       <div className="no-sets">
-        No sets logged yet. Log your first set!
+        {fi ? 'Ei kirjattuja sarjoja.' : 'No sets logged yet. Log your first set!'}
       </div>
     );
   }
+
+  if (names) return <section className="training-sets">
+    <h2>{fi ? 'Kirjatut sarjat' : 'Logged Sets'}</h2>
+    <ol>{sets.map((set, index) => <li key={set.id ?? index}>
+      <div>
+        <strong>{index + 1}. {names[index]}</strong>
+        <div>{fi ? set.weight.toLocaleString('fi-FI') : set.weight} kg × {set.reps}{set.rir != null && ' · RIR ' + set.rir}
+          {set.isFailure && (fi ? ' · Uupumukseen' : ' · Failure')}
+          {set.isPaused && (fi ? ' · Pysäytys' : ' · Paused')}
+          {set.isSlowEccentric && (fi ? ' · Hidas lasku' : ' · Slow eccentric')}
+        </div>
+      </div>
+      {onDeleteSet && <button className="text-link" aria-label={(fi ? 'Poista sarja ' : 'Delete set ') + (index + 1)}
+        onClick={() => onDeleteSet(index)}>{fi ? 'Poista' : 'Delete'}</button>}
+    </li>)}</ol>
+  </section>;
 
   return (
     <div className="logged-sets-list">

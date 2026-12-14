@@ -32,6 +32,7 @@ export interface LocalizedText {
  * Represents a single set of an exercise
  */
 export interface SetLog {
+  id?: string;
   weight: number;
   reps: number;
   isFailure?: boolean;
@@ -45,6 +46,8 @@ export interface SetLog {
  * Represents an exercise performed during a workout
  */
 export interface LoggedExercise {
+  /** Groups equipment changes outside a program. */
+  slotId?: string;
   /** Snapshot of the day row, shared by entries split across equipment. */
   programRow?: { index: number; exercise: ProgramExercise };
   exerciseId: string;
@@ -66,6 +69,8 @@ export interface WorkoutLog {
  * Represents an exercise within a program template
  */
 export interface ProgramExercise {
+  restSeconds?: number;
+  restRange?: number[];
   alternativeExerciseIds?: string[];
   exerciseId: string;
   targetSets?: number;

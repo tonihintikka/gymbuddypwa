@@ -212,6 +212,38 @@ describe('useWorkout', () => {
     expect(result.current.activeExercise?.exerciseId).toBe('bench');
   });
 
+  it('keeps the rest deadline across a switch and cancels it when its set is deleted', async () => {
+    const row = { exerciseId: 'ex1', restSeconds: 90 };
+    programGetItemMock.mockResolvedValueOnce({ exercises: [row, row] });
+    const { result } = renderHook(() => useWorkout());
+    await act(async () => { await result.current.startProgramWorkout('two'); });
+    act(() => { result.current.logSet(0, { weight: 40, reps: 12 }); });
+    const recovery = { until: Date.now() + 90000, setId: 'mock-uuid' };
+    expect(result.current.recovery).toEqual(recovery);
+    act(() => result.current.useAlternative('ex2', mockExercises));
+    expect(persistActiveWorkout).toHaveBeenLastCalledWith(result.current.currentWorkout, 1, recovery);
+    act(() => { result.current.nextExercise(); });
+    expect(result.current.activeExerciseIndex).toBe(2);
+    act(() => { result.current.previousExercise(); });
+    expect(result.current.activeExerciseIndex).toBe(1);
+    act(() => { result.current.deleteSet(0, 0); });
+    expect(result.current.recovery).toBeUndefined();
+  });
+
+  it('keeps repeated free exercises separate when the first is split', () => {
+    const { result } = renderHook(() => useWorkout());
+    act(() => { result.current.startWorkout(); });
+    act(() => { result.current.addExerciseToWorkout('ex1'); });
+    act(() => { result.current.addExerciseToWorkout('ex1'); });
+    act(() => { result.current.previousExercise(); });
+    act(() => { result.current.logSet(0, { weight: 40, reps: 12 }); });
+    act(() => result.current.useAlternative('ex2', mockExercises));
+    act(() => { result.current.nextExercise(); });
+    expect(result.current.activeExerciseIndex).toBe(2);
+    act(() => { result.current.previousExercise(); });
+    expect(result.current.activeExercise?.exerciseId).toBe('ex2');
+  });
+
   // Test 4: Add Exercise
   it('should add an exercise to the workout', () => {
     const { result } = renderHook(() => useWorkout());

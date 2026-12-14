@@ -80,14 +80,16 @@ function App() {
     )
   }
 
+  const training = activeTab === 'workout' && hasActiveWorkout
+  const finnish = training && navigator.language.startsWith('fi')
   return (
     <WorkoutProvider value={workout}>
       <div className="app-container">
-        <OfflineIndicator />
+        {!training && <OfflineIndicator />}
         <PWAUpdateNotification />
         <PWAInstallPrompt />
 
-        <header className="app-header" role="banner">
+        {!training && <header className="app-header" role="banner">
           <h1>
             <img src="/icons/icon.svg" alt="GymTrack" className="app-logo" />
             GymTrack
@@ -95,9 +97,10 @@ function App() {
           <div className="header-actions">
             {/* Add any header actions here if needed */}
           </div>
-        </header>
+        </header>}
 
-        <main className="app-content" role="main">
+        <main className={training ? 'app-content training' : 'app-content'} role="main">
+          {training && <OfflineIndicator />}
           {activeTab === 'workout' && (
             <WorkoutScreen />
           )}
@@ -111,7 +114,7 @@ function App() {
           )}
         </main>
 
-        <nav className="app-nav" role="navigation" aria-label="Bottom navigation">
+        <nav className="app-nav" role="navigation" aria-label={finnish ? 'Päänavigointi' : 'Bottom navigation'}>
           <button
             className={activeTab === 'workout' ? 'active' : ''}
             onClick={() => setActiveTab('workout')}
@@ -120,7 +123,7 @@ function App() {
             <span className="nav-icon" aria-hidden>
               <img src="/icons/nav-workout.svg" alt="" />
             </span>
-            <span className="nav-label">Workout</span>
+            <span className="nav-label">{finnish ? 'Treeni' : 'Workout'}</span>
           </button>
           <button
             className={activeTab === 'history' ? 'active' : ''}
@@ -130,7 +133,7 @@ function App() {
             <span className="nav-icon" aria-hidden>
               <img src="/icons/nav-history.svg" alt="" />
             </span>
-            <span className="nav-label">History</span>
+            <span className="nav-label">{finnish ? 'Historia' : 'History'}</span>
           </button>
           <button
             className={activeTab === 'progress' ? 'active' : ''}
@@ -140,7 +143,7 @@ function App() {
             <span className="nav-icon" aria-hidden>
               <img src="/icons/nav-progress.svg" alt="" />
             </span>
-            <span className="nav-label">Progress</span>
+            <span className="nav-label">{finnish ? 'Edistyminen' : 'Progress'}</span>
           </button>
         </nav>
       </div>

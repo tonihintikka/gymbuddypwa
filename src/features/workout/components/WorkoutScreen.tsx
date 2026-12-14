@@ -1,3 +1,4 @@
+import { fi } from '../workoutText';
 import { useState, useEffect, useMemo } from 'react';
 import { useWorkoutContext } from '../context/WorkoutContext';
 import { usePrograms } from '../../program/hooks/usePrograms';
@@ -20,13 +21,14 @@ import { holdUpdates, releaseUpdates } from '../../../pwaUpdate';
 export const WorkoutScreen = () => {
   const {
     currentWorkout,
+    recovery, drafts, skipRecovery,
     checkpointStatus,
     retryCheckpoint,
     activeExerciseIndex,
     startWorkout,
     startProgramWorkout,
     addExerciseToWorkout,
-    useAlternative,
+    useAlternative: switchExercise,
     logSet,
     deleteSet,
     nextExercise,
@@ -96,12 +98,13 @@ export const WorkoutScreen = () => {
     isPaused?: boolean,
     isSlowEccentric?: boolean,
     rir?: number,
+    restSeconds?: number,
   ) => {
     const setLog: SetLog = { weight, reps, isFailure, isPaused, isSlowEccentric };
     if (rir != null && Number.isFinite(rir)) {
       setLog.rir = rir;
     }
-    logSet(exerciseIndex, setLog);
+    logSet(exerciseIndex, setLog, restSeconds);
   };
 
   const handleDeleteSet = (exerciseIndex: number, setIndex: number) => {
@@ -134,7 +137,7 @@ export const WorkoutScreen = () => {
     if (!saved) {
       releaseUpdates('workout-summary');
       // Stay on the active screen. The workout and the stored copy are untouched.
-      setSaveError('Could not save. Your sets are still here. Try again.');
+      setSaveError(fi ? 'Tallennus epäonnistui. Sarjat ovat tallella. Yritä uudelleen.' : 'Could not save. Your sets are still here. Try again.');
       return;
     }
     setWorkoutDuration(duration);
@@ -189,8 +192,9 @@ export const WorkoutScreen = () => {
   if (currentWorkout && !workoutComplete) {
     return (
       <>
-        {checkpointStatus === 'failed' && <p role="alert">
-          This workout has unsaved changes. Keep it open. <button onClick={retryCheckpoint}>Retry save</button>
+        {checkpointStatus === 'failed' && <p role="alert" className="training-error">
+          {fi ? 'Tallennus epäonnistui. Pidä treeni auki.' : 'This workout has unsaved changes. Keep it open.'}
+          <button onClick={retryCheckpoint}>{fi ? 'Yritä uudelleen' : 'Retry save'}</button>
         </p>}
         <ActiveWorkoutScreen
           waitingForSave={checkpointStatus === 'saving' || checkpointStatus === 'failed'}
@@ -198,7 +202,10 @@ export const WorkoutScreen = () => {
           exercises={exercises}
           program={programObject}
           activeExerciseIndex={activeExerciseIndex}
-          onUseAlternative={useAlternative}
+          onUseAlternative={id => switchExercise(id, exercises)}
+          drafts={drafts?.current}
+          recovery={recovery}
+          onSkipRecovery={skipRecovery}
           onLogSet={handleLogSet}
           onDeleteSet={handleDeleteSet}
           onNextExercise={nextExercise}
@@ -207,6 +214,7 @@ export const WorkoutScreen = () => {
           onFinishWorkout={() => setIsFinishDialogOpen(true)}
         />
         <FinishWorkoutDialog
+          programName={programObject?.name}
           isOpen={isFinishDialogOpen}
           hasSets={hasLoggedSets}
           isSaving={isSaving}

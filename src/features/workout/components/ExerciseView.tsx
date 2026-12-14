@@ -1,7 +1,7 @@
-import { GuideButton } from '../../exercise/guides/GuideButton';
+import { fi } from '../workoutText';
 import { useState } from 'react';
-import { Exercise, LoggedExercise, ProgramExercise } from '../../../types/models';
-import { SetInputForm } from './SetInputForm';
+import { Exercise, LoggedExercise, ProgramExercise, SetLog } from '../../../types/models';
+import { SetInputForm, SetDraft } from './SetInputForm';
 import { LoggedSetsList } from './LoggedSetsList';
 import { useExerciseHistory } from '../hooks/useExerciseHistory';
 import { LastSessionRow } from './LastSessionRow';
@@ -14,6 +14,9 @@ interface ExerciseViewProps {
   loggedExercise: LoggedExercise;
   programExercise?: ProgramExercise;
   rowSetCount?: number;
+  rowSets?: { name: string; set: SetLog }[];
+  drafts?: Map<string, SetDraft>;
+  draftKey?: string;
   onLogSet: (
     weight: number,
     reps: number,
@@ -29,13 +32,12 @@ export const ExerciseView = ({
   waitingForSave,
   exercise,
   loggedExercise,
-  rowSetCount,
+  rowSetCount, rowSets, drafts, draftKey,
   programExercise,
   onLogSet,
   onDeleteSet
 }: ExerciseViewProps) => {
   const loggedCount = rowSetCount ?? loggedExercise.sets.length;
-  const setsDone = !!programExercise?.targetSets && loggedCount >= programExercise.targetSets;
   const { lastSession, recommendation } = useExerciseHistory(exercise.id, programExercise?.targetRir);
   // Tapping a set in the "Last time" row fills weight and reps. The nonce makes the same tap work twice.
   const [pickedSet, setPickedSet] = useState<{ weight: number; reps: number; nonce: number } | null>(null);
@@ -46,35 +48,6 @@ export const ExerciseView = ({
 
   return (
     <div className="exercise-view">
-      <div className="exercise-header">
-        <h3>{exercise.name}</h3>
-        <GuideButton exercise={exercise} />
-        {programExercise && (
-          <div className="exercise-targets">
-            {programExercise.targetSets && (
-              <span className={`target-sets${setsDone ? ' target-sets-done' : ''}`}>
-                {setsDone && <span aria-hidden="true">✓ </span>}
-                {loggedCount} of {programExercise.targetSets} {programExercise.targetSets === 1 ? 'set' : 'sets'}
-                {setsDone && <span className="visually-hidden"> (done)</span>}
-              </span>
-            )}
-            {programExercise.targetReps && (
-              <span className="target-reps">
-                {programExercise.targetReps} reps
-              </span>
-            )}
-            {programExercise.targetRir != null && (
-              <span className="target-rir">
-                RIR {programExercise.targetRir}
-              </span>
-            )}
-          </div>
-        )}
-        {programExercise?.notes && (
-          <p className="exercise-notes">{programExercise.notes}</p>
-        )}
-      </div>
-
       {lastSession && (
         <LastSessionRow
           session={lastSession}
@@ -90,12 +63,13 @@ export const ExerciseView = ({
             className="use-suggested-weight-btn secondary"
             onClick={() => setWeightPresetNonce(nonce => nonce + 1)}
           >
-            Use {formatKg(recommendation.suggestedWeight)} kg
+            {fi ? 'Käytä' : 'Use'} {fi ? recommendation.suggestedWeight.toLocaleString('fi-FI') : formatKg(recommendation.suggestedWeight)} kg
           </button>
         </div>
       )}
 
       <SetInputForm
+        drafts={drafts} draftKey={draftKey}
         waitingForSave={waitingForSave}
         onLogSet={onLogSet}
         programExercise={programExercise}
@@ -108,7 +82,8 @@ export const ExerciseView = ({
       />
 
       <LoggedSetsList
-        sets={loggedExercise.sets}
+        sets={rowSets?.map(item => item.set) ?? loggedExercise.sets}
+        names={rowSets?.map(item => item.name)}
         onDeleteSet={onDeleteSet}
       />
     </div>

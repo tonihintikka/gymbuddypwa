@@ -148,6 +148,11 @@ function parsePrograms(value: unknown): ParseResult | Program[] {
       if (!isRecord(exercise) || typeof exercise.exerciseId !== 'string') {
         return { ok: false, error: `Program "${id}" exercise ${j + 1} is missing exerciseId.` };
       }
+      const validSeconds = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+      if ((exercise.restSeconds != null && !validSeconds(exercise.restSeconds)) ||
+          (exercise.restRange != null && (!Array.isArray(exercise.restRange) || !exercise.restRange.every(validSeconds)))) {
+        return { ok: false, error: 'Invalid recovery time in program.' };
+      }
       if (exercise.targetRir != null && typeof exercise.targetRir !== 'number') {
         return { ok: false, error: `Program "${id}" has a target RIR that is not a number.` };
       }
