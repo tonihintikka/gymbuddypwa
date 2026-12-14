@@ -7,7 +7,7 @@ import {model} from './model.mjs';
 export const views = {
   'Viisto':[-52,15], 'Sivu':[-90,3], 'Etu':[0,2], 'Taka':[180,4], 'Ylä':[0,90]
 };
-export function stage(canvas){
+export function stage(canvas,{thumbnail=false}={}){
   const markers=canvas.parentElement.querySelector('#markers');
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
@@ -61,6 +61,7 @@ export function stage(canvas){
   }));
   blob.rotation.x=-Math.PI/2;scene.add(blob);
 
+  if(thumbnail) mat.visible=blob.visible=floor.visible=false;
   let figure, move, lengths, points, zoom=1, azimuth, elevation;
   function setModel(next,measures) {
     move=next;lengths=measures;
@@ -108,13 +109,17 @@ export function stage(canvas){
   }
   function view(name){
     [azimuth,elevation]=views[name];
-    if(name==='Viisto'&&move?.rig==='quadruped') {azimuth=-61;elevation=24;}
+    if(name==='Viisto'&&['quadruped','bridge','dead','thrust','barbell-bench','dumbbell-bench','leg-press'].includes(move?.rig)) {azimuth=-61;elevation=24;}
+    if(name==='Viisto' && ['barbell-bench','dumbbell-bench','incline-bench'].includes(move?.rig)){azimuth=-38;elevation=32;}
+    if(name==='Viisto' && ['pallof','lateral','close-row','t-row'].includes(move?.rig)){azimuth=-25;elevation=22;}
+    if(name==='Viisto' && move?.rig==='calf'){azimuth=-112;elevation=8;}
     zoom=1;
     fit();
   }
   view('Viisto');
   return {
     setModel, view,
+    release(){figure?.dispose();figure=null;points=null;},
     resize(){renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);fit();},
     rotate(dx,dy){
       azimuth+=dx*.55;

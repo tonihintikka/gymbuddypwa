@@ -2,7 +2,6 @@ import { useState, useLayoutEffect, useRef } from 'react';
 import { WorkoutDialog } from './WorkoutDialog';
 import { GuideButton } from '../../exercise/guides/GuideButton';
 import { hasGuide } from '../../exercise/guides/guide';
-import { picture } from '../../exercise/guides/scenes';
 import { locateSlot } from '../workoutSlots';
 import { dayTitle, exerciseName, fi, workoutNote } from '../workoutText';
 import { RestClock, WorkoutClock } from './WorkoutClock';
@@ -143,9 +142,7 @@ export const ActiveWorkoutScreen = ({
           </div>
         </div>
         {illustrated
-          ? <svg key={exercise.id} className="training-art" aria-hidden="true"
-              viewBox={['hack-squat', 'lever-squat-plate-loaded'].includes(exercise.id) ? '33 42 160 170' : '0 0 245 215'}
-              dangerouslySetInnerHTML={{ __html: picture(exercise.id, 0.75) }} />
+          ? <GuideButton key={exercise.id} exercise={exercise} thumbnail />
           : <svg className="training-art" aria-hidden="true" viewBox="0 0 88 88" fill="none" stroke="currentColor">
               <circle cx="44" cy="44" r="36" opacity=".28" />
               <path d="M22 44h44M28 37v14m7-21v28m18-28v28m7-21v14" strokeWidth="5" strokeLinecap="round" />

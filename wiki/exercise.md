@@ -23,8 +23,12 @@ Shape of an `Exercise`: [data models](data-models.md).
 
 ## Opening an exercise guide
 
-In the 40+ program, expand a day or open a workout and select **Exercise guide**. The guide uses the selected exercise ID, including today's substitute. Its diagram starts still. Play one repetition or scrub between the endpoints. Close returns focus to the button and preserves the set form. On devices using Finnish the button reads **Liikeohje**. The illustrations show the movement schematically; machine geometry varies by model. The [poses](../src/features/exercise/guides/scenes.ts), [setup cues](../src/features/exercise/guides/content.ts) and catalog descriptions ship with the offline app.
+Expand a program day and select **Exercise guide**. In the workout, tap the same button or the thumbnail. Both open the [guide](../src/features/exercise/guides/guide.ts) for the current exercise, including a substitute. The guide starts still. Play one repetition, pause or drag the slider. Closing the guide returns focus to the opener and keeps the set form intact.
 
-## Standalone 3D prototype
+## 3D exercise guides
 
-The [preview tool](../tools/motion3d/README.md) uses the existing exercise IDs, setup text and SVG fallback. Its [recipes](../tools/motion3d/moves.json) drive separate 3D models for Goblet Squat, Hack Squat and Bird Dog. The five length controls affect the illustrated skeleton only. They leave no measurements in storage. The production PWA still uses the SVG guides.
+The 40+ program has 28 distinct movements including alternatives. [GuideButton](../src/features/exercise/guides/GuideButton.tsx) uses a small WebP image generated from the same model with default proportions. The [service worker](../vite.config.ts) caches the images and the separate player bundle. The first open imports the [player](../tools/motion3d/player.mjs). Guides reuse a single WebGL context. Closing a guide stops playback and releases the model.
+
+Rotate by dragging, select one of five angles or zoom. Tap 1× to slow playback to half speed. The joint overlay and five lengths illustrate a model. Lengths reset on reload. Machine shapes are schematic. The app does not infer a person's joint centres or equipment settings.
+
+If WebGL 2 or the player is unavailable, the [SVG animation](../src/features/exercise/guides/scenes.ts) still works. Exercises with only a description keep the text guide and generic icon in the workout. See [authoring instructions](../tools/motion3d/README.md) for the shared IDs, generator and checks. Adding artwork under existing IDs leaves the program data and IndexedDB schema unchanged.

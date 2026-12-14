@@ -43,6 +43,10 @@ final class Phone: XCTestCase {
         for _ in 0..<3 { button("Next").tap() }
         capture("Hack squat")
         button("Exercise guide: Hack Squat").tap()
+        XCTAssertTrue(button("Side").exists)
+        capture("3D guide")
+        button("Side").tap()
+        capture("Side view")
         button("Close").tap()
 
         let weight = web.textFields.element(boundBy: 0)

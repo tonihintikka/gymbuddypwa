@@ -1,19 +1,30 @@
 [
-  {
-    "id": "goblet-squat", "rig": "goblet", "seconds": 4.8,
-    "stance": 0.43, "toeOut": 18, "drop": 0.451, "lean": 29,
-    "labels": ["Alkuasento", "Kyykisty", "Ala-asento", "Nouse"],
-    "focus": "Ylhäältä näet jalkaterien suunnan ja niiden välisen etäisyyden."
-  },
-  {
-    "id": "hack-squat", "rig": "sled", "seconds": 5.2,
-    "stance": 0.39, "toeOut": 12, "travel": 0.405, "railAngle": 39,
-    "labels": ["Alkuasento", "Laske kelkkaa", "Ala-asento", "Nosta kelkkaa"],
-    "focus": "Sivulta näet, miten kelkka liikkuu kiskoilla. Laite on suuntaa antava."
-  },
-  {
-    "id": "bird-dog", "rig": "quadruped", "seconds": 8,
-    "labels": ["Konttausasento", "Ojenna", "Pidä ojennus", "Palauta"],
-    "focus": "Ylhäältä näet, kumpi käsi ja jalka ojentuvat yhtä aikaa."
-  }
+  {"id": "goblet-squat", "rig": "goblet", "seconds": 4.8, "stance": 0.43, "toeOut": 18, "drop": 0.451, "lean": 29, "labels": ["Alkuasento", "Kyykisty", "Ala-asento", "Nouse"], "focus": "Ylhäältä näet jalkaterien suunnan ja niiden välisen etäisyyden."},
+  {"id": "hack-squat", "rig": "sled", "seconds": 5.2, "stance": 0.39, "toeOut": 12, "travel": 0.405, "railAngle": 39, "labels": ["Alkuasento", "Laske kelkkaa", "Ala-asento", "Nosta kelkkaa"], "focus": "Sivulta näet, miten kelkka liikkuu kiskoilla. Laite on suuntaa antava."},
+  {"id": "bird-dog", "rig": "quadruped", "seconds": 8, "labels": ["Konttausasento", "Ojenna", "Pidä ojennus", "Palauta"], "focus": "Ylhäältä näet, kumpi käsi ja jalka ojentuvat yhtä aikaa."},
+  {"id": "bench-press", "rig": "barbell-bench", "seconds": 4.4, "labels": ["Alkuasento", "Laske", "Ala-asento", "Punnerra"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "dumbbell-bench-press", "rig": "dumbbell-bench", "seconds": 4.4, "labels": ["Alkuasento", "Laske", "Ala-asento", "Punnerra"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "incline-bench-press", "rig": "incline-bench", "seconds": 4.4, "labels": ["Alkuasento", "Laske", "Ala-asento", "Punnerra"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "smith-incline-bench-press", "rig": "smith", "seconds": 4.4, "labels": ["Alkuasento", "Laske", "Ala-asento", "Punnerra"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "angled-t-bar-row", "rig": "supported-row", "seconds": 4.4, "labels": ["Alkuasento", "Vedä", "Vedon loppu", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "t-bar-row", "rig": "t-row", "seconds": 4.4, "labels": ["Alkuasento", "Vedä", "Vedon loppu", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "t-bar-row-close-grip", "rig": "close-row", "seconds": 4.4, "labels": ["Alkuasento", "Vedä", "Vedon loppu", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "overhead-press", "rig": "overhead", "seconds": 4.4, "labels": ["Alkuasento", "Työnnä", "Ojennus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "dumbbell-shoulder-press", "rig": "seated-press", "seconds": 4.4, "labels": ["Alkuasento", "Työnnä", "Ojennus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "lat-pulldown", "rig": "pulldown", "seconds": 4.4, "labels": ["Alkuasento", "Vedä", "Vedon loppu", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "face-pull", "rig": "face-pull", "seconds": 4.4, "labels": ["Alkuasento", "Vedä", "Vedon loppu", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "tricep-pushdown", "rig": "pushdown", "seconds": 4.4, "labels": ["Alkuasento", "Työnnä", "Ojennus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "dumbbell-curl", "rig": "curl", "seconds": 4.4, "labels": ["Alkuasento", "Koukista", "Koukistus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "lateral-raise", "rig": "lateral", "seconds": 4.4, "labels": ["Alkuasento", "Nosta", "Yläasento", "Laske"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "pallof-press", "rig": "pallof", "seconds": 4.4, "labels": ["Alkuasento", "Työnnä", "Ojennus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "romanian-deadlift", "rig": "rdl", "seconds": 4.4, "labels": ["Alkuasento", "Taita lantiosta", "Ala-asento", "Ojenna"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "dumbbell-romanian-deadlift", "rig": "db-rdl", "seconds": 4.4, "labels": ["Alkuasento", "Taita lantiosta", "Ala-asento", "Ojenna"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "glute-bridge", "rig": "bridge", "seconds": 4.4, "labels": ["Alkuasento", "Nosta", "Yläasento", "Laske"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "hip-thrust", "rig": "thrust", "seconds": 4.4, "labels": ["Alkuasento", "Nosta", "Yläasento", "Laske"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "dead-bug", "rig": "dead", "seconds": 8, "labels": ["Alkuasento", "Ojenna", "Ojennus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "lever-squat-plate-loaded", "rig": "lever", "seconds": 4.4, "labels": ["Alkuasento", "Kyykisty", "Ala-asento", "Nouse"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista.", "stance": 0.42, "toeOut": 14},
+  {"id": "leg-press", "rig": "leg-press", "seconds": 4.4, "labels": ["Alkuasento", "Koukista", "Ala-asento", "Työnnä"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "leg-curl", "rig": "seated-curl", "seconds": 4.4, "labels": ["Alkuasento", "Koukista", "Koukistus", "Palauta"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "calf-raise", "rig": "calf", "seconds": 4.4, "labels": ["Alkuasento", "Nosta", "Yläasento", "Laske"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."},
+  {"id": "back-extension", "rig": "extension", "seconds": 4.4, "labels": ["Alkuasento", "Taita lantiosta", "Ala-asento", "Ojenna"], "focus": "Pysäytä liike ja tarkastele asentoa eri suunnista."}
 ]

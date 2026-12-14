@@ -36,7 +36,7 @@ for(const engine of [chromium,webkit]){
         assert.equal(await b.getAttribute('aria-pressed'),'true');
         assert.equal(await page.inputValue('#line'),'250');
       }
-      assert.equal(await page.locator('#markers polygon').count(),m.rig==='quadruped'?0:2);
+      assert.equal(await page.locator('#markers polygon').count(),['goblet','sled','lever'].includes(m.rig)?2:0);
       await tap('#reset');
       await tap('#open');
       assert.equal(await page.locator('#markers circle').count(),24);

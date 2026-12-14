@@ -19,6 +19,8 @@ for(const move of moves){
     validate(move);
     for(const len of samples){
       const initial=pose(move,0,len);
+      const mid=pose(move,['quadruped','dead'].includes(move.rig)?.25:.5,len);
+      assert(mid.sides.some((l,j)=>['W','E','A','K','S','H'].some(k=>l[k].distanceTo(initial.sides[j][k])>.02)));
       for(let i=0;i<=100;i++){
         const t=i/100, p=pose(move,t,len);
         near(p.hip.distanceTo(p.shoulder),len.spine);
@@ -31,7 +33,7 @@ for(const move of moves){
           if(move.rig==='quadruped'){
             if((t<.5?-1:1)===l.s){
               same(l.K,ref.K);
-              same(l.A,ref.A);
+              if(!['dead','calf','leg-press','seated-curl'].includes(move.rig))same(l.A,ref.A);
               assert(l.W.z>=ref.W.z-1e-7);
               if(p.depth===1)assert(l.W.z>l.S.z+.4);
             }else{
@@ -40,11 +42,27 @@ for(const move of moves){
               if(p.depth===1)assert(l.A.z<l.H.z-.6);
             }
           }else{
-            same(l.A,ref.A);
+            if(!['dead','calf','leg-press','seated-curl'].includes(move.rig))same(l.A,ref.A);
+            if(p.pivot){
+              same(p.pivot,initial.pivot);
+              const contact=move.rig==='lever'?'shoulder':'grip';
+              near(p[contact].distanceTo(p.pivot),initial[contact].distanceTo(p.pivot));
+            }
+            if(move.rig==='leg-press'){
+              same(p.hip,initial.hip);
+              same(p.shoulder,initial.shoulder);
+              near(l.A.clone().sub(ref.A).cross(up(l.footAngle)).length(),0);
+            }
+            if(move.rig==='seated-curl')same(l.K,ref.K);
+            if(move.rig==='calf'){
+              const toe=leg=>offset(leg.A,up(leg.footAngle),-.095).addScaledVector(forward(leg.footAngle),.175);
+              same(toe(l),toe(ref));
+            }
+            if(['bridge','thrust'].includes(move.rig))same(p.shoulder,initial.shoulder);
             if(move.rig==='goblet'){
               same(l.W,p.grip.clone().add(V(l.s*.086)));
               near(p.grip.distanceTo(p.shoulder),Math.hypot(.245,.009));
-            }else{
+            }else if(move.rig==='sled'){
               const r=rail(move,len);
               near(p.hip.clone().sub(r.origin).dot(r.normal),0);
               same(l.W,offset(l.S,up(r.angle),.116).addScaledVector(forward(r.angle),.203).add(V(l.s*.084)));

@@ -45,3 +45,9 @@ Run `node scripts/guide-acceptance.mjs` after building to exercise the other vie
 ## Upgrade from the previous release
 
 Build commit `4a78187` in a separate directory. Keep its `dist` folder, then build the current checkout. Run `node scripts/upgrade-acceptance.mjs /path/to/old/dist`. The [upgrade test](../scripts/upgrade-acceptance.mjs) uses a temporary WebKit profile and a loopback origin. It logs a set, edits Lower A, switches the served build and checks that Lower B gets a timer while the edited day, history and active session survive. It also opens the guide offline.
+
+## 3D guides
+
+After a production build, run `node scripts/guides-3d-acceptance.mjs` for WebKit. Add `--chrome` for Chrome. The [test](../scripts/guides-3d-acceptance.mjs) compares the recipe IDs with the current 40+ program, goes offline before the first open and checks the thumbnail, movement and focus for every exercise. It also checks camera controls, measurements, small displays and the SVG fallback. Set `WEBKIT_EXECUTABLE` as above if needed.
+
+The [iPhone check](../scripts/ios/Phone.swift) captures the default 3D view and the side view of Hack Squat before entering sets. Review the screenshots for empty canvases and controls obscured by the keyboard.

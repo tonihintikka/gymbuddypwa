@@ -44,6 +44,7 @@ export default defineConfig({
         orientation: 'portrait'
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html,webp,svg,png,ico,webmanifest}'],
         // Fallback to index.html for SPA navigation (critical for offline on iOS)
         // The first install must still take control of the page (offline in the first session).
         clientsClaim: true,

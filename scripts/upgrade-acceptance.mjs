@@ -10,7 +10,7 @@ const current = resolve('dist');
 await Promise.all([stat(resolve(root, 'sw.js')), stat(resolve(current, 'sw.js'))]);
 const types = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 
 // Change the files behind one origin, keeping both IndexedDB and the installed worker.
@@ -117,11 +117,13 @@ try {
   assert.equal(after.version, before.version);
   assert.equal(after.program.days[3].exercises[3].restSeconds, 90);
   assert.deepEqual(after.program.days[1], before.program.days[1]);
-  await context.setOffline(true);
+  // A stopped origin leaves WebKit's service worker in control of cached requests.
+  await new Promise(resolve => server.close(resolve));
   await page.locator('button.motion-open').tap();
   await page.getByRole('dialog', { name: 'Hack-kyykky' }).waitFor();
+  await page.locator('.motion-stage canvas').waitFor();
   console.log('Passed: 40+ upgrade, edited day, active workout, history and offline guide.');
 } finally {
   await browser.close();
-  server.close();
+  if (server.listening) server.close();
 }

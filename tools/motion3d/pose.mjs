@@ -1,3 +1,4 @@
+import {movement,otherRigs} from './exercises.mjs';
 import { Vector3 } from 'three';
 
 export const V = (x=0, y=0, z=0) => new Vector3(x,y,z);
@@ -16,7 +17,9 @@ export const measurements = {
 const schemas = {
   goblet: {stance:[.28,.6], toeOut:[0,40], drop:[.25,.49], lean:[12,40]},
   sled: {stance:[.3,.55], toeOut:[0,35], travel:[.25,.45], railAngle:[28,50]},
-  quadruped: {}
+  quadruped: {},
+  ...Object.fromEntries(otherRigs.map(rig=>[rig,{}])),
+  lever: {stance:[.28,.6], toeOut:[0,40]}
 };
 
 export function validate(move) {
@@ -35,7 +38,7 @@ export function validate(move) {
 }
 
 // Intersection of two spheres, in the plane selected by the pole vector.
-function joint(a,b,l1,l2,pole) {
+export function joint(a,b,l1,l2,pole) {
   const d = a.distanceTo(b);
   if (d>l1+l2+1e-6 || d<Math.abs(l1-l2)+1e-6) throw Error('Nivel ei yllä kohteeseen: '+d);
   const axis = b.clone().sub(a).normalize();
@@ -59,10 +62,11 @@ export function pose(move,t,lengths=dims) {
   const { thigh, shin, spine, upperArm, lowerArm } = lengths;
   const scale = (thigh+shin)/(dims.thigh+dims.shin);
   const bird = move.rig==='quadruped', hack = move.rig==='sled';
-  const cycle = bird ? (t*2)%1 : t;
+  const cycle = bird || move.rig==='dead' ? (t*2)%1 : t;
   const phase = cycle<.025 || cycle>.975 ? 0 : cycle<.44 ? 1 : cycle<.56 ? 2 : 3;
   const q = Math.min(1,Math.min(cycle,1-cycle)/.46);
   const depth = q*q*(3-2*q);
+  if(!bird && !hack && move.rig!=='goblet')return movement(move,t,lengths,{phase,depth});
   let tilt, hip, platform=0, ankleBase=V(0,.095,0);
   if (bird) {
     hip = V(0,.073+thigh,-.18);

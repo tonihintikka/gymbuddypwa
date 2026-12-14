@@ -40,4 +40,4 @@ node scripts/guide-acceptance.mjs
 
 Viimeinen komento käyttää Playwrightin WebKitiä. Jos muutat ohjelman oletus- tai vaihtoehtoliikkeiden määrää, tarkista myös testin odottama määrä. Kokeile uutta ohjetta treenissä: syötä paino ja toistot, avaa ohje, selaa liike loppuasentoon ja sulje ohje. Tarkista, että näet oikean välineen ja palaat samoihin sarjatietoihin.
 
-Kolmen liikkeen [3D-kokeilulla](../motion3d/README.md) on oma asentolaskenta ja omat mittasäätimet. Tämän sivun 2D-reseptit toimivat edelleen entiseen tapaan.
+Kaikilla 40+ -ohjelman liikkeillä on myös [3D-malli ja pikkukuva](../motion3d/README.md). Käytä samaa liiketunnistetta kaikissa kolmessa. Säilytä SVG-versio laitteille, joilla 3D-näkymä ei toimi.

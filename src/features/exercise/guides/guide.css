@@ -19,3 +19,32 @@ dialog.motion-sheet header {display:flex;justify-content:space-between;align-ite
 .motion-phase input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--primary-color,#3f51b5)}
 .motion-phase input[type=range]::-moz-range-track{height:5px;background:var(--primary-light,#c5cae9)}
 .motion-phase input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--primary-color,#3f51b5)}
+
+.training-header button.motion-thumbnail {padding:0;overflow:hidden;max-width:88px}
+.motion-thumbnail img,.motion-thumbnail svg {width:100%;height:100%;display:block;object-fit:contain}
+.motion-thumbnail img {background:#eef3ff}
+.motion-stage {position:relative;background:radial-gradient(ellipse at 42% 26%,#fff,#e3ebfe);border-radius:14px;overflow:hidden}
+.motion-stage canvas,.motion-stage svg {display:block;width:100%;height:clamp(170px,32dvh,320px)}
+.motion-stage canvas {touch-action:none;cursor:grab}
+.motion-stage canvas:active {cursor:grabbing}
+.motion-stage svg {position:absolute;inset:0;pointer-events:none}
+.motion-zoom {display:grid;position:absolute;right:4px;top:4px}
+.motion-sheet .motion-zoom button,.motion-sheet .motion-views button {
+  min-height:44px;background:transparent;color:#304391;border:none;padding:0;margin:0;font-size:.875rem;border-radius:10px
+}
+.motion-sheet .motion-zoom button {font-size:1.35rem;background:#ffffffa8}
+.motion-views {display:grid;grid-template-columns:repeat(5,1fr);background:#eff3fc;border-radius:12px;padding:3px;margin-bottom:8px}
+.motion-sheet .motion-views button[aria-pressed=true] {background:white;box-shadow:0 1px 5px #384a862b;font-weight:600}
+.motion-sheet button.motion-speed {padding:0;min-width:50px}
+.motion-settings {margin-top:8px;border-block:1px solid #dfe4f2}
+.motion-settings summary {color:var(--primary-color);font-weight:500;cursor:pointer;line-height:1.45;padding:13px 0}
+.motion-settings label {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:8px}
+.motion-settings small,.motion-settings p {font-size:.875rem}
+.motion-settings input[type=range] {width:100%;margin:0;height:44px;padding:0;accent-color:var(--primary-color)}
+.motion-adjust {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.motion-settings button[aria-pressed=true] {background:#374ba1;color:white}
+@media (max-width:360px) {
+  .motion-scroll {padding-inline:.65rem}
+  .motion-controls {gap:5px}
+  .motion-controls button {padding-inline:.55rem}
+}

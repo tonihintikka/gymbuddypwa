@@ -130,4 +130,8 @@ The [workout screen tests](../src/features/workout/__tests__/workoutScreenFixtur
 
 ## [2026-12-14] ingest | Three movement previews
 
-The [3D experiment](exercise.md#standalone-3d-prototype) runs in a local HTML file. It has its own dependencies and tests. The app bundle and IndexedDB schema are unchanged.
+The [3D experiment](exercise.md#3d-exercise-guides) runs in a local HTML file. It has its own dependencies and tests. The app bundle and IndexedDB schema are unchanged.
+
+## [2026-12-14] ingest | Interactive guides for the 40+ program
+
+All 28 exercises now have [3D guides](exercise.md#3d-exercise-guides) and tappable thumbnails. The [offline checks](testing.md#3d-guides) cover all default and alternative movements.

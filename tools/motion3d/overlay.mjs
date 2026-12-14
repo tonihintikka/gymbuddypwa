@@ -1,7 +1,7 @@
 import {V,rad} from './pose.mjs';
 
 export function overlay(svg,camera,move,p,joints,overhead){
-  const showFeet=overhead && move.rig!=='quadruped';
+  const showFeet=overhead && ['goblet','lever','sled'].includes(move.rig);
   if (!showFeet && !joints) {
     if(svg.hasChildNodes())svg.replaceChildren();
     return;

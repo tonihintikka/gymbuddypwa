@@ -52,9 +52,9 @@ try {
   await page.locator('button.motion-open').tap();
   const sheet=page.locator('dialog.motion-sheet');
   await sheet.waitFor();
-  const initial=await sheet.locator('svg').innerHTML();
+  await sheet.locator('canvas').waitFor();
   await btn(fi?'Näytä toisto':'Play movement').tap();
-  await page.waitForFunction(markup=>document.querySelector('.motion-sheet svg').innerHTML!==markup,initial);
+  await page.waitForFunction(()=>Number(document.querySelector('.motion-phase input').value)>0);
   await btn(fi?'Pysäytä':'Pause').tap();
   await page.screenshot({path:process.env.GUIDE_SCREENSHOT||'/tmp/gymtrack-guide-375.png'});
   await page.keyboard.press('Escape');
@@ -65,7 +65,10 @@ try {
   for(const label of fi?['Uupumukseen','Pysäytys','Hidas lasku']:['Failure','Paused','Slow Eccentric'])assert.ok(await page.getByLabel(label,{exact:true}).isChecked());
   await btn(fi?'Vaihda liike':'Alternatives').tap();await btn(fi?'Valitse Goblet-kyykky':'Use Goblet Squat today').tap();
   await page.getByRole('button',{name:/^(Liikeohje|Exercise guide): Goblet Squat$/}).tap();
-  await btn(fi?'Näytä ylhäältä':'View from above').tap();await btn(close).tap();
+  await sheet.locator('canvas').waitFor();
+  await btn(fi?'Näytä ylhäältä':'View from above').tap();
+  assert.equal(await sheet.locator('#markers polygon').count(),2);
+  await btn(close).tap();
   await btn(fi?'Vaihda liike':'Alternatives').tap();
   await btn(fi?'Valitse Hack-kyykky':'Use Hack Squat today').tap();
   assert.equal(await page.getByLabel(fi?'Paino (kg)':'Weight',{exact:true}).inputValue(),'42,5');

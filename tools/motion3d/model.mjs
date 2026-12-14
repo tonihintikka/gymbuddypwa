@@ -1,3 +1,4 @@
+import {equipment} from './equipment.mjs';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { V, offset, forward, up, rad, rail } from './pose.mjs';
@@ -147,8 +148,8 @@ function body(parent,move,len){
   return p=>{
     chest.position.copy(p.hip);
     chest.rotation.x=p.tilt;
-    head.position.copy(offset(p.shoulder,up(p.tilt),.095));
-    head.rotation.x=bird?p.tilt:p.tilt*.33;
+    head.position.copy(offset(p.shoulder,up(p.headTilt??p.tilt),.095));
+    head.rotation.x=p.headTilt??(bird || p.tilt<-.65 || move.rig==='extension'?p.tilt:p.tilt*.45);
     if(bell) bell.position.copy(p.grip);
     p.sides.forEach((side,i)=>limbs[i](side));
   };
@@ -203,8 +204,10 @@ function machine(parent,move,len) {
 export function model(scene,move,lengths){
   const root=group(scene);
   const updateBody=body(root,move,lengths);
-  const updateMachine=move.rig==='sled'?machine(root,move,lengths):null;
-  if(move.rig==='quadruped'){
+  const updateMachine=move.rig==='sled'?machine(root,move,lengths):equipment(root,move,lengths,{
+    group,box,rod,disc,solid,tube,align,navy,dark,metal,orange,trim,teal
+  });
+  if(['quadruped','dead','bridge'].includes(move.rig)){
     box(root,V(0,-.018,0),.9,.034,2.38,0x879bd0,.015);
     box(root,V(0,-.015,0),.91,.013,2.39,trim,.005);
   }

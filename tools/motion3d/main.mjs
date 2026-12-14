@@ -79,10 +79,10 @@ function camera(name){
 function select(i){
   play(false);
   move=moves[i];
-  t=move.rig==='quadruped'?.25:.5;
+  t=['quadruped','dead'].includes(move.rig)?.25:.5;
   active('nav',i);
   $('h1').textContent=title(move);
-  $('#tag').textContent={goblet:'Kahvakuula',sled:'Kelkka',quadruped:'Kehonpaino'}[move.rig];
+  $('#tag').textContent={goblet:'Kahvakuula',sled:'Kelkka',quadruped:'Kehonpaino'}[move.rig]??'40+';
   $('#cue').textContent=setup[move.id][1];
   $('#focus').textContent=studio?move.focus:'Tämä esikatselu käyttää kaksiulotteista liikeohjetta.';
   studio?.setModel(move,lengths);
