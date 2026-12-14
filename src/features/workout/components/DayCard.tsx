@@ -1,3 +1,4 @@
+import { GuideButton } from '../../exercise/guides/GuideButton';
 import { useId, useState } from 'react';
 import { Exercise, ProgramExercise } from '../../../types/models';
 import { formatProgramExerciseLine } from '../formatProgramExercise';
@@ -67,6 +68,7 @@ export const DayCard = ({ name, description, exercises, catalog, showNotes = fal
           return (
             <li key={`${entry.exerciseId}-${index}`}>
               <span>{line}{showNotes && entry.notes ? ` (${entry.notes})` : ''}</span>
+              {open && <GuideButton exercise={catalog.find(ex => ex.id === currentId)} />}
               {open && <AlternativePicker entry={entry} currentId={currentId} catalog={catalog}
                 onSelect={id => setChoices(previous => ({ ...previous, [index]: id }))} />}
             </li>

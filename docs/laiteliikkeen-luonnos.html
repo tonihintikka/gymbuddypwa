@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pec Fly · liikeradan luonnos</title>
+<style>
+*{box-sizing:border-box}body{max-width:640px;margin:auto;padding:20px;font:1rem/1.5 system-ui;color:#172e36;background:#fbfaf7}h1{font-size:1.55rem;margin:0}p{margin:.5rem 0}svg{display:block;width:100%;margin:12px 0;background:#eef2ee;border-radius:12px}button,input{min-height:44px}button{font:inherit;background:#14535a;color:white;border:0;border-radius:6px;padding:0 16px}input{width:100%;accent-color:#14535a}small{display:block}button:focus-visible,input:focus-visible{outline:3px solid #aa511b}
+</style>
+<nav aria-label="Liike-esimerkit"><a href="liike-esimerkit.html#kyykky">Goblet-kyykky</a> · <a href="liike-esimerkit.html#venytys">Pohjevenytys</a></nav>
+<h1>Pec Fly ylhäältä</h1>
+<p>Siirrä kahvoja avoimesta asennosta kohti keskustaa. Tumma poikkipalkki ja nivelten keskikohdat pysyvät paikallaan.</p>
+<svg viewBox="0 0 360 245" role="img" aria-labelledby="title desc">
+<title id="title">Kaksi vipuvartta ylhäältä katsottuna</title>
+<desc id="desc">Varret kääntyvät omien niveltensä ympäri. Kahvat lähestyvät toisiaan istuimen edessä ja palaavat samaa kaarta.</desc>
+<g fill="#687981"><rect x="94" y="25" width="172" height="22" rx="8"/><rect x="169" y="40" width="22" height="84"/><rect x="151" y="114" width="58" height="40" rx="14" fill="#455961"/></g>
+<g fill="none" stroke="#738e86" stroke-width="2" stroke-dasharray="3 5" id="trails"></g>
+<g id="arms"></g>
+<text x="180" y="184" text-anchor="middle" fill="#42575d" font-size="12">istuimen etupuoli</text>
+</svg>
+<label for="phase">Kahvojen asento</label><input id="phase" type="range" min="0" max="100" value="0">
+<button id="play" type="button">Näytä yksi toisto</button>
+<p><small>Kuvan 3681 pohjalta tehty mekanismin luonnos. Nivelten paikat ja kulmat ovat arvioita. Hahmotelmaa ei ole tarkistettu laitteen käyttöohjeesta.</small></p>
+<script type="application/json" id="motion">
+{
+  "exerciseId": "precor-pec-fly",
+  "rig": "paired-levers-top/v1",
+  "status": "illustrative",
+  "pivotOffset": 64,
+  "pivotY": 36,
+  "leverLength": 119,
+  "openAngleDeg": 38,
+  "closedAngleDeg": -24,
+  "cycleMs": 3500
+}
+</script>
+<script>
+const motion=JSON.parse(document.querySelector('#motion').textContent);
+const ns='http://www.w3.org/2000/svg';
+function shape(tag,attrs,parent){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el}
+const phase=document.querySelector('#phase'),play=document.querySelector('#play');
+const arms=[-1,1].map(side=>{
+ const cx=180+side*motion.pivotOffset,cy=motion.pivotY;
+ function point(t){const a=(motion.openAngleDeg+(motion.closedAngleDeg-motion.openAngleDeg)*t)*Math.PI/180;return [cx+side*motion.leverLength*Math.sin(a),cy+motion.leverLength*Math.cos(a)]}
+ const points=Array.from({length:31},(_,i)=>point(i/30).join(',')).join(' ');
+ shape('polyline',{points},document.querySelector('#trails'));
+ const parent=document.querySelector('#arms');
+ const arm=shape('line',{x1:cx,y1:cy,stroke:'#287477','stroke-width':9,'stroke-linecap':'round'},parent);
+ const grip=shape('circle',{r:7,fill:'#b95021',stroke:'#fff','stroke-width':2},parent);
+ shape('circle',{cx,cy,r:6,fill:'#132e37'},parent);
+ return t=>{const [x,y]=point(t);arm.setAttribute('x2',x);arm.setAttribute('y2',y);grip.setAttribute('cx',x);grip.setAttribute('cy',y)};
+});
+function draw(t){arms.forEach(move=>move(t));phase.value=Math.round(t*100)}
+let frame=null;
+function stop(){if(frame!==null)cancelAnimationFrame(frame);frame=null;play.textContent='Näytä yksi toisto'}
+phase.oninput=()=>{stop();draw(Number(phase.value)/100)};
+play.onclick=()=>{if(frame!==null){stop();return}const start=performance.now();play.textContent='Pysäytä';
+ function tick(now){const t=Math.min((now-start)/motion.cycleMs,1);draw((1-Math.cos(2*Math.PI*t))/2);if(t<1)frame=requestAnimationFrame(tick);else stop()}frame=requestAnimationFrame(tick)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+draw(0);
+</script>
+</html>

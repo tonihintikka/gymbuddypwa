@@ -8,7 +8,7 @@ import { Exercise } from '../../../types/models';
 import { STORES } from '../../../services/db';
 
 // Built-in exercises
-    const defaultExercises: Exercise[] = [
+export const defaultExercises: Exercise[] = [
       // Chest
       {
         id: 'bench-press', name: 'Bench Press', isCustom: false, muscleGroup: 'Chest', category: 'Push', side: 'Front', baseExercise: 'Bench Press',

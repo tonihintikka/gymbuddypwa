@@ -20,3 +20,7 @@ The Exercise screen opens from the Workout tab start screen ("Edit exercises"). 
 - The same catalog feeds [program editors](program.md) and the add-exercise dialog during a [workout](workout-flow.md).
 
 Shape of an `Exercise`: [data models](data-models.md).
+
+## Opening an exercise guide
+
+In the 40+ program, expand a day or open a workout and select **Exercise guide**. The guide uses the selected exercise ID, including today's substitute. Its diagram starts still. Play one repetition or scrub between the endpoints. Close returns focus to the button and preserves the set form. On devices using Finnish the button reads **Liikeohje**. The illustrations show the movement schematically; machine geometry varies by model. The [poses](../src/features/exercise/guides/scenes.ts), [setup cues](../src/features/exercise/guides/content.ts) and catalog descriptions ship with the offline app.

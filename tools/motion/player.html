@@ -1,0 +1,52 @@
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Liikeluonnos</title>
+<style>*{box-sizing:border-box}body{max-width:560px;margin:auto;padding:16px;font:1rem/1.5 system-ui;color:#172e36}svg{width:100%;max-height:42vh;background:#eef3f1;border-radius:8px}button,input{min-height:44px}input{width:100%}button{font:inherit;padding:0 16px}footer{margin-top:16px;font-size:.88rem} button[aria-pressed="true"]{background:#14535a;color:white}#views{margin:8px 0}</style>
+<h1></h1><p id="cue"></p><div id="views" hidden role="group" aria-label="Kuvakulma"><button id="side" aria-pressed="true">Sivulta</button> <button id="top" aria-pressed="false">Ylhäältä</button></div><p id="viewCue" hidden>Jalkaterät pysyvät paikoillaan. Viiva näyttää esimerkkiasennon kantapäiden välin. Leveys ja jalkaterien kulma ovat suuntaa antavia.</p><svg role="img"></svg><p id="label"></p><label>Liikkeen vaihe<input type="range" min="0" max="1000" value="0"></label><button id="play">Toista</button><footer></footer>
+<script>
+/* MOTION_DATA */
+const rig=rigs[spec.rig], svg=document.querySelector('svg'), slider=document.querySelector('input'), button=document.querySelector('#play');
+document.title=document.querySelector('h1').textContent=spec.title;
+document.querySelector('#cue').textContent=spec.cue;
+document.querySelector('footer').textContent='Luonnos · Lähde: '+spec.source;
+svg.setAttribute('viewBox',rig.view);
+const duration=spec.steps.reduce((sum,s)=>sum+s.ms,0);
+let position=0, frame=null,view='side';
+const viewButtons=document.querySelector('#views');
+viewButtons.hidden=!rig.top;
+for(const control of viewButtons.querySelectorAll('button')){
+  control.onclick=()=>{
+    view=control.id;
+    for(const other of viewButtons.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===control));
+    document.querySelector('#viewCue').hidden=view!=='top';
+    draw(position);
+  };
+}
+function draw(ms){
+  position=ms;
+  let elapsed=0,previous=spec.steps[0];
+  for(const step of spec.steps.slice(1)){
+    if(ms<=elapsed+step.ms){
+      const f=(ms-elapsed)/step.ms, blend=f*f*(3-2*f);
+      const start=rig.poses[previous.pose], end=rig.poses[step.pose];
+      svg.innerHTML=(view==='top'?rig.top:rig.draw)(start+(end-start)*blend);
+      const label=ms===0?previous.label:step.label;
+      document.querySelector('#label').textContent=label;
+      svg.setAttribute('aria-label',spec.title+' · '+(view==='top'?'ylhäältä · ':'')+label);
+      slider.setAttribute('aria-valuetext',label);
+      break;
+    }
+    elapsed+=step.ms;previous=step;
+  }
+  slider.value=Math.round(ms/duration*1000);
+}
+function stop(){if(frame!==null)cancelAnimationFrame(frame);frame=null;button.textContent=position>0&&position<duration?'Jatka':'Toista'}
+slider.oninput=()=>{draw(duration*Number(slider.value)/1000);stop()};
+button.onclick=()=>{
+  if(frame!==null){stop();return}
+  const start=performance.now()-(position===duration?0:position);
+  button.textContent='Pysäytä';
+  function tick(now){draw(Math.max(0,Math.min(duration,now-start)));if(position<duration)frame=requestAnimationFrame(tick);else stop()}
+  frame=requestAnimationFrame(tick);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+draw(0);
+</script></html>

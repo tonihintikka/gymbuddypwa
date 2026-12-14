@@ -1,0 +1,23 @@
+{
+  "rig": "goblet-squat",
+  "title": "Goblet-kyykky",
+  "cue": "Pidä kahvakuula rinnan lähellä kyykyn ajan.",
+  "source": "NASM · Goblet Squat",
+  "steps": [
+    {
+      "pose": "stand",
+      "label": "Alkuasento",
+      "ms": 0
+    },
+    {
+      "pose": "squat",
+      "label": "Kyykisty",
+      "ms": 1800
+    },
+    {
+      "pose": "stand",
+      "label": "Nouse",
+      "ms": 1600
+    }
+  ]
+}

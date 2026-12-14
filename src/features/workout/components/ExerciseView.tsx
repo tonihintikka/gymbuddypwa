@@ -1,3 +1,4 @@
+import { GuideButton } from '../../exercise/guides/GuideButton';
 import { useState } from 'react';
 import { Exercise, LoggedExercise, ProgramExercise } from '../../../types/models';
 import { SetInputForm } from './SetInputForm';
@@ -47,6 +48,7 @@ export const ExerciseView = ({
     <div className="exercise-view">
       <div className="exercise-header">
         <h3>{exercise.name}</h3>
+        <GuideButton exercise={exercise} />
         {programExercise && (
           <div className="exercise-targets">
             {programExercise.targetSets && (

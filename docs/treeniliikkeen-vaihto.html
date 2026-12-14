@@ -1,0 +1,115 @@
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Treeniliikkeen vaihto · GymTrack-luonnos</title>
+<link rel="stylesheet" href="../src/index.css">
+<link rel="stylesheet" href="../src/App.css">
+<link rel="stylesheet" href="../src/features/workout/components/Workout.css">
+<style>
+.workout-preview { width:100%; max-width:var(--max-content-width); margin:0 auto }
+.exercise-actions { display:flex; flex-wrap:wrap; gap:10px; margin:.75rem 0 }
+.exercise-actions button { flex:1 1 7rem; min-width:44px; min-height:48px; padding:.45rem .75rem; text-align:center }
+.exercise-actions button:active { background:var(--primary-light) }
+#previous:empty,#result:empty { display:none }
+fieldset { border:0; min-width:0 }
+.flags { display:flex; flex-wrap:wrap; gap:0 1rem }
+.flags label { display:inline-flex; align-items:center; gap:.4rem; min-height:44px }
+.flags input { width:18px; height:18px; margin:0 }
+#history { list-style:none }
+#history li { display:flex; align-items:center; justify-content:space-between; gap:.5rem; border-bottom:1px solid var(--divider-color); padding:.4rem 0 }
+#history button { padding:.3rem .6rem; min-height:44px }
+#log:disabled { opacity:.55 }
+dialog { position:fixed; inset:auto 0 0; width:min(100%,var(--max-content-width)); max-height:85dvh; margin:0 auto; padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom)); border:0; border-radius:12px 12px 0 0; color:var(--text-color); background:var(--card-color); overflow:auto }
+dialog::backdrop { background:rgba(0,0,0,.4) }
+dialog header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:1rem }
+dialog header button,.choice { min-height:44px }
+dialog h3 { margin:.75rem 0 .25rem } .choice { width:100%; margin:.2rem 0; text-align:left }
+iframe { width:100%; height:43vh; border:0 }
+button:focus-visible { outline:2px solid var(--primary-dark); outline-offset:2px }
+</style>
+<link rel="stylesheet" href="../src/features/exercise/guides/guide.css">
+<div class="app-container">
+<header class="app-header"><h1><img class="app-logo" src="../public/icons/icon.svg" alt="">GymTrack</h1></header>
+<main class="app-content"><div class="workout-preview active-workout-screen">
+<div class="workout-header"><div class="workout-info"><h2>Alavartalo B</h2><p class="workout-time">Kokeilutreeni</p></div></div>
+<section class="exercise-view"><div class="exercise-header">
+<h3 id="current"></h3><p class="exercise-targets" id="count"></p>
+<div class="exercise-actions" role="group" aria-label="Liikkeen toiminnot"><button type="button" class="secondary" id="info" aria-haspopup="dialog">Liikeohje</button><button type="button" class="secondary" id="swap" aria-haspopup="dialog">Vaihda liike</button></div>
+<p class="exercise-notes">Kohtuullinen kuorma. Palautus noin 90 s.</p></div>
+<div id="previous"></div>
+<form id="set" class="set-input-form"><div class="set-input-row"><div class="form-group"><label for="kg">Paino (kg)</label><input id="kg" type="text" inputmode="decimal" required></div><div class="form-group"><label for="reps">Toistot</label><input id="reps" type="number" min="1" step="1" required></div></div><button class="log-set-btn" id="log"></button>
+<fieldset class="rir-picker"><legend class="rir-picker-label">Toistovara (RIR) · vapaaehtoinen</legend><div class="rir-buttons" id="rir"></div></fieldset>
+<fieldset class="set-modifiers"><legend class="rir-picker-label">Sarjan merkinnät</legend><div class="flags">
+<label><input type="checkbox" id="isFailure">Failure</label>
+<label><input type="checkbox" id="isPaused">Paused</label>
+<label><input type="checkbox" id="isSlowEccentric">Slow Eccentric</label></div></fieldset></form>
+<p id="result" role="status"></p><h2>Kirjatut sarjat</h2><ul id="history"></ul></section></div></main></div>
+<dialog id="sheet" aria-labelledby="heading"><header><h2 id="heading"></h2><button class="secondary" id="close">Sulje</button></header><div id="content"></div></dialog>
+<script src="guide-preview.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const moves=[...programGuideMoves,
+ {id:'body',name:'Kehonpainokyykky',cue:'Pidä kädet edessä.',guide:'kehonpainokyykky-luonnos.html'},
+ {id:'fly',name:'Pec Fly',cue:'Vie kahvat yhteen ja palauta.',guide:'laiteliikkeen-luonnos.html'}];
+const recommended=['hack-squat','goblet-squat','leg-press','lever-squat-plate-loaded'];
+const modifiers={isFailure:'Failure',isPaused:'Paused',isSlowEccentric:'Slow Eccentric'};
+const goal={sets:2,reps:'12–15',rir:3};
+let active=moves.find(m=>m.id==='hack-squat'), records=[{move:active,weight:40,reps:12,rir:2}];
+let rir;
+const drafts=new Map();
+const previousHack=[{weight:37.5,reps:14,rir:3},{weight:40,reps:12,rir:2}]; // Sample session.
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function kg(n){return String(n).replace('.',',')}
+function weightValue(){const raw=$('#kg').value.trim();return /^\d+([.,]\d+)?$/.test(raw)?Number(raw.replace(',','.')):NaN}
+function validInputs(){return Number.isFinite(weightValue()) && $('#reps').valueAsNumber>0 && $('#reps').validity.valid}
+function updateLog(){ $('#log').disabled=!validInputs() }
+function selectRir(value){rir=value;for(const btn of $('#rir').children)btn.setAttribute('aria-pressed',String(btn.value===String(value)))}
+for(let n=0;n<=5;n++){const btn=node('button',String(n));btn.type='button';btn.className='rir-btn';btn.value=String(n);btn.setAttribute('aria-label','RIR '+n);btn.onclick=()=>selectRir(rir===n?undefined:n);$('#rir').append(btn)}
+function readDraft(){const draft={weight:$('#kg').value,reps:$('#reps').value,rir};for(const key of Object.keys(modifiers))draft[key]=$('#'+key).checked;return draft}
+function showDraft(){const last=records.filter(s=>s.move===active).at(-1);
+ const d=drafts.get(active.id)??{weight:last?kg(last.weight):'',reps:last?String(last.reps):''};
+ $('#kg').value=d.weight;$('#reps').value=d.reps;selectRir(d.rir);
+ for(const key of Object.keys(modifiers))$('#'+key).checked=!!d[key];updateLog()}
+function renderHistory(){
+ $('#history').replaceChildren(...records.map((s,i)=>{
+ const details=[s.rir!=null?'RIR '+s.rir:'',...Object.keys(modifiers).filter(k=>s[k]).map(k=>modifiers[k])].filter(Boolean);
+ const item=node('li',''),label=node('span',(i+1)+'. '+s.move.name+' · '+kg(s.weight)+' kg × '+s.reps+(details.length?' · '+details.join(', '):''));
+ const remove=node('button','Poista');remove.className='secondary';remove.setAttribute('aria-label','Poista sarja '+(i+1));remove.onclick=()=>{drafts.set(active.id,readDraft());records.splice(i,1);redraw()};
+ item.append(label,remove);return item;}));
+ if(!records.length)$('#history').append(node('li','Ei kirjattuja sarjoja.'));
+}
+function showPrevious(){
+ const box=$('#previous');box.replaceChildren();if(active.id!=='hack-squat')return;
+ const last=node('div',''),label=node('p','Edellinen treeni · esimerkkisarjat'),sets=node('div','');last.className='last-session';label.className='last-session-label';sets.className='last-session-sets';last.append(label,sets);box.append(last);
+ for(const s of previousHack){const btn=node('button',kg(s.weight)+' × '+s.reps+' · RIR '+s.rir);
+ btn.onclick=()=>{$('#kg').value=kg(s.weight);$('#reps').value=s.reps;updateLog()};btn.className='last-session-set';sets.append(btn)}
+ const suggestion=node('button','Käytä 40 kg');suggestion.onclick=()=>{$('#kg').value='40';updateLog()};
+ const rec=node('div','');rec.className='set-recommendation';suggestion.className='use-suggested-weight-btn';rec.append(node('p','Painoehdotus: pidä 40 kg.'),suggestion);box.append(rec);
+}
+function redraw(){
+ $('#current').textContent=active.name;
+ $('#count').textContent=records.length+' / '+goal.sets+' sarjaa · '+goal.reps+' toistoa · tavoite-RIR '+goal.rir;
+ $('#log').textContent='Kirjaa sarja '+(records.length+1);$('#reps').placeholder=goal.reps;
+ showPrevious();renderHistory();showDraft();
+}
+$('#set').oninput=updateLog;
+function open(title){$('#heading').textContent=title;$('#content').replaceChildren();$('#sheet').showModal()}
+$('#close').onclick=()=>$('#sheet').close();
+$('#sheet').onclose=()=>$('#content').replaceChildren();
+$('#info').onclick=()=>{if(GymGuide.hasGuide(active.id)){GymGuide.openGuide(active,$('#info'),true);return}open(active.name);$('#content').append(node('p',active.cue));if(active.guide){const f=document.createElement('iframe');f.title=active.name+' · liikkuva luonnos';f.src=active.guide;$('#content').append(f)}};
+$('#swap').onclick=()=>{
+ open('Vaihda liike');const c=$('#content');c.append(node('p','Valinta koskee tämän treenin jäljellä olevia sarjoja.'));
+ const label=node('label','Etsi liikeluettelosta'),search=document.createElement('input');search.type='search';label.append(search);c.append(label);const list=node('div','');c.append(list);
+ function choose(m){drafts.set(active.id,readDraft());active=m;redraw();$('#sheet').close();$('#result').textContent='Seuraava sarja: '+m.name+'.'}
+ function show(){list.replaceChildren();let total=0;for(const [title,group] of [['Ohjelman liikkeet',true],['Muut liikkeet',false]]){
+ const matches=moves.filter(m=>m!==active&&recommended.includes(m.id)===group&&m.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+ if(matches.length){list.append(node('h3',title));for(const m of matches){const button=node('button',m.name);button.className='choice secondary';button.onclick=()=>choose(m);list.append(button);total++}}}
+ if(!total)list.append(node('p','Hakua vastaavaa liikettä ei löydy.'))}
+ search.oninput=show;show();
+};
+$('#set').onsubmit=e=>{
+ e.preventDefault();if(!validInputs())return;
+ const draft=readDraft(), weight=weightValue(), reps=$('#reps').valueAsNumber;
+ records.push({...draft,move:active,weight,reps});
+ drafts.set(active.id,{weight:draft.weight,reps:draft.reps});
+ redraw();$('#result').textContent='Sarja kirjattu.';
+};
+redraw();
+</script></html>

@@ -17,3 +17,5 @@ Cross-links between pages are relative Markdown links (`[RIR](rir-tracking.md)`)
 Keep current behavior in the wiki. When a plan is superseded, move it to `docs/archive/`, repair its links and add it to the archive index with a pointer to the current page. Record proposed work separately from verified behavior.
 
 When changing a built-in program, follow [Changing a built-in template](wiki/storage.md#changing-a-built-in-template) for existing installations and upgrade tests.
+
+For exercise illustrations and animations, follow [the motion recipe guide](tools/motion/README.md). Select a matching rig, validate the recipe and render a preview.

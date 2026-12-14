@@ -1,0 +1,28 @@
+{
+  "rig": "wall-calf-stretch",
+  "title": "Pohjevenytys",
+  "cue": "Pidä takajalka suorana ja kantapää maassa.",
+  "source": "NHS · Flexibility exercises",
+  "steps": [
+    {
+      "pose": "ready",
+      "label": "Kädet seinällä",
+      "ms": 0
+    },
+    {
+      "pose": "lean",
+      "label": "Nojaa eteen",
+      "ms": 1400
+    },
+    {
+      "pose": "lean",
+      "label": "Pidä asento",
+      "ms": 2200
+    },
+    {
+      "pose": "ready",
+      "label": "Palauta",
+      "ms": 1400
+    }
+  ]
+}

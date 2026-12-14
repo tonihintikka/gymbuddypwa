@@ -1,0 +1,23 @@
+{
+  "rig": "bodyweight-squat",
+  "title": "Kehonpainokyykky",
+  "cue": "Pidä kädet edessä. Koukista lonkkia ja polvia ja nouse takaisin seisomaan.",
+  "source": "GymTrackin kyykkyluonnos, painoton muunnelma",
+  "steps": [
+    {
+      "pose": "stand",
+      "label": "Alkuasento",
+      "ms": 0
+    },
+    {
+      "pose": "squat",
+      "label": "Kyykisty",
+      "ms": 1700
+    },
+    {
+      "pose": "stand",
+      "label": "Nouse",
+      "ms": 1700
+    }
+  ]
+}

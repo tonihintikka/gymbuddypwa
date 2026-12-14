@@ -1,0 +1,23 @@
+{
+  "rig": "pec-fly",
+  "title": "Pec Fly",
+  "cue": "Vie kahvat yhteen ja palauta. Yläkuva havainnollistaa vipuja.",
+  "source": "Kuva 3681, liikerata suuntaa antava",
+  "steps": [
+    {
+      "pose": "open",
+      "label": "Auki",
+      "ms": 0
+    },
+    {
+      "pose": "closed",
+      "label": "Tuo kahvat yhteen",
+      "ms": 1600
+    },
+    {
+      "pose": "open",
+      "label": "Palauta",
+      "ms": 1600
+    }
+  ]
+}

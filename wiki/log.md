@@ -115,3 +115,7 @@ Documented permanent day edits and alternatives in [Programs](program.md), sessi
 ## [2026-12-11] fix | Upgrade saved 40+ lower days
 
 Program loading now migrates published lower-day defaults in IndexedDB. See [Changing a built-in template](storage.md#changing-a-built-in-template) for the migration and its regression tests.
+
+## [2026-12-14] ingest | Guides for the 40+ program
+
+All 28 exercises used across the five days and their alternatives have a movement guide in the day preview and active workout. See [Exercises](exercise.md#opening-an-exercise-guide).

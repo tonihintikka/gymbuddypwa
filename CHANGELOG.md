@@ -4,6 +4,8 @@ All notable changes to GymTrack PWA are documented here.
 
 ## Unreleased
 
+- Open a movement guide from a 40+ program day or the current exercise. The 28 guides work offline and include playback and manual scrubbing.
+
 - Existing installations now pick up the revised 40+ lower days when their saved exercises match an earlier default. Edited days keep their custom rows.
 
 - New built-in lat pulldown grip variations: Wide Overhand, Close Neutral (V-handle), Underhand and Wide Neutral. They group under Lat Pulldown, and the existing Lat Pulldown entry is unchanged.
