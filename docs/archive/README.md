@@ -12,3 +12,5 @@ These files preserve earlier proposals, checklists and delivery notes. An unchec
 | Testing | [test-fix-plan](test-fix-plan.md), [correctingtests](correctingtests.md), [testing-instructions](testing-instructions.md) | [testing](../../wiki/testing.md) |
 
 Earlier Cursor guides described a Material UI stack, planned data models and a handwritten service worker. The [historical editor guides](editor-guides/) preserve those assumptions. The current [repository guide](../../AGENTS.md) points editors to the wiki.
+
+The [three-movement prototype plan](motion-3d.md) led to a [standalone 3D preview](../../tools/motion3d/README.md).

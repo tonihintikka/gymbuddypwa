@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GymTrack · Liikestudio</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#14254a;background:#f3f6fc;--blue:#354cba;--line:#dce4f1;--muted:#546581}
+body{margin:0;padding:0 4vw 32px}
+main{max-width:1100px;margin:auto}
+button,input{font:inherit;cursor:pointer;accent-color:var(--blue)}
+button{color:inherit;min-height:44px;background:transparent;border:none;border-radius:12px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+button:hover{background:#e5eaff}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #289cbb;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none!important}
+header,.brand,.row,.top,.transport,.tools{display:flex;align-items:center}
+header,.row,.top,.transport{justify-content:space-between}
+header{height:96px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-.8px;gap:10px}
+.logo{width:37px;height:37px;display:grid;place-items:center;background:var(--blue);color:white;border-radius:12px}
+.brand small{margin-left:7px;padding-left:17px;border-left:1px solid #c5d1e4;color:var(--muted);font-size:16px;letter-spacing:-.1px;font-weight:500}
+#open{background:white;border:1px solid var(--line);font-size:14px}
+#open[aria-expanded=true]{background:var(--blue);color:white}
+nav{display:flex;background:#e6ecf7;padding:5px;border-radius:16px;margin-bottom:20px;gap:3px}
+nav button{flex:1;gap:11px;color:#516183;font-size:16px;min-height:50px}
+nav button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 2px 6px #21356317}
+nav .num{font-size:12px;font-variant-numeric:tabular-nums;background:#dce4f4;color:#53698c;padding:4px 6px;border-radius:6px}
+nav button[aria-pressed=true] .num{background:#e6ebff;color:var(--blue)}
+article{background:white;box-shadow:0 15px 44px #2842760c;border:1px solid var(--line);border-radius:26px;overflow:hidden;display:grid;grid-template-columns:58% 42%}
+.viewer{background:radial-gradient(ellipse at 42% 40%,#fafcff 0,#eaf1ff 64%,#dfe8ff 100%);display:flex;flex-direction:column;position:relative;min-width:0;min-height:570px}
+.stage{position:relative;flex:1}
+canvas,#flat{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#flat svg{width:100%;height:100%}
+.top{position:absolute;inset:14px 14px auto 19px;pointer-events:none;align-items:flex-start}
+#hint{padding-top:10px}
+#markers{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#skeleton[aria-pressed=true]{background:var(--blue);color:white}
+.top span{display:inline-flex;align-items:center;gap:6px;color:#556c93;font-weight:550;font-size:13px}
+.tools{flex-direction:column;align-self:start;pointer-events:auto;background:#ffffffdf;border:1px solid #dae2f2;border-radius:14px;box-shadow:0 3px 12px #20365e0a}
+.tools button{width:44px;padding:0}
+#views{display:flex;align-self:center;gap:2px;padding:4px;border-radius:16px;background:#ffffffed;border:1px solid #dfe6f2;margin:0 0 22px;box-shadow:0 5px 15px #1e437312}
+#views button{font-size:14px;min-width:44px;padding:0 15px}
+#views button[aria-pressed=true]{background:#e6ebff;color:var(--blue)}
+aside{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,3vw,40px);gap:22px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.55px;color:var(--blue);text-transform:uppercase}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3vw,41px);letter-spacing:-1.55px;line-height:1.12;margin:9px 0 12px}
+p{font-size:16px;color:var(--muted);line-height:1.55}
+.controls{border-block:1px solid var(--line);padding:19px 0}
+#phase{font-weight:650;font-size:18px}
+#time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;background:transparent;height:44px;margin:0;display:block;--pos:0%;touch-action:pan-y}
+input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--blue) var(--pos),#e2e8f4 var(--pos));height:6px;border-radius:10px}
+input::-webkit-slider-thumb{appearance:none;width:21px;height:21px;background:white;border:5px solid var(--blue);border-radius:50%;margin-top:-7px;box-shadow:0 2px 6px #182f6938}
+input::-moz-range-track{background:#e2e8f4;height:6px}
+input::-moz-range-thumb{background:var(--blue);border:none;width:20px;height:20px}
+.transport{gap:9px;margin-top:8px}
+.transport button{background:#edf1fb;min-height:50px;min-width:50px;color:var(--blue)}
+#play{background:var(--blue);flex:1;color:#fff}
+.tip{display:flex;align-items:flex-start;gap:12px}
+.tip svg{color:#087d80;margin-top:2px}
+.tip p{font-size:15px}
+#edit{border:1px solid var(--line);margin-top:16px;background:#fff;border-radius:20px;padding:20px 24px}
+#edit h2{letter-spacing:-.4px;font-size:20px}
+#edit p,footer{font-size:13px;color:var(--muted)}
+#edit button{color:var(--blue);font-size:14px}
+#sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;padding-top:16px}
+#sizes label{font-size:15px;font-weight:600}
+#sizes output{color:var(--blue);font-size:14px;font-variant-numeric:tabular-nums}
+#sizes small{font-size:12px;display:block;margin-top:4px;color:var(--muted);font-weight:400}
+footer{padding:18px 3px;display:flex;gap:8px;align-items:center}
+@media(min-width:821px){
+  #done{display:none}
+  main:has(#edit:not([hidden])) .viewer{min-height:440px}
+  main:has(#edit:not([hidden])) aside{gap:14px;padding-block:22px}
+}
+@media(max-width:820px){
+  body{padding:0 12px max(16px,env(safe-area-inset-bottom))}
+  main{max-width:590px}
+  header{height:66px}
+  .brand{gap:7px;font-size:20px}.brand small{display:none}.logo{height:32px;width:32px}
+  #open{padding:0 11px;font-size:13px}
+  nav{margin-bottom:10px;padding:4px;gap:0}
+  nav button{min-height:44px;padding:0 4px;font-size:clamp(12px,3.55vw,15px);letter-spacing:-.3px}.num{display:none}
+  article{display:flex;flex-direction:column;border-radius:20px}
+  .viewer{min-height:0;height:clamp(308px,45svh,470px)}
+  .top{inset:9px 8px auto 10px}.top span{align-self:start;margin-top:5px;font-size:11px}.tools{border-radius:12px;flex-direction:row;background:#ffffffaf}
+  .viewer{padding-top:48px}
+  .stage{position:static}
+  .viewer{position:relative}
+  canvas,#markers,#flat{top:48px;height:calc(100% - 112px)}
+  .top{top:6px;align-items:center}
+  #hint{padding:0;margin-top:8px;font-size:12px}
+  .viewer{height:clamp(347px,47svh,480px)}
+  #views{margin:0 0 10px;padding:3px;border-radius:14px;max-width:99%}
+  #views button{padding:0 clamp(5px,2.4vw,14px);font-size:13px}
+  aside{display:contents}
+  #intro,.tip{padding:0 17px 14px}.eyebrow{display:none}
+  h1{font-size:24px;letter-spacing:-.7px;margin:0 0 6px}
+  p,.tip p{font-size:14px}
+  .controls{order:-1;padding:13px 17px;border-top:0;margin-bottom:15px}
+  .viewer{order:-2}
+  .transport{margin-top:0}.transport button{min-height:45px}
+  #phase{font-size:16px}
+  .tip{gap:7px}.tip svg{width:18px}
+  #edit{margin-top:0;padding:10px 15px;border-radius:0 0 18px 18px;border-top:none}
+  #sizes{grid-template-columns:1fr;gap:0;padding:4px 0}
+  #sizes label{display:grid;grid-template-columns:46% 1fr;align-items:center;font-size:13px}
+  #sizes small{font-size:11px;margin:0}#sizes .row{padding-right:10px}#sizes output{font-size:12px}
+  #edit h2{font-size:17px}
+  #edit #done{display:flex;width:100%;margin-top:8px;background:#eef2ff}
+  main:has(#edit:not([hidden])) aside{display:none}
+  main:has(#edit:not([hidden])) article{border-radius:18px 18px 0 0}
+  main:has(#edit:not([hidden])) .viewer{height:clamp(284px,calc(100svh - 471px),430px)}
+  main:has(#edit:not([hidden])) .tools button:is(#plus,#minus){display:none}
+}
+@media(max-width:355px){
+  #sizes label{grid-template-columns:52% 1fr}
+  #hint{font-size:0}.transport button{padding:0 9px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path transform="rotate(-33 12 12)" d="M3 10v4m3-7v10M6 12h12m0-5v10m3-7v4"/></svg></span>GymTrack<small>Liikestudio</small></div>
+<button id="open" aria-expanded="false" aria-controls="edit"></button>
+</header>
+<nav aria-label="Valitse liike"></nav>
+<article>
+<div class="viewer">
+  <div class="stage">
+    <canvas aria-label="Liikemalli. Kierrä vetämällä tai nuolinäppäimillä." tabindex="0"></canvas>
+    <svg id="markers" aria-hidden="true"></svg>
+    <div id="flat" hidden></div>
+    <div class="top"><span id="hint"></span><div class="tools">
+      <button id="skeleton" aria-label="Nivelpisteet" title="Näytä tai piilota nivelpisteet" aria-pressed="false"></button>
+      <button id="reset" aria-label="Palauta kuvakulma"></button>
+      <button id="plus" aria-label="Lähennä"></button>
+      <button id="minus" aria-label="Loitonna"></button>
+    </div></div>
+  </div>
+  <div id="views" role="group" aria-label="Kuvakulma"></div>
+</div>
+<aside>
+  <div id="intro"><div class="eyebrow" id="tag"></div><h1></h1><p id="cue"></p></div>
+  <div class="controls">
+    <div class="row"><span id="phase"></span><span id="time"></span></div>
+    <input id="line" type="range" min="0" max="1000" value="0" aria-label="Liikkeen vaihe">
+    <div class="transport">
+      <button id="start" aria-label="Alkuasento"></button>
+      <button id="play"></button>
+      <button id="speed" aria-label="Toistonopeus">1×</button>
+    </div>
+  </div>
+  <div class="tip"><span id="eye"></span><p id="focus"></p></div>
+</aside>
+</article>
+<section id="edit" hidden>
+  <div class="row"><h2>Mittasuhteet</h2><button id="defaults">Palauta oletukset</button></div>
+  <div id="sizes"></div>
+  <p>Mitat ovat arvioita. Ne muuttavat esimerkkihahmoa ja säilyvät vain tämän sivun muistissa.</p>
+<button id="done">Valmis</button>
+</section>
+<footer></footer>
+</main>
+<script>/*BUNDLE*/</script>
+</body></html>

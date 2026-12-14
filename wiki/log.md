@@ -127,3 +127,7 @@ All 28 exercises used across the five days and their alternatives have a movemen
 ## [2026-12-14] lint | Type the workout tests and exercise picker
 
 The [workout screen tests](../src/features/workout/__tests__/workoutScreenFixture.tsx) share a typed context fixture. The [provider and hook](architecture.md) live in separate modules for React Fast Refresh. The [progress picker](../src/features/progress/components/ExercisePicker.tsx) accepts grouped exercises or the history hook's result.
+
+## [2026-12-14] ingest | Three movement previews
+
+The [3D experiment](exercise.md#standalone-3d-prototype) runs in a local HTML file. It has its own dependencies and tests. The app bundle and IndexedDB schema are unchanged.

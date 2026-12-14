@@ -1,0 +1,19 @@
+[
+  {
+    "id": "goblet-squat", "rig": "goblet", "seconds": 4.8,
+    "stance": 0.43, "toeOut": 18, "drop": 0.451, "lean": 29,
+    "labels": ["Alkuasento", "Kyykisty", "Ala-asento", "Nouse"],
+    "focus": "Ylhäältä näet jalkaterien suunnan ja niiden välisen etäisyyden."
+  },
+  {
+    "id": "hack-squat", "rig": "sled", "seconds": 5.2,
+    "stance": 0.39, "toeOut": 12, "travel": 0.405, "railAngle": 39,
+    "labels": ["Alkuasento", "Laske kelkkaa", "Ala-asento", "Nosta kelkkaa"],
+    "focus": "Sivulta näet, miten kelkka liikkuu kiskoilla. Laite on suuntaa antava."
+  },
+  {
+    "id": "bird-dog", "rig": "quadruped", "seconds": 8,
+    "labels": ["Konttausasento", "Ojenna", "Pidä ojennus", "Palauta"],
+    "focus": "Ylhäältä näet, kumpi käsi ja jalka ojentuvat yhtä aikaa."
+  }
+]
