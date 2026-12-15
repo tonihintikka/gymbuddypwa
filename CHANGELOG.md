@@ -2,6 +2,10 @@
 
 All notable changes to GymTrack PWA are documented here.
 
+## 2026-12-15
+
+- Updated the 40+ animations and thumbnails so hands follow forearms and feet follow the shin or footplate. The 3D generator now stops when a joint exceeds the model’s angle limits.
+
 ## 2026-12-14
 
 ### 3D exercise guides

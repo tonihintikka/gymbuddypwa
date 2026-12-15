@@ -1,11 +1,7 @@
+import {checkPose,footPitch} from './limits.mjs';
 import {movement,otherRigs} from './exercises.mjs';
-import { Vector3 } from 'three';
-
-export const V = (x=0, y=0, z=0) => new Vector3(x,y,z);
-export const rad = angle => angle * Math.PI / 180;
-export const up = angle => V(0, Math.cos(angle), Math.sin(angle));
-export const forward = angle => V(0, -Math.sin(angle), Math.cos(angle));
-export const offset = (p, dir, d) => p.clone().addScaledVector(dir, d);
+import {V,rad,up,forward,offset,joint} from './geometry.mjs';
+export {V,rad,up,forward,offset,joint} from './geometry.mjs';
 export const dims = { thigh: .455, shin: .445, spine: .525, upperArm: .295, lowerArm: .275 };
 export const measurements = {
   thigh:['Reisi',37,54,'Lonkasta polveen'],
@@ -22,6 +18,10 @@ const schemas = {
   lever: {stance:[.28,.6], toeOut:[0,40]}
 };
 
+// Exercise the nominal pose and every combination of slider endpoints.
+export const sampleSizes=[dims,...Array.from({length:32},(_,mask)=>Object.fromEntries(
+  Object.entries(measurements).map(([k,a],i)=>[k,a[1+((mask>>i)&1)]/100])))];
+
 export function validate(move) {
   const fields = Object.hasOwn(schemas,move.rig) && schemas[move.rig];
   if (!fields || !/^[a-z0-9-]+$/.test(move.id) || !Array.isArray(move.labels) ||
@@ -34,17 +34,16 @@ export function validate(move) {
   for(const key of Object.keys(move)){
     if(!['id','rig','seconds','labels','focus',...Object.keys(fields)].includes(key)) throw Error('Tuntematon kenttä: '+key);
   }
-  for (let i=0;i<=100;i++) pose(move,i/100);
-}
-
-// Intersection of two spheres, in the plane selected by the pole vector.
-export function joint(a,b,l1,l2,pole) {
-  const d = a.distanceTo(b);
-  if (d>l1+l2+1e-6 || d<Math.abs(l1-l2)+1e-6) throw Error('Nivel ei yllä kohteeseen: '+d);
-  const axis = b.clone().sub(a).normalize();
-  const along = (l1*l1-l2*l2+d*d)/(2*d);
-  const side = pole.clone().addScaledVector(axis,-pole.dot(axis)).normalize();
-  return offset(a,axis,along).addScaledVector(side,Math.sqrt(Math.max(0,l1*l1-along*along)));
+  for(const size of sampleSizes){
+    for(let i=0;i<=100;i++){
+      try{
+        checkPose(move,pose(move,i/100,size),size);
+      }catch(error){
+        const cm=Object.entries(size).map(([k,v])=>measurements[k][0]+' '+(v*100).toFixed(1)).join(', ');
+        throw Error(move.id+' / '+i+' % / '+error.message+' / '+cm+' cm',{cause:error});
+      }
+    }
+  }
 }
 
 export function rail(move, lengths=dims) {
@@ -70,7 +69,9 @@ export function pose(move,t,lengths=dims) {
   let tilt, hip, platform=0, ankleBase=V(0,.095,0);
   if (bird) {
     hip = V(0,.073+thigh,-.18);
-    tilt = Math.acos((upperArm+lowerArm+.054-hip.y)/spine);
+    // If the arms are long, reach slightly forward with the supporting
+    // hands instead of pitching the pelvis up past the extended leg.
+    tilt = Math.acos(Math.min(Math.sin(rad(17)),(upperArm+lowerArm+.054-hip.y)/spine));
   } else if (hack) {
     const r=rail(move,lengths);
     hip=offset(r.origin,r.dir,-depth*move.travel*scale);
@@ -90,14 +91,16 @@ export function pose(move,t,lengths=dims) {
     if(bird){
       const reach=(t<.5?-1:1)===s;
       const arm=reach?depth:0, leg=reach?0:depth;
-      const armAngle=arm*(Math.PI/2+.065);
-      const thighAngle=leg*(Math.PI/2+.055);
-      const shinAngle=leg*.055;
+      const support=Math.acos(Math.min(1,(shoulder.y-.054)/(upperArm+lowerArm)));
+      const armAngle=support*(1-arm)+arm*(Math.PI/2+.065);
+      const reachAngle=Math.min(Math.PI/2+.055,tilt+rad(15));
+      const thighAngle=leg*reachAngle;
+      const shinAngle=.23*(1-leg)+leg*(reachAngle-Math.PI/2);
       K=offset(H,up(thighAngle),-thigh);
       A=offset(K,forward(shinAngle),-shin);
-      // The trailing foot lifts without passing through the floor.
-      footAngle=Math.PI-.18+leg*.18;
-      handAngle=-.12*Math.sin(Math.PI*arm);
+      footAngle=footPitch(K,A,rad(38-22*leg));
+      // Open palm rests flat, then straightens relative to the forearm.
+      handAngle=(Math.PI/2-support)*(1-arm);
       E=offset(S,up(-armAngle),-upperArm);
       W=offset(E,up(-armAngle),-lowerArm);
     }else{

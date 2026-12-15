@@ -1,23 +1,67 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import moves from './moves.json' with {type:'json'};
-import {pose,rail,dims,measurements,validate,offset,up,forward,V} from './pose.mjs';
+import {checkPose,footPitch} from './limits.mjs';
+import {dims,pose,rail,sampleSizes,validate,offset,up,forward,V} from './pose.mjs';
 
+import {pressPlate,pressRail} from './exercises.mjs';
 const near=(x,y)=>assert.ok(Number.isFinite(x) && Math.abs(x-y)<1e-7,x+' != '+y);
 const same=(a,b)=>near(a.distanceTo(b),0);
-const samples=Array.from({length:32},(_,mask)=>Object.fromEntries(
-  Object.entries(measurements).map(([k,a],i)=>[k,a[1+((mask>>i)&1)]/100])));
-samples.push(dims);
+
 
 test('rejects unknown rigs, extra keys and invalid durations',()=>{
   for(const delta of [{rig:'typo'},{feet:2},{seconds:-1},{stance:0},{lean:NaN}]){
     assert.throws(()=>validate({...moves[0],...delta}));
   }
 });
+test('rejects a fixed horizontal shoe as the seated leg straightens',()=>{
+  const move=moves.find(m=>m.rig==='seated-curl');
+  const p=pose(move,0);
+  const leg=p.sides[0];
+  leg.footAngle=0;
+  assert.throws(()=>checkPose(move,p,dims),/oikea .*nilkka/);
+  leg.footAngle=footPitch(leg.K,leg.A);
+  near(forward(leg.footAngle).dot(leg.A.clone().sub(leg.K)),0);
+  checkPose(move,p,dims);
+});
+
+test('rejects impossible poses even when bone lengths stay constant',()=>{
+  const move=moves.find(m=>m.rig==='curl');
+  const invalid=(change,reason)=>{
+    const p=pose(move,0);
+    change(p.sides[1],p);
+    assert.throws(()=>checkPose(move,p,dims),reason);
+  };
+  invalid(l=>{
+    l.K=offset(l.H,forward(0),dims.thigh);
+    l.A=offset(l.K,forward(-.15),dims.shin);
+  },/vasen .*polvi/);
+  invalid(l=>{l.A=offset(l.K,V(1),dims.shin)},/jalka sivulle/);
+  invalid(l=>{
+    l.K=offset(l.H,up(1),-dims.thigh);
+    l.A=offset(l.K,up(1),-dims.shin);
+  },/lonkka/);
+  invalid(l=>{l.W=offset(l.E,up(.3),-dims.lowerArm)},/kyynärpää/);
+  invalid(l=>{l.W=l.E.clone().lerp(l.S,dims.lowerArm/dims.upperArm)},/kyynärpää/);
+  invalid(l=>{
+    l.E=offset(l.S,forward(0),-dims.upperArm);
+    l.W=offset(l.E,forward(0),-dims.lowerArm);
+  },/olkapää/);
+  invalid(l=>{l.handAngle=2},/ranne/);
+  invalid((l,p)=>{p.headTilt=2},/niska/);
+  invalid(l=>{l.A.y=NaN},/pituus/);
+});
+
+test('reports the failing phase, side, joint and dimensions for a valid schema',()=>{
+  const move=moves.find(m=>m.rig==='goblet');
+  assert.throws(()=>validate({...move,drop:.49,lean:40,stance:.28}),
+    /goblet-squat .*\d+ % .*oikea .*nilkka .*Reisi .*Sääri/);
+});
+
 for(const move of moves){
   test(move.id+' keeps lengths and contacts through the full cycle at all slider extremes',()=>{
     validate(move);
-    for(const len of samples){
+    for(const len of sampleSizes){
       const initial=pose(move,0,len);
       const mid=pose(move,['quadruped','dead'].includes(move.rig)?.25:.5,len);
       assert(mid.sides.some((l,j)=>['W','E','A','K','S','H'].some(k=>l[k].distanceTo(initial.sides[j][k])>.02)));
@@ -33,7 +77,7 @@ for(const move of moves){
           if(move.rig==='quadruped'){
             if((t<.5?-1:1)===l.s){
               same(l.K,ref.K);
-              if(!['dead','calf','leg-press','seated-curl'].includes(move.rig))same(l.A,ref.A);
+              same(l.A,ref.A);
               assert(l.W.z>=ref.W.z-1e-7);
               if(p.depth===1)assert(l.W.z>l.S.z+.4);
             }else{
@@ -49,11 +93,15 @@ for(const move of moves){
               near(p[contact].distanceTo(p.pivot),initial[contact].distanceTo(p.pivot));
             }
             if(move.rig==='leg-press'){
+              near(l.footAngle,pressPlate);
               same(p.hip,initial.hip);
               same(p.shoulder,initial.shoulder);
-              near(l.A.clone().sub(ref.A).cross(up(l.footAngle)).length(),0);
+              near(l.A.clone().sub(ref.A).cross(up(pressRail)).length(),0);
             }
-            if(move.rig==='seated-curl')same(l.K,ref.K);
+            if(move.rig==='seated-curl'){
+              same(l.K,ref.K);
+              near(forward(l.footAngle).dot(l.A.clone().sub(l.K)),0);
+            }
             if(move.rig==='calf'){
               const toe=leg=>offset(leg.A,up(leg.footAngle),-.095).addScaledVector(forward(leg.footAngle),.175);
               same(toe(l),toe(ref));

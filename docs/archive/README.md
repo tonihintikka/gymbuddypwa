@@ -6,7 +6,7 @@ These files preserve earlier proposals, checklists and delivery notes. An unchec
 | --- | --- | --- |
 | Product and backlog | [gymapppwa](gymapppwa.md), [todo](todo.md), [project-todo](project-todo.md), [feature-plans](feature-plans.md) | [architecture](../../wiki/architecture.md) |
 | Workout and navigation | [navigation-and-day-preview-spec](navigation-and-day-preview-spec.md), [workout-session-flow-spec](workout-session-flow-spec.md), [apple-compliance-and-ux-plan](apple-compliance-and-ux-plan.md), [modern-ui-and-navigation-todo](modern-ui-and-navigation-todo.md), [mobile-first-ux-todo](mobile-first-ux-todo.md), [layout-consistency-fix](tech-notes/layout-consistency-fix.md) | [workout-flow](../../wiki/workout-flow.md) |
-| 3D exercise guides | [40+ guide plan](40plus-3d.md) | [Exercise guides](../../wiki/exercise.md#opening-an-exercise-guide) |
+| 3D exercise guides | [40+ guide plan](40plus-3d.md), [joint limits](joint-limits.md) | [Exercise guides](../../wiki/exercise.md#3d-exercise-guides), [joint angles](../../wiki/exercise.md#joint-angles) |
 | Programming | [edit-program-day-spec](edit-program-day-spec.md) | [program](../../wiki/program.md) |
 | Exercise catalog | [exercise-structure-todo](exercise-structure-todo.md), [compact-filter-todo](compact-filter-todo.md) | [exercise](../../wiki/exercise.md) |
 | Reporting | [progress-feature-plan](progress-feature-plan.md), [progress-modernization-todo](progress-modernization-todo.md), [progress-exercise-prioritization-plan](progress-exercise-prioritization-plan.md), [progress-report-spec](progress-report-spec.md) | [progress](../../wiki/progress.md) |

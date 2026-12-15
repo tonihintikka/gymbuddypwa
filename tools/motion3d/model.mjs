@@ -1,3 +1,4 @@
+import {headPitch} from './limits.mjs';
 import {equipment} from './equipment.mjs';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -142,14 +143,21 @@ function body(parent,move,len){
       foot.position.copy(A);
       foot.rotation.set(footAngle,rad(s*(move.toeOut||0)),0,'XYZ');
       palm.position.copy(W);
-      palm.rotation.x=bird?handAngle:0;
+      if(bird){
+        // The open palm points along +Z. Positive wrist pitch turns the
+        // fingers toward the front of the figure from a hanging arm.
+        palm.rotation.x=Math.PI/2-Math.atan2(W.z-E.z,E.y-W.y)-handAngle;
+      }else{
+        palm.quaternion.copy(forearm.quaternion);
+        palm.rotateX(-handAngle);
+      }
     };
   });
   return p=>{
     chest.position.copy(p.hip);
     chest.rotation.x=p.tilt;
     head.position.copy(offset(p.shoulder,up(p.headTilt??p.tilt),.095));
-    head.rotation.x=p.headTilt??(bird || p.tilt<-.65 || move.rig==='extension'?p.tilt:p.tilt*.45);
+    head.rotation.x=headPitch(move,p);
     if(bell) bell.position.copy(p.grip);
     p.sides.forEach((side,i)=>limbs[i](side));
   };

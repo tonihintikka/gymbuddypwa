@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && npm run check:motion && vite build",
+    "check:motion": "node tools/motion3d/check-catalog.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

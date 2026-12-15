@@ -135,3 +135,7 @@ The [3D experiment](exercise.md#3d-exercise-guides) runs in a local HTML file. I
 ## [2026-12-14] ingest | Interactive guides for the 40+ program
 
 All 28 exercises now have [3D guides](exercise.md#3d-exercise-guides) and tappable thumbnails. The [offline checks](testing.md#3d-guides) cover all default and alternative movements.
+
+## [2026-12-14] fix | Check joint angles before rendering exercise guides
+
+The [3D generator](exercise.md#joint-angles) now checks the same poses before building the app, preview or thumbnails. [Regression tests](testing.md#3d-guides) cover joint errors that passed the length checks.

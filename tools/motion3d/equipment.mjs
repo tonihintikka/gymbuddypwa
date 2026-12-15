@@ -1,4 +1,4 @@
-import { families } from './exercises.mjs';
+import { families,pressPlate,pressRail,romanPlate } from './exercises.mjs';
 import {V, offset, forward, up, rad, pose} from './pose.mjs';
 
 // Each implement shares its contact points with the pose. Only moving parts update.
@@ -136,9 +136,9 @@ export function equipment(root, move, len, parts) {
   }
   if(k==='leg-press'){
     const slide=group(root);
-    const n=up(rad(46)-Math.PI);
-    const direction=up(rad(46));
-    slide.rotation.x=rad(46)-Math.PI;
+    const n=up(pressPlate);
+    const direction=up(pressRail);
+    slide.rotation.x=pressPlate;
     box(slide,V(0,-.04),.79,.08,.56,navy);
     for(let i=-5;i<=5;i++)box(slide,V(0,0,.042*i),.71,.006,.014,trim);
     const high=offset(p.sides[1].A,n,-.095);
@@ -182,6 +182,9 @@ export function equipment(root, move, len, parts) {
     for(const x of [-.397,.397])support(center.clone().add(V(x)));
   }
   if(k==='extension'){
+    const foot=offset(p.sides[0].A,up(romanPlate),-.136);
+    foot.x=0;
+    pad(foot,.59,.35,romanPlate);
     const contact=offset(hip,forward(rad(41)),.136).addScaledVector(up(rad(41)),-.125);
     pad(contact,.46,.352,rad(41)-Math.PI/2);
     support(contact);

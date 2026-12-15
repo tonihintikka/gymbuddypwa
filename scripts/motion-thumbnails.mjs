@@ -1,3 +1,4 @@
+import '../tools/motion3d/check-catalog.mjs';
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';

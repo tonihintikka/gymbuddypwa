@@ -1,5 +1,11 @@
 // Coordinates are in metres. +Y is up, +Z is the direction a standing figure faces.
-import { V, up, forward, offset, rad, joint } from './pose.mjs';
+import {footPitch} from './limits.mjs';
+import { V, up, forward, offset, rad, joint } from './geometry.mjs';
+
+// The sled travels along the rail. The footplate has its own fixed pitch.
+export const pressRail=rad(46);
+export const pressPlate=pressRail-Math.PI+rad(18);
+export const romanPlate=rad(29);
 
 export const families={
   bench:['barbell-bench','dumbbell-bench','incline-bench','smith'],
@@ -37,7 +43,7 @@ export function movement(move,t,len,cycle) {
   } else if(bridge){
     // Pivot about the upper back while the heels stay planted.
     const height=k==='thrust'?.115+shin:.127;
-    const raised=k==='thrust' ? height : height+spine*.52;
+    const raised=k==='thrust' ? height : height+spine*.43;
     const y=low+q*(raised-low);
     tilt=-Math.PI/2-Math.asin((y-height)/spine);
     hip=offset(V(0,height,-spine),up(tilt),-spine);
@@ -48,16 +54,18 @@ export function movement(move,t,len,cycle) {
     tilt=-Math.PI/2;
   } else if(k==='extension'){
     const dir=up(rad(41));
-    ankle.z=-.49;
+    platform=romanPlate;
+    ankle=V(0,.095*Math.cos(platform)+.193*Math.sin(platform)+.03,-.49);
     hip=offset(ankle,dir,legs*.993);
     tilt=rad(41+62*q);
   } else if(k==='leg-press'){
-    tilt=-rad(41);
-    platform=rad(46)-Math.PI;
+    tilt=-rad(50);
+    platform=pressPlate;
     hip=V(0,.33,-.43);
-    ankle=offset(hip,up(rad(46)),legs*(.974-.425*q));
+    ankle=offset(hip,up(pressRail),legs*(.974-.29*q));
   } else if(k==='lever'){
     // Shoulder contact follows a circle around the fixed axle behind the lifter.
+    ankle.z=.062;
     const raised=V(0,.095+.967*legs,-.055).addScaledVector(up(.14),spine);
     pivot=raised.clone().add(V(0,-.24,-1.02));
     const a=rad(24*q);
@@ -87,12 +95,12 @@ export function movement(move,t,len,cycle) {
       const d=sameSide?0:q;
       K=offset(H,up(d*1.41),thigh);
       A=offset(K,forward(0),shin);
-      footAngle=-Math.PI/2;
+      footAngle=footPitch(K,A);
     }else if(k==='seated-curl'){
       K=H.clone().add(V(0,0,thigh));
-      const bend=.09+q*1.53;
+      const bend=.09+q*(Math.PI/2-.09);
       A=offset(K,forward(bend),shin);
-      footAngle=bend-Math.PI/2;
+      footAngle=footPitch(K,A);
     }else{
       if(seated||bench){A.x=s*.161;}
       const pole=k==='leg-press'?V(.23*s,1,-1):V(.25*s,bridge||bench||seated?1:.2,1);
@@ -107,7 +115,7 @@ export function movement(move,t,len,cycle) {
       const width=db?.201+.142*q:.338;
       const dz=k==='smith'?.103:(.025+(flat?.155:.112)*q);
       const h=Math.sqrt((reach*.977)**2-(width-.184)**2-dz*dz);
-      const y=h*(1-q)+(db?.082:flat?.17:.14)*q;
+      const y=h*(1-q)+(db?.13:flat?.17:.14)*q;
       hold(S.clone().add(V((width-.184)*s,y,dz)),V(s*.9,-.85,.78));
     }else if(row){
       hold(handle.clone().add(V((k==='close-row'?.075:.26)*s)),V(.24*s,.23,-1));
@@ -136,8 +144,8 @@ export function movement(move,t,len,cycle) {
       arms(V(s*Math.sin(a),-Math.cos(a),.07),V(s*Math.sin(a-.11),-Math.cos(a-.11),.26));
     }else if(k==='face-pull'){
       const dx=(.09+.186*q)-.184;
-      const z=.976*Math.sqrt(reach**2-dx**2)*(1-q)+.115*q;
-      hold(S.clone().add(V(s*dx,.115*q,z)),V(s,.12,-.2));
+      const z=.976*Math.sqrt(reach**2-dx**2)*(1-q)+.157*q;
+      hold(S.clone().add(V(s*dx,.132*q,z)),V(s,.12,-.2));
     }else if(k==='pallof'){
       const dz=.183*(1-q)+Math.sqrt((reach*.97)**2-.142**2-.09**2)*q;
       hold(S.clone().add(V(-s*.142,-.09,dz)),V(.4*s,-1,0));

@@ -32,3 +32,9 @@ The 40+ program has 28 distinct movements including alternatives. [GuideButton](
 Rotate by dragging, select one of five angles or zoom. Tap 1× to slow playback to half speed. The joint overlay and five lengths illustrate a model. Lengths reset on reload. Machine shapes are schematic. The app does not infer a person's joint centres or equipment settings.
 
 If WebGL 2 or the player is unavailable, the [SVG animation](../src/features/exercise/guides/scenes.ts) still works. Exercises with only a description keep the text guide and generic icon in the workout. See [authoring instructions](../tools/motion3d/README.md) for the shared IDs, generator and checks. Adding artwork under existing IDs leaves the program data and IndexedDB schema unchanged.
+
+### Joint angles
+
+The app build, HTML preview and thumbnail generator call the same [pose checks](../tools/motion3d/pose.mjs). Each movement runs at 101 points in the cycle for the default proportions and all 32 combinations of the five slider endpoints. The [angle limits](../tools/motion3d/limits.mjs) apply to the model. A free foot follows the shin. On the leg press the foot follows the plate, whose angle is independent of the rail.
+
+A failed check stops generation and identifies the movement, phase and proportions. Joint errors also name the side, angle and accepted range. Review the [rendered motion](../tools/motion3d/README.md) for collisions and grip placement. Sampling can miss an error between frames.

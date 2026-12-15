@@ -48,6 +48,8 @@ Build commit `4a78187` in a separate directory. Keep its `dist` folder, then bui
 
 ## 3D guides
 
+Run `npm run check:motion` from the repository root to check the 3D catalog without a browser. Run `npm --prefix tools/motion3d test` for [regression and contact tests](../tools/motion3d/check-poses.mjs). These include a horizontal shoe on a straightened leg and a knee bending backwards. Both examples preserve bone lengths.
+
 After a production build, run `node scripts/guides-3d-acceptance.mjs` for WebKit. Add `--chrome` for Chrome. The [test](../scripts/guides-3d-acceptance.mjs) compares the recipe IDs with the current 40+ program, goes offline before the first open and checks the thumbnail, movement and focus for every exercise. It also checks camera controls, measurements, small displays and the SVG fallback. Set `WEBKIT_EXECUTABLE` as above if needed.
 
 The [iPhone check](../scripts/ios/Phone.swift) captures the default 3D view and the side view of Hack Squat before entering sets. Review the screenshots for empty canvases and controls obscured by the keyboard.
