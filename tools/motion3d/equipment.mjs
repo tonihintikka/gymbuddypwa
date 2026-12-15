@@ -1,5 +1,6 @@
 import {extraRigs} from './families.mjs';
 import { families,pressPlate,pressRail,romanPlate } from './exercises.mjs';
+import {thrustBarRadius} from './limits.mjs';
 import {V, offset, forward, up, rad, pose} from './pose.mjs';
 
 // Each implement shares its contact points with the pose. Only moving parts update.
@@ -185,9 +186,9 @@ export function equipment(root, move, len, parts) {
     pad(center,1.01,.36);
     for(const x of [-.397,.397])support(center.clone().add(V(x)));
     const bar=group(root);
-    rod(bar,V(-.88),V(.88),.021,metal);
+    rod(bar,V(-.88),V(.88),thrustBarRadius,metal);
     for(const s of both)weight(bar,V(.7*s),.18);
-    updates.push(({sides})=>bar.position.copy(mid(sides)));
+    updates.push(frame=>bar.position.copy(frame.bar));
   }
   if(k==='extension'){
     const foot=offset(p.sides[0].A,up(romanPlate),-.136);

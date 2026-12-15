@@ -35,25 +35,124 @@ function range(value,limits,label,fail){
   }
 }
 
-// Overhand grip on the bar in the hip crease. The bar travels with the pelvis.
-// Short arms on a long torso cannot reach the crease, so the grip slides
-// toward the shoulder along the same line and the hand stays on the bar.
-const thrustPad=0.09, thrustGripX=0.3;
-export function thrustGrip(hip,tilt,shoulder,upper,lower,side){
-  const crease=hip.clone();
-  crease.y+=-Math.sin(tilt)*thrustPad;
-  crease.z+=Math.cos(tilt)*thrustPad;
-  const gripX=thrustGripX*side;
-  const dx=gripX-shoulder.x;
-  const reach=(upper+lower)*0.975;
-  const budget=Math.sqrt(Math.max(0.04,reach*reach-dx*dx));
-  const yz=crease.clone().sub(shoulder);
-  yz.x=0;
-  const dist=yz.length();
-  const hand=crease.clone();
-  if(dist>budget)hand.addScaledVector(yz.normalize(),-(dist-budget));
-  hand.x=gripX;
-  return hand;
+// Rod radius of the hip-thrust bar. The same value is passed to the mesh.
+export const thrustBarRadius=0.021;
+const thrustGripX=0.3;
+// These copies are the pelvis oval, the shirt lathe and the thigh tube in
+// model.mjs. The mesh test fails if they drift apart.
+const pelvis={along:0.01, ry:0.126, rz:0.119};
+const shirtScaleZ=0.68;
+const shirtProfile=[[-.5,0],[-.47,.137],[-.35,.143],[-.12,.134],[.22,.177],[.36,.196],[.45,.176],[.5,.075],[.51,0]];
+const thighProfile=[[-.53,0],[-.50,.061],[-.25,.071],[.1,.089],[.34,.096],[.48,.093],[.56,0]];
+const kneeRadius=0.07;
+
+function splineRadius(profile,y){
+  // Catmull-Rom through the lathe samples, matching SplineCurve closely
+  // enough that the bar stays outside the real mesh.
+  const n=profile.length;
+  let i=0;
+  while(i<n-1 && profile[i+1][0]<y)i++;
+  const i0=Math.max(0,i-1), i1=Math.min(n-1,i), i2=Math.min(n-1,i+1), i3=Math.min(n-1,i+2);
+  const span=profile[i2][0]-profile[i1][0] || 1;
+  const t=Math.min(1,Math.max(0,(y-profile[i1][0])/span));
+  const p=k=>profile[k][1];
+  const t2=t*t, t3=t2*t;
+  return 0.5*((2*p(i1))+(-p(i0)+p(i2))*t+(2*p(i0)-5*p(i1)+4*p(i2)-p(i3))*t2+(-p(i0)+3*p(i1)-3*p(i2)+p(i3))*t3);
+}
+
+// Smallest anterior offset that keeps a bar of thrustBarRadius outside the
+// pelvis, shirt and thighs. along is toward the head from the hip joint.
+export function thrustBarOffset(hip,tilt,spine,H,K){
+  const faceY=-Math.sin(tilt), faceZ=Math.cos(tilt);
+  const axisY=Math.cos(tilt), axisZ=Math.sin(tilt);
+  const rel=(p)=>({t:(p.y-hip.y)*axisY+(p.z-hip.z)*axisZ, a:(p.y-hip.y)*faceY+(p.z-hip.z)*faceZ});
+  const pts=[];
+  for(let i=0;i<=48;i++){
+    const th=-Math.PI/2+Math.PI*i/48;
+    pts.push({t:pelvis.along+pelvis.ry*Math.sin(th), a:pelvis.rz*Math.cos(th), R:0});
+  }
+  const scaleY=spine+0.068, posY=spine*0.53;
+  for(let s=-0.04;s<=0.28;s+=0.01){
+    pts.push({t:s, a:splineRadius(shirtProfile,(s-posY)/scaleY)*shirtScaleZ, R:0});
+  }
+  const bones=[[H,K]];
+  const H2=H.clone(), K2=K.clone();
+  H2.x*=-1; K2.x*=-1;
+  bones.push([H2,K2]);
+  for(const [h,k] of bones){
+    const dir=k.clone().sub(h);
+    for(let f=0;f<=1.001;f+=0.04){
+      const c=h.clone().addScaledVector(dir,f);
+      const q=rel(c);
+      pts.push({t:q.t, a:q.a, R:splineRadius(thighProfile,0.5-f)});
+    }
+    const q=rel(k);
+    pts.push({t:q.t, a:q.a, R:kneeRadius});
+  }
+  let best=null;
+  for(let along=-0.02;along<=0.14;along+=0.005){
+    let need=0.08;
+    for(const s of pts){
+      const dt=s.t-along, reach=s.R+thrustBarRadius;
+      if(Math.abs(dt)>=reach)continue;
+      need=Math.max(need, s.a+Math.sqrt(Math.max(0,reach*reach-dt*dt)));
+    }
+    const score=need+Math.abs(along-0.01)*0.55;
+    if(!best||score<best.score)best={along,ant:need};
+  }
+  const center=hip.clone();
+  center.y+=axisY*best.along+faceY*best.ant;
+  center.z+=axisZ*best.along+faceZ*best.ant;
+  return {...best,center};
+}
+
+// Gap between the bar surface and the modelled hip surface. Negative means
+// the rod penetrates. Zero means the rod is touching.
+export function thrustBarGap(hip,tilt,spine,H,K,along,ant){
+  const faceY=-Math.sin(tilt), faceZ=Math.cos(tilt);
+  const axisY=Math.cos(tilt), axisZ=Math.sin(tilt);
+  const rel=p=>({t:(p.y-hip.y)*axisY+(p.z-hip.z)*axisZ, a:(p.y-hip.y)*faceY+(p.z-hip.z)*faceZ});
+  let gap=1e9;
+  const consider=(t,a,R)=>{
+    gap=Math.min(gap, Math.hypot(a-ant,t-along)-(R+thrustBarRadius));
+  };
+  for(let i=0;i<=48;i++){
+    const th=-Math.PI/2+Math.PI*i/48;
+    consider(pelvis.along+pelvis.ry*Math.sin(th), pelvis.rz*Math.cos(th), 0);
+  }
+  const scaleY=spine+0.068, posY=spine*0.53;
+  for(let s=-0.04;s<=0.28;s+=0.01)consider(s, splineRadius(shirtProfile,(s-posY)/scaleY)*shirtScaleZ, 0);
+  const mirror=p=>{const q=p.clone();q.x*=-1;return q;};
+  for(const [h,k] of [[H,K],[mirror(H),mirror(K)]]){
+    const dir=k.clone().sub(h);
+    for(let f=0;f<=1.001;f+=0.04){
+      const q=rel(h.clone().addScaledVector(dir,f));
+      consider(q.t, q.a, splineRadius(thighProfile,0.5-f));
+    }
+    const q=rel(k);
+    consider(q.t, q.a, kneeRadius);
+  }
+  return gap;
+}
+
+export function thrustGrip(hip,tilt,shoulder,upper,lower,side,spine,H,K){
+  const bar=thrustBarOffset(hip,tilt,spine,H,K).center;
+  const grip=bar.clone();
+  grip.x=thrustGripX*side;
+  const reach=(upper+lower)*0.992;
+  const minReach=Math.abs(upper-lower)+0.015;
+  const dy=grip.y-shoulder.y, dz=grip.z-shoulder.z, yz2=dy*dy+dz*dz;
+  const dist=Math.hypot(grip.x-shoulder.x, dy, dz);
+  if(dist<=reach && dist>=minReach)return grip;
+  if(yz2>reach*reach){
+    return shoulder.clone().addScaledVector(grip.clone().sub(shoulder).normalize(), reach);
+  }
+  const span=Math.sqrt(Math.max(0,reach*reach-yz2));
+  let x=Math.min(shoulder.x+span, Math.max(shoulder.x-span, grip.x));
+  const minSpan=Math.sqrt(Math.max(0,minReach*minReach-yz2));
+  if(Math.abs(x-shoulder.x)<minSpan)x=shoulder.x+Math.sign(side||grip.x-shoulder.x)*minSpan;
+  grip.x=x;
+  return grip;
 }
 
 // Palm faces the bar. The forearm's shortest rotation rolls the thumb off the grip.
@@ -106,7 +205,9 @@ export function checkPose(move,p,lengths){
       range(wrap(pitch(forearm)-pitch(arm))*degrees,bounds.elbow,'kyynärpää',fail);
     }
     if(move.rig==='thrust'){
-      const grip=thrustGrip(p.hip,p.tilt,S,lengths.upperArm,lengths.lowerArm,l.s);
+      const bar=thrustBarOffset(p.hip,p.tilt,lengths.spine,l.H,l.K);
+      if(thrustBarGap(p.hip,p.tilt,lengths.spine,l.H,l.K,bar.along,bar.ant)<-1e-4)fail('tanko');
+      const grip=thrustGrip(p.hip,p.tilt,S,lengths.upperArm,lengths.lowerArm,l.s,lengths.spine,l.H,l.K);
       if(W.distanceTo(grip)>1e-4)fail('tanko');
       // The small bend points out and down. A pole above the chest folds it upward.
       if((E.x-S.x)*l.s<0.015)fail('kyynärpää taakse');

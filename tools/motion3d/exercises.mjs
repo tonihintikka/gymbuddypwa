@@ -1,5 +1,5 @@
 // Coordinates are in metres. +Y is up, +Z is the direction a standing figure faces.
-import {footPitch,thrustGrip} from './limits.mjs';
+import {footPitch,thrustBarOffset,thrustGrip} from './limits.mjs';
 import { V, up, forward, offset, rad, joint } from './geometry.mjs';
 
 // The sled travels along the rail. The footplate has its own fixed pitch.
@@ -84,6 +84,7 @@ export function movement(move,t,len,cycle) {
     const angle=Math.atan2(low.y-pivot.y,low.z-pivot.z)+q*reach*.52/radius;
     handle=offset(pivot,forward(-angle),radius);
   }
+  let bar=null;
   const sides=[-1,1].map(s=>{
     const H=hip.clone().add(V(.102*s));
     const S=shoulder.clone().add(V(.184*s));
@@ -159,14 +160,15 @@ export function movement(move,t,len,cycle) {
     }else if(k==='extension'){
       hold(offset(S,face,.184).addScaledVector(axis,-.089).addScaledVector(side,-.19),offset(side,axis,-1.65));
     }else if(k==='thrust'){
-      // Overhand grip just outside the hips. The elbow pole points out and down
-      // so the bend does not fold back over the shoulder.
-      hold(thrustGrip(hip,tilt,S,u,l,s),V(s*1.15,-1,.08));
+      // The rod sits on the front of the pelvis. Hands take an overhand grip
+      // just outside the hips, or as close to that grip as the arms allow.
+      bar??=thrustBarOffset(hip,tilt,spine,H,K).center;
+      hold(thrustGrip(hip,tilt,S,u,l,s,spine,H,K),V(s*1.15,-1,.08));
     }else{
       // Hands hold the seat handles.
       hold(offset(S,axis,-reach*.84).addScaledVector(face,.1).addScaledVector(side,.075),V(s*.4,.04,-1));
     }
     return {s,H,S,K,A,E,W,footAngle,handAngle};
   });
-  return {hip,shoulder,tilt,headTilt,grip:handle,pivot,sides,...cycle};
+  return {hip,shoulder,tilt,headTilt,grip:handle,pivot,bar,sides,...cycle};
 }

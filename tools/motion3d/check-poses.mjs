@@ -1,8 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {Group, Vector3} from 'three';
 import moves from './moves.json' with {type:'json'};
-import {checkPose,footPitch} from './limits.mjs';
+import {checkPose,footPitch,thrustBarRadius} from './limits.mjs';
 import {joint} from './geometry.mjs';
+import {model} from './model.mjs';
 import {dims,pose,rail,sampleSizes,validate,offset,up,forward,V} from './pose.mjs';
 
 import {pressPlate,pressRail} from './exercises.mjs';
@@ -51,6 +53,48 @@ test('rejects impossible poses even when bone lengths stay constant',()=>{
   invalid(l=>{l.handAngle=2},/ranne/);
   invalid((l,p)=>{p.headTilt=2},/niska/);
   invalid(l=>{l.A.y=NaN},/pituus/);
+});
+
+function barMeshGap(figure,p){
+  figure.set(p);
+  figure.root.updateMatrixWorld(true);
+  const face=forward(p.tilt), axis=up(p.tilt), bar=p.bar;
+  let gap=1e9;
+  const v=new Vector3();
+  figure.root.traverse(m=>{
+    if(!m.isMesh||!m.geometry?.attributes?.position||!m.material?.color)return;
+    const hex=m.material.color.getHex();
+    // Shirt, pelvis and thighs. Hands wrap the bar on purpose.
+    if(hex!==0x008f91 && hex!==0x203159)return;
+    const pos=m.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);
+      if(Math.abs(v.x)>0.45)continue;
+      const rel=v.clone().sub(p.hip);
+      const along=rel.dot(axis), ant=rel.dot(face);
+      const barAlong=bar.clone().sub(p.hip).dot(axis);
+      const barAnt=bar.clone().sub(p.hip).dot(face);
+      gap=Math.min(gap, Math.hypot(ant-barAnt, along-barAlong)-thrustBarRadius);
+    }
+  });
+  return gap;
+}
+
+test('keeps the hip thrust bar on the front of the hips',()=>{
+  const move=moves.find(m=>m.id==='hip-thrust');
+  const figure=model(new Group(), move, dims);
+  try{
+    for(const t of [0,.25,.5]){
+      const gap=barMeshGap(figure, pose(move,t));
+      assert.ok(gap>=-5e-4, 'bar penetrates at '+t+' by '+gap);
+    }
+    const sunk=pose(move,.5);
+    const face=forward(sunk.tilt);
+    sunk.bar.addScaledVector(face, -thrustBarRadius-0.01);
+    assert.ok(barMeshGap(figure, sunk)<0);
+  }finally{
+    figure.dispose();
+  }
 });
 
 test('keeps the hip thrust hands on the bar and the elbows below the shoulders',()=>{

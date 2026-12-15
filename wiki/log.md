@@ -167,3 +167,7 @@ The hip thrust arms stay on the bench for the whole lift. The elbow check now re
 ## [2026-12-15] fix | Hold the hip thrust bar across the hips
 
 The hip thrust guide uses a barbell in the hip crease. The hands keep an overhand grip just outside the hips, and the elbows bend out and down. The joint check requires the hands to stay on that bar. The setup text, thumbnail and side-view fallback match the bar.
+
+## [2026-12-15] fix | Rest the hip thrust bar on the pelvis
+
+The bar center is lifted to the front of the pelvis and thighs, using the shirt, pelvis oval and thigh tube plus the rod radius. It touches that surface at the bottom and at the top and no longer passes through the mesh. A mesh check rejects a bar moved back into the hips.
