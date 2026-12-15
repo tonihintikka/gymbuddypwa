@@ -2,7 +2,7 @@
   "name":"gymtrack-motion-preview",
   "private":true,
   "type":"module",
-  "scripts":{"build":"node build.mjs","test":"node --test check-poses.mjs","check:ui":"node browser.mjs"},
+  "scripts":{"build":"node build.mjs","test":"node --test check-poses.mjs check-press.mjs check-pull.mjs check-limbs.mjs check-lower.mjs","check:ui":"node browser.mjs"},
   "dependencies":{"three":"0.181.2"},
   "devDependencies":{"esbuild":"0.25.5"}
 }

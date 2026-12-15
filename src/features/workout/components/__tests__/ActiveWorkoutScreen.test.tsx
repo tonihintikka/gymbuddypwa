@@ -50,6 +50,26 @@ describe('ActiveWorkoutScreen timer', () => {
   });
 });
 
+describe('workout illustrations', () => {
+  it('uses the 3D guide for a squat outside the 40+ program', () => {
+    renderScreen();
+    expect(screen.getByRole('button', { name: 'Open guide: Squat' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Exercise guide: Squat' })).toBeVisible();
+  });
+
+  it('keeps the generic icon and text guide for custom exercises', () => {
+    const { container } = render(<ActiveWorkoutScreen
+      workout={{ ...workout, loggedExercises: [{ exerciseId: 'custom', sets: [] }] }}
+      exercises={[{ id: 'custom', name: 'My squat', isCustom: true, description: { fi: 'Oma ohje', en: 'My cue' } }]}
+      activeExerciseIndex={0} onLogSet={vi.fn()} onDeleteSet={vi.fn()}
+      onNextExercise={vi.fn()} onPreviousExercise={vi.fn()}
+      onAddExercise={vi.fn()} onFinishWorkout={vi.fn()} />);
+    expect(container.querySelector('.training-art circle')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exercise guide' })).toBeVisible();
+    expect(container.querySelector('.motion-thumbnail')).toBeNull();
+  });
+});
+
 describe('active substitutions', () => {
   it('shows just one picker and a fresh weight field after splitting a row with logged sets', () => {
     const row = { index: 0, exercise: { exerciseId: 'bench', alternativeExerciseIds: ['db'], targetSets: 3 } };

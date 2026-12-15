@@ -1,3 +1,4 @@
+import {extraRigs} from './families.mjs';
 import { families,pressPlate,pressRail,romanPlate } from './exercises.mjs';
 import {V, offset, forward, up, rad, pose} from './pose.mjs';
 
@@ -28,6 +29,9 @@ export function equipment(root, move, len, parts) {
     disc(owner,center,.046,.078,trim);
     disc(owner,center,.025,.099,metal);
   }
+
+  const family=extraRigs.get(k);
+  if(family)return family.equipment(root,move,len,{...parts,p,strut,support,pad,link,weight,mid,both},equipment);
 
   if(families.bench.includes(k)){
     const start=offset(hip,up(tilt),-.13);

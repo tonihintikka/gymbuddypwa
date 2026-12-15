@@ -27,7 +27,11 @@ Expand a program day and select **Exercise guide**. In the workout, tap the same
 
 ## 3D exercise guides
 
-The 40+ program has 28 distinct movements including alternatives. [GuideButton](../src/features/exercise/guides/GuideButton.tsx) uses a small WebP image generated from the same model with default proportions. The [service worker](../vite.config.ts) caches the images and the separate player bundle. The first open imports the [player](../tools/motion3d/player.mjs). Guides reuse a single WebGL context. Closing a guide stops playback and releases the model.
+All 82 built-in exercise IDs have guides. The 40+ program uses 28 of them, including alternatives. Several exercises share a model. For example, `push-up` and `push-ups` use the same motion so older programs can keep their IDs. The IronFit and PRIMAL chest presses share a schematic press path. The drawings do not specify the dimensions of either machine.
+
+[Motion families](../tools/motion3d/families.mjs) dispatch each additional rig to its pose and equipment functions. [The projection script](../tools/motion3d/project.mjs) samples these models at five points and stores lines for the SVG fallback. Entries that use an existing drawing, such as the two face pulls, reuse that drawing. The fallback runs without Three.js.
+
+[GuideButton](../src/features/exercise/guides/GuideButton.tsx) uses a small WebP image generated from the same model with default proportions. The [service worker](../vite.config.ts) caches the images and the separate player bundle. The first open imports the [player](../tools/motion3d/player.mjs). Guides reuse a single WebGL context. Closing a guide stops playback and releases the model.
 
 Rotate by dragging, select one of five angles or zoom. Tap 1× to slow playback to half speed. The joint overlay and five lengths illustrate a model. Lengths reset on reload. Machine shapes are schematic. The app does not infer a person's joint centres or equipment settings.
 

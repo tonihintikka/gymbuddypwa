@@ -1,3 +1,5 @@
+import projections from './projections.json';
+
 // Side-view key poses: shoulder, hip, knee, ankle, elbow, hand. Coordinates are schematic.
 type Pose = [number,number,number,number,number,number,number,number,number,number,number,number];
 type Scene = { start: Pose; end: Pose; kit: string; detail?: string };
@@ -15,7 +17,7 @@ const squat:Pose=[121,111,96,151,146,153,129,196,135,130,140,108];
 const supported:Pose=[143,88,118,129,134,160,129,196,145,110,147,90];
 const lowHack:Pose=[117,122,94,162,149,154,129,196,119,144,121,124];
 const pull=(kit:string,detail?:string)=>scene(kit,row,arms(row,125,120,143,123),detail);
-export const scenes: Record<string,Scene> = {
+const originals: Record<string,Scene> = {
  'bench-press':scene('barbell-bench',bench,arms(bench,74,151,86,124)),
  'dumbbell-bench-press':scene('dumbbell-bench',bench,arms(bench,71,146,79,119)),
  'incline-bench-press':scene('incline-bench',incline,arms(incline,75,117,86,91)),
@@ -42,12 +44,35 @@ export const scenes: Record<string,Scene> = {
  'leg-curl':scene('seated-curl',[91,86,94,140,137,142,178,143,106,108,116,128],[91,86,94,140,137,142,124,182,106,108,116,128]),
  'back-extension':scene('extension',[90,128,132,161,157,184,179,203,101,149,100,132],[85,175,132,161,157,184,179,203,105,182,98,173]),
 };
+const projected: Record<string,number[][]> = projections.rigs;
+export const scenes:Record<string,Scene | {kit:string; strokes:number[][]}> = {
+  ...originals,
+  'cable-face-pull':originals['face-pull'],
+  ...Object.fromEntries(Object.entries(projections.ids).map(([id,kit])=>[id,{kit,strokes:projected[kit]}]))
+};
+
+// Each stroke contains its palette index and width followed by one static
+// segment or five samples of a moving segment. See tools/motion3d/project.mjs.
+function projectedPicture(strokes:number[][],progress:number){
+  const colors=['#708394','#de6121','#007f80','#ba724a','#203159'];
+  const frame=Math.min(1,Math.max(0,progress))*4;
+  const from=Math.min(3,Math.floor(frame)),fraction=frame-from;
+  return strokes.map(row=>{
+    const point=(i:number)=>{
+      if(row.length===6)return row[i];
+      const j=i+from*4;
+      return Math.round((row[j]+(row[j+4]-row[j])*fraction)*10)/10;
+    };
+    return line([[point(2),point(3)],[point(4),point(5)]],colors[row[0]],row[1]);
+  }).join('');
+}
 type Point=[number,number];
 const ink='#263b48', teal='#277a76', skin='#bd7d58', orange='#a64c27', steel='#80929a', pale='#c6d1d2';
 function line(points:Point[],color:string,width:number){return `<polyline points="${points.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;}
 function dot([x,y]:Point,r:number,c:string){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;}
 export function picture(id:string,t:number,top=false):string{
  const s=scenes[id]; if(!s)return '';
+ if('strokes' in s)return projectedPicture(s.strokes,t);
  const seg=(x:number,y:number,a:number,b:number,c=steel,w=5)=>line([[x,y],[a,b]],c,w);
  const [sx,sy,hx,hy,kx,ky,ax,ay,ex,ey,wx,wy]=s.start.map((v,i)=>Math.round((v+(s.end[i]-v)*t)*10)/10);
  const k=s.kit;

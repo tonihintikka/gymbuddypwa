@@ -139,3 +139,7 @@ All 28 exercises now have [3D guides](exercise.md#3d-exercise-guides) and tappab
 ## [2026-12-14] fix | Check joint angles before rendering exercise guides
 
 The [3D generator](exercise.md#joint-angles) now checks the same poses before building the app, preview or thumbnails. [Regression tests](testing.md#3d-guides) cover joint errors that passed the length checks.
+
+## [2026-12-15] ingest | Guides for the full exercise catalog
+
+All 82 built-in IDs now have [3D guides](exercise.md#3d-exercise-guides). The [browser checks](testing.md#3d-guides) cover the full list and allow identical thumbnails to share one cached asset.

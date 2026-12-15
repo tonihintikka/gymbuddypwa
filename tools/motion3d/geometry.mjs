@@ -15,3 +15,6 @@ export function joint(a,b,l1,l2,pole) {
   const side = pole.clone().addScaledVector(axis,-pole.dot(axis)).normalize();
   return offset(a,axis,along).addScaledVector(side,Math.sqrt(Math.max(0,l1*l1-along*along)));
 }
+
+const footAngles={'sumo-deadlift':26,squat:16,'front-squat':16,'smith-squat':16};
+export const toeOut=move=>move.toeOut??footAngles[move.rig]??0;

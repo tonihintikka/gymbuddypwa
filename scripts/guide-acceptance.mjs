@@ -91,15 +91,16 @@ try {
   assert.equal(await page.locator('.training-sets li').count(),0);
   await btn(fi?'Vaihda liike':'Alternatives').tap();
   await page.getByRole('searchbox').fill('Decline Bench Press');
-  await btn(fi?'Valitse Decline Bench Press':'Use Decline Bench Press today').tap();
-  await page.locator('.training-art circle').waitFor();
-  await btn(fi?'Liikeohje':'Exercise guide').tap();
-  assert.ok((await page.getByRole('dialog').locator('p').textContent()).length > 20);
+  await btn(fi?'Valitse Penkkipunnerrus alaviistoon':'Use Decline Bench Press today').tap();
+  await page.locator('.motion-thumbnail img').waitFor();
+  await page.locator('button.motion-open').tap();
+  await sheet.locator('canvas').waitFor();
+  assert.ok((await sheet.locator('.motion-setup').textContent()).length > 20);
   await btn(close).tap();
   for (const [width, height] of [[320,568],[375,667],[390,844],[844,390]]) {
     await page.setViewportSize({width,height});
     assert.ok(await page.locator('.app-content').evaluate(el=>el.scrollWidth<=el.clientWidth));
-    const guideButton = await btn(fi?'Liikeohje':'Exercise guide').boundingBox();
+    const guideButton = await page.locator('button.motion-open').boundingBox();
     assert.ok(guideButton.width>=44 && guideButton.height>=48);
   }
   assert.deepEqual(errors,[]);

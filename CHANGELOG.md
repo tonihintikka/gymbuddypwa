@@ -2,6 +2,11 @@
 
 All notable changes to GymTrack PWA are documented here.
 
+## Unreleased
+
+- Added 3D guides, workout thumbnails and Finnish and English instructions for the remaining 54 built-in exercise IDs. All 82 entries now have an offline guide. The catalog includes several names for the same movement.
+- Added an alphabetical exercise picker to the standalone preview and foot outlines to the overhead view of back squats, front squats, Smith squats and sumo deadlifts.
+
 ## 2026-12-15
 
 - Updated the 40+ animations and thumbnails so hands follow forearms and feet follow the shin or footplate. The 3D generator now stops when a joint exceeds the model’s angle limits.

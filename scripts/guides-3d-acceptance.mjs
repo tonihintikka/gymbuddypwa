@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { devices, webkit, chromium } from 'playwright';
 import { createServer, preview } from 'vite';
 import moves from '../tools/motion3d/moves.json' with {type:'json'};
@@ -12,13 +12,33 @@ try{
   const program=builtInPrograms.find(p=>p.id==='five-day-40plus');
   for(const day of program.days)for(const row of day.exercises)
     for(const id of [row.exerciseId,...row.alternativeExerciseIds??[]])names.set(id,setup[id][0]);
+  assert.equal(names.size,28);
+  const {defaultExercises}=await catalog.ssrLoadModule('/src/features/exercise/hooks/useExercises.ts');
+  for(const exercise of defaultExercises){
+    const row=setup[exercise.id];
+    assert(row?.length===3 && row.every(x=>x.trim()),exercise.id);
+    names.set(exercise.id,row[0]);
+  }
+  assert.equal(new Set(names.values()).size,names.size,'Finnish picker labels must be distinct');
+  assert.equal(names.size,defaultExercises.length);
   const ids=moves.map(m=>m.id);
   assert.equal(new Set(ids).size,ids.length);
   assert.deepEqual([...names.keys()].sort(),ids.sort());
 }finally{await catalog.close()}
 const sw=await readFile('dist/sw.js','utf8');
 assert.match(sw,/player-[\w-]+\.js/);
-for(const id of names.keys())assert.match(sw,new RegExp('/'+id+'-[\\w-]+\\.webp'));
+// Vite gives identical pictures (for example lunge and lunges) a single URL.
+const images=new Map();
+for(const name of await readdir('dist/assets')){
+  if(name.endsWith('.webp'))images.set((await readFile('dist/assets/'+name)).toString('base64'),name);
+}
+const paths=new Map();
+for(const id of names.keys()){
+  const data=await readFile('src/features/exercise/guides/thumbs/'+id+'.webp');
+  const asset=images.get(data.toString('base64'));
+  assert(asset && sw.includes('assets/'+asset),'Missing cached thumbnail '+id);
+  paths.set(id,asset);
+}
 const engine=process.argv.includes('--chrome')?chromium:webkit;
 const browser=await engine.launch(engine===webkit?{executablePath:process.env.WEBKIT_EXECUTABLE||undefined}:
   {channel:'chrome',args:['--enable-unsafe-swiftshader']});
@@ -51,8 +71,8 @@ try{
     }
     await page.waitForFunction(id=>{
       const img=document.querySelector('.motion-thumbnail img');
-      return img?.naturalWidth===192&&img.src.includes('/'+id+'-');
-    },move.id);
+      return img?.naturalWidth===192&&img.src.endsWith('/'+id);
+    },paths.get(move.id));
     const size=await thumb.boundingBox();
     assert(size.width>=44&&size.height>=44);
     if(index===1)await page.screenshot({path:'/tmp/gt-workout.png',animations:'disabled'});
@@ -61,7 +81,7 @@ try{
     assert.equal(await sheet.locator('h2').textContent(),name);
     await fit();
     const before=await canvas.screenshot();
-    await phase.fill(['quadruped','dead'].includes(move.rig)?'25':'50');
+    await phase.fill(['quadruped','dead','bicycle-crunches','mountain-climbers'].includes(move.rig)?'25':'50');
     const after=await canvas.screenshot();
     assert(after.length>2000&& !before.equals(after),'Missing movement '+move.id);
     if(index===1){

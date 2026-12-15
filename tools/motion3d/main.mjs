@@ -1,4 +1,5 @@
 import moves from './moves.json';
+import {alternating} from './lower.mjs';
 import {pose,dims,measurements} from './pose.mjs';
 import {stage,views} from './stage.mjs';
 import {setup} from '../../src/features/exercise/guides/content.ts';
@@ -40,7 +41,7 @@ function buttons(target,labels,choose){
   });
 }
 function active(target,index){
-  [...$(target).children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+  [...$(target).querySelectorAll('button')].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
 }
 function draw(){
   if(studio)studio.draw(t,joints,lens==='Ylä');
@@ -79,10 +80,11 @@ function camera(name){
 function select(i){
   play(false);
   move=moves[i];
-  t=['quadruped','dead'].includes(move.rig)?.25:.5;
+  t=(alternating.has(move.rig)||['quadruped','dead'].includes(move.rig)) ? .25 : .5;
+  $('#picker select').value=move.id;
   active('nav',i);
   $('h1').textContent=title(move);
-  $('#tag').textContent={goblet:'Kahvakuula',sled:'Kelkka',quadruped:'Kehonpaino'}[move.rig]??'40+';
+  $('#tag').textContent={goblet:'Kahvakuula',sled:'Kelkka',quadruped:'Kehonpaino'}[move.rig]??'Liikeohje';
   $('#cue').textContent=setup[move.id][1];
   $('#focus').textContent=studio?move.focus:'Tämä esikatselu käyttää kaksiulotteista liikeohjetta.';
   studio?.setModel(move,lengths);
@@ -165,6 +167,15 @@ function fallback(){
   if(move)draw();
 }
 buttons('nav',moves.map(title),(_,i)=>select(i));
+const picker=$('#picker select');
+for(const m of [...moves].sort((a,b)=>title(a).localeCompare(title(b),'fi'))){
+  picker.add(new Option(title(m),m.id));
+}
+picker.onchange=()=>{
+  select(moves.findIndex(m=>m.id===picker.value));
+  const active=$('nav button[aria-pressed=true]');
+  $('nav').scrollLeft+=active.getBoundingClientRect().left-$('#picker').getBoundingClientRect().right-10;
+};
 buttons('#views',Object.keys(views),camera);
 $('#hint').innerHTML=svg('M9 5 12 2l3 3M5 9l-3 3 3 3m14-6 3 3-3 3M9 19l3 3 3-3M12 2v20M2 12h20')+'Kierrä vetämällä';
 $('footer').textContent='3D-kokeilu · Hahmo havainnollistaa liikettä. Se ei arvioi suoritustasi.';

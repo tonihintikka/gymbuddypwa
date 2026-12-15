@@ -1,3 +1,5 @@
+import {extraRigs} from './families.mjs';
+import {alternating} from './lower.mjs';
 import {checkPose,footPitch} from './limits.mjs';
 import {movement,otherRigs} from './exercises.mjs';
 import {V,rad,up,forward,offset,joint} from './geometry.mjs';
@@ -14,7 +16,7 @@ const schemas = {
   goblet: {stance:[.28,.6], toeOut:[0,40], drop:[.25,.49], lean:[12,40]},
   sled: {stance:[.3,.55], toeOut:[0,35], travel:[.25,.45], railAngle:[28,50]},
   quadruped: {},
-  ...Object.fromEntries(otherRigs.map(rig=>[rig,{}])),
+  ...Object.fromEntries([...otherRigs,...extraRigs.keys()].map(rig=>[rig,{}])),
   lever: {stance:[.28,.6], toeOut:[0,40]}
 };
 
@@ -61,10 +63,12 @@ export function pose(move,t,lengths=dims) {
   const { thigh, shin, spine, upperArm, lowerArm } = lengths;
   const scale = (thigh+shin)/(dims.thigh+dims.shin);
   const bird = move.rig==='quadruped', hack = move.rig==='sled';
-  const cycle = bird || move.rig==='dead' ? (t*2)%1 : t;
+  const cycle = bird || move.rig==='dead' || alternating.has(move.rig) ? (t*2)%1 : t;
   const phase = cycle<.025 || cycle>.975 ? 0 : cycle<.44 ? 1 : cycle<.56 ? 2 : 3;
   const q = Math.min(1,Math.min(cycle,1-cycle)/.46);
   const depth = q*q*(3-2*q);
+  const family=extraRigs.get(move.rig);
+  if(family)return family.movement(move,t,lengths,{phase,depth},movement);
   if(!bird && !hack && move.rig!=='goblet')return movement(move,t,lengths,{phase,depth});
   let tilt, hip, platform=0, ankleBase=V(0,.095,0);
   if (bird) {

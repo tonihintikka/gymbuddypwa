@@ -71,7 +71,7 @@ export function checkPose(move,p,lengths){
     if(move.rig==='curl'||move.rig==='pushdown'){
       range(wrap(pitch(forearm)-pitch(arm))*degrees,bounds.elbow,'kyynärpää',fail);
     }
-    range(handAngle*degrees,move.rig==='quadruped'?bounds.palm:bounds.wrist,'ranne',fail);
+    range(handAngle*degrees,['quadruped','push-up','mountain-climbers'].includes(move.rig)?bounds.palm:bounds.wrist,'ranne',fail);
     // Use the torso's forward axis, even when the figure lies on a bench.
     const behind=(arm.y*Math.sin(p.tilt)-arm.z*Math.cos(p.tilt))/arm.length();
     range(Math.asin(Math.max(-1,Math.min(1,behind)))*degrees,bounds.shoulderBack,'olkapää taakse',fail);

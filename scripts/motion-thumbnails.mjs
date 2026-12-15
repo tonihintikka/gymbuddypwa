@@ -15,7 +15,7 @@ const bundle=await build({stdin:{resolveDir:process.cwd(),contents:`
   window.render=(move,phase)=>{
     studio.setModel(move,dims);
     studio.view('Viisto');
-    studio.draw(phase??(['quadruped','dead'].includes(move.rig)?.25:.5),false,false);
+    studio.draw(phase??(['quadruped','dead','mountain-climbers','bicycle-crunches'].includes(move.rig)?.25:.5),false,false);
     const copy=document.createElement('canvas');
     const size=copy.width=copy.height=canvas.width;
     const c=copy.getContext('2d');
