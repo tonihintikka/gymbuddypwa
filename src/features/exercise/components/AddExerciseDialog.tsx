@@ -1,31 +1,19 @@
-import { AddExerciseForm } from './AddExerciseForm';
-import { Exercise } from '../../../types/models';
+import { useEffect, useState } from 'react';
+import { AddExerciseForm, type AddExerciseFormProps } from './AddExerciseForm';
+import { WorkoutDialog } from '../../workout/components/WorkoutDialog';
+import { fi } from '../exerciseText';
+import { holdUpdates, releaseUpdates } from '../../../pwaUpdate';
 
-interface AddExerciseDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onAdd: (exercise: Omit<Exercise, 'id' | 'isCustom'>) => Promise<boolean>;
+type Props = Pick<AddExerciseFormProps, 'exercise' | 'onAdd' | 'onDelete'> & { onClose: () => void };
+
+export function AddExerciseDialog({ onClose, ...props }: Props) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    holdUpdates('exercise-editor');
+    return () => releaseUpdates('exercise-editor');
+  }, []);
+  const title = props.exercise ? (fi ? 'Muokkaa liikettä' : 'Edit exercise') : (fi ? 'Lisää oma liike' : 'Add exercise');
+  return <WorkoutDialog title={title} onClose={onClose} busy={busy}>
+    <AddExerciseForm {...props} onCancel={onClose} onBusy={setBusy} />
+  </WorkoutDialog>;
 }
-
-export const AddExerciseDialog = ({ 
-  isOpen, 
-  onClose, 
-  onAdd 
-}: AddExerciseDialogProps) => {
-  if (!isOpen) return null;
-
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
-  return (
-    <div className="modal-backdrop" onClick={handleBackdropClick}>
-      <div className="modal-content">
-        <button className="modal-close" onClick={onClose}>×</button>
-        <AddExerciseForm onAdd={onAdd} onCancel={onClose} />
-      </div>
-    </div>
-  );
-};

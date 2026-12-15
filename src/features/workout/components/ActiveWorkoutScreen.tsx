@@ -1,6 +1,7 @@
 import { useState, useLayoutEffect, useRef } from 'react';
 import { WorkoutDialog } from './WorkoutDialog';
 import { GuideButton } from '../../exercise/guides/GuideButton';
+import { exerciseDescription, matchesExercise } from '../../exercise/exerciseText';
 import { hasGuide } from '../../exercise/guides/guide';
 import { locateSlot } from '../workoutSlots';
 import { dayTitle, exerciseName, fi, workoutNote } from '../workoutText';
@@ -89,7 +90,7 @@ export const ActiveWorkoutScreen = ({
   })));
   const preferred = new Set([row?.exerciseId, ...(row?.alternativeExerciseIds ?? [])]);
   const name = exerciseName(exercise);
-  const description = exercise.description?.[fi ? 'fi' : 'en'];
+  const description = exerciseDescription(exercise);
   const illustrated = !exercise.isCustom && hasGuide(exercise.id);
   const reps = row?.targetReps;
   const reached = row?.targetSets != null && sets.length >= row.targetSets;
@@ -97,8 +98,7 @@ export const ActiveWorkoutScreen = ({
   const close = () => setDialog(null);
   const showChoices = (programOnly: boolean) => {
     const options = exercises.filter(item => item.id !== current.exerciseId && preferred.has(item.id) === programOnly
-      && [item.name, exerciseName(item), ...(item.aliases ?? [])].some(label =>
-        label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+      && matchesExercise(item, query));
     if (!options.length) return null;
     return <section>
       <h3>{programOnly ? (fi ? 'Ohjelman vaihtoehdot' : 'Program choices') : (fi ? 'Muut liikkeet' : 'Other exercises')}</h3>

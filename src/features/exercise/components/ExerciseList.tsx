@@ -1,249 +1,119 @@
 import { useState } from 'react';
-import { Exercise, MuscleGroup, ExerciseCategory } from '../../../types/models';
+import type { Exercise, MuscleGroup, ExerciseCategory } from '../../../types/models';
 import { useExerciseFilters } from '../hooks/useExerciseFilters';
-import { FilterChips } from './FilterChips';
-import { FiltersBottomSheet } from './FiltersBottomSheet';
-import './Exercise.css';
+import { GuideButton } from '../guides/GuideButton';
+import { hasGuide } from '../guides/guide';
+import { categories, exerciseDescription, exerciseName, fi, labelFor, muscles } from '../exerciseText';
+import { WorkoutDialog } from '../../workout/components/WorkoutDialog';
+import './Catalog.css';
 
 interface ExerciseListProps {
   exercises: Exercise[];
-  onSelectExercise?: (exercise: Exercise) => void;
-  onAddExercise?: () => void;
-  onDeleteExercise?: (exerciseId: string) => void;
   loading?: boolean;
+  initiallyOwn?: boolean;
+  onAddExercise?: () => void;
+  onEdit?: (exercise: Exercise) => void;
+  onPick?: (id: string) => void;
 }
 
-export const ExerciseList = ({
-  exercises,
-  onSelectExercise,
-  onAddExercise,
-  onDeleteExercise,
-  loading = false,
-}: ExerciseListProps) => {
-  const {
-    search,
-    setSearch,
-    muscleGroup,
-    setMuscleGroup,
-    category,
-    setCategory,
-    groupByBase,
-    toggleGroup,
-    reset,
-    activeChips,
-    getFiltered,
-  } = useExerciseFilters();
+function CatalogRow({ item, onEdit, onPick }: Pick<ExerciseListProps, 'onEdit' | 'onPick'> & { item: Exercise }) {
+  const [reading, setReading] = useState(false);
+  const name = exerciseName(item);
+  const description = exerciseDescription(item);
+  const editing = item.isCustom && onEdit;
+  const meta = [
+    item.isCustom && (fi ? 'Oma' : 'Custom'),
+    item.muscleGroup && labelFor(muscles, item.muscleGroup),
+    item.category && labelFor(categories, item.category),
+  ].filter(Boolean).join(' · ');
+  const info = <>
+    <span className="catalog-label"><strong>{name}</strong><small>{meta}</small></span>
+    {!onPick && <span className={editing ? 'catalog-link' : 'catalog-arrow'} aria-hidden="true">{editing ? (fi ? 'Muokkaa' : 'Edit') : '›'}</span>}
+  </>;
+  const fallback = <>
+    <span className="catalog-art" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+        <path d="M5 24h38M10 18v12m6-17v22m16-22v22m6-17v12" />
+      </svg>
+    </span>
+    {info}
+  </>;
 
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  return <li>
+    {!item.isCustom && hasGuide(item.id)
+      ? <GuideButton exercise={item}>{info}</GuideButton>
+      : editing || description
+        ? <button type="button" className="catalog-row" aria-haspopup="dialog"
+            aria-label={(editing ? (fi ? 'Muokkaa: ' : 'Edit: ') : (fi ? 'Avaa liikeohje: ' : 'Open guide: ')) + name}
+            onClick={() => editing ? editing(item) : setReading(true)}>{fallback}</button>
+        : <div className="catalog-row">{fallback}</div>}
+    {onPick && <button type="button" className="catalog-pick" aria-label={(fi ? 'Lisää: ' : 'Add: ') + name}
+      onClick={() => onPick(item.id)}>{fi ? 'Lisää' : 'Add'}</button>}
+    {reading && <WorkoutDialog title={name} onClose={() => setReading(false)}><p>{description}</p></WorkoutDialog>}
+  </li>;
+}
 
-  // Filter exercises based on search input and filters
-  const filteredExercises = getFiltered(exercises);
+export function ExerciseList({ exercises, loading, initiallyOwn, onAddExercise, onEdit, onPick }: ExerciseListProps) {
+  const filters = useExerciseFilters(exercises, initiallyOwn);
+  const { search, muscleGroup, category, groupByBase, own, groups, count } = filters;
+  const [expanded, setExpanded] = useState(false);
+  const customCount = exercises.filter(item => item.isCustom).length;
+  const active = [muscleGroup, category, groupByBase].filter(Boolean).length;
+  const searchLabel = fi ? 'Etsi liikettä' : 'Search exercises';
 
-  // Group exercises if requested
-  const groupedExercises = filteredExercises.reduce((acc, exercise) => {
-    const key = groupByBase ? exercise.baseExercise || exercise.name : exercise.id;
-    if (!acc[key]) {
-      acc[key] = [];
-    }
-    acc[key].push(exercise);
-    return acc;
-  }, {} as Record<string, Exercise[]>);
+  if (loading && !exercises.length) return <p>{fi ? 'Ladataan liikkeitä…' : 'Loading exercises...'}</p>;
 
-  // Get unique muscle groups and categories for filter options
-  const availableMuscleGroups = Array.from(new Set(exercises.map(e => e.muscleGroup).filter(Boolean))) as MuscleGroup[];
-  const availableCategories = Array.from(new Set(exercises.map(e => e.category).filter(Boolean))) as ExerciseCategory[];
-
-  if (loading) {
-    return <div className="loading">Loading exercises...</div>;
+  function groupName(base: string) {
+    const item = exercises.find(exercise => !exercise.isCustom && exercise.name === base);
+    return item ? exerciseName(item) : base;
   }
 
-  return (
-    <div className="exercise-list-container">
-      <h2>Exercises</h2>
-      <div className="exercise-filters">
-        {/* Compact toolbar visible on mobile */}
-        <div className="filters-toolbar">
-          <input
-            type="text"
-            placeholder="Search exercises..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="search-input"
-          />
-          <div className="filters-actions">
-            <button
-              type="button"
-              className={`icon-btn ${groupByBase ? 'active' : ''}`}
-              aria-pressed={groupByBase}
-              aria-label="Toggle group by base exercise"
-              onClick={toggleGroup}
-            >
-              Group
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Open filters"
-              onClick={() => setIsFiltersOpen(true)}
-            >
-              Filters
-            </button>
-          </div>
-        </div>
-
-        <FilterChips chips={activeChips} onClearAll={reset} />
-
-        {/* Inline filters stay visible on desktop */}
-        <div className="filter-section">
-          <div className="filter-group">
-            <label className="filter-label">Muscle Group</label>
-            <select
-              aria-label="Muscle Group"
-              value={muscleGroup}
-              onChange={(e) => setMuscleGroup(e.target.value as MuscleGroup | 'All')}
-              className="filter-select"
-            >
-              <option value="All">All Muscle Groups</option>
-              {availableMuscleGroups.map(group => (
-                <option key={group} value={group}>{group}</option>
-              ))}
-            </select>
-          </div>
-          
-          <div className="filter-group">
-            <label className="filter-label">Category</label>
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as ExerciseCategory | 'All')}
-              className="filter-select"
-            >
-              <option value="All">All Categories</option>
-              {availableCategories.map(category => (
-                <option key={category} value={category}>{category}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="options-section">
-          <label className="group-toggle">
-            <input
-              type="checkbox"
-              checked={groupByBase}
-              onChange={toggleGroup}
-            />
-            <span className="toggle-text">Group by Base Exercise</span>
-          </label>
-        </div>
-      </div>
-
-      <FiltersBottomSheet
-        open={isFiltersOpen}
-        onClose={() => setIsFiltersOpen(false)}
-        values={{ muscleGroup, category }}
-        onChange={(v) => { setMuscleGroup(v.muscleGroup); setCategory(v.category); }}
-        availableMuscleGroups={availableMuscleGroups}
-        availableCategories={availableCategories}
-        onApply={() => setIsFiltersOpen(false)}
-        onClear={() => { reset(); setIsFiltersOpen(false); }}
-      />
-      
-      {onAddExercise && (
-        <button
-          className="add-exercise-btn"
-          onClick={onAddExercise}
-        >
-          Add Exercise
-        </button>
-      )}
-
-      {filteredExercises.length === 0 ? (
-        <div className="no-exercises">
-          {search || muscleGroup !== 'All' || category !== 'All' ? 
-            'No exercises found matching the selected filters.' : 
-            'No exercises available. Add your first exercise!'}
-        </div>
-      ) : groupByBase ? (
-        <div className="grouped-exercise-list">
-          {Object.entries(groupedExercises).map(([groupName, groupExercises]) => (
-            <div key={groupName} className="exercise-group">
-              <h4 className="group-name">{groupName}</h4>
-              <ul className="exercise-list">
-                {groupExercises.map(exercise => (
-                  <li 
-                    key={exercise.id} 
-                    className={`exercise-item ${exercise.isCustom ? 'custom' : ''}`}
-                    onClick={() => onSelectExercise && onSelectExercise(exercise)}
-                  >
-                    <div className="exercise-content">
-                      <h3 className="exercise-name">{exercise.name}</h3>
-                      <div className="exercise-meta">
-                        {exercise.muscleGroup && (
-                          <span className="muscle-group-badge">{exercise.muscleGroup}</span>
-                        )}
-                        {exercise.category && (
-                          <span className="category-badge">{exercise.category}</span>
-                        )}
-                        {exercise.isCustom && (
-                          <span className="custom-badge">Custom</span>
-                        )}
-                      </div>
-                    </div>
-                    {exercise.isCustom && onDeleteExercise && (
-                      <button
-                        className="delete-exercise-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteExercise(exercise.id);
-                        }}
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <ul className="exercise-list">
-          {filteredExercises.map(exercise => (
-            <li 
-              key={exercise.id} 
-              className={`exercise-item ${exercise.isCustom ? 'custom' : ''}`}
-              onClick={() => onSelectExercise && onSelectExercise(exercise)}
-            >
-              <div className="exercise-content">
-                <h3 className="exercise-name">{exercise.name}</h3>
-                <div className="exercise-meta">
-                  {exercise.muscleGroup && (
-                    <span className="muscle-group-badge">{exercise.muscleGroup}</span>
-                  )}
-                  {exercise.category && (
-                    <span className="category-badge">{exercise.category}</span>
-                  )}
-                  {exercise.isCustom && (
-                    <span className="custom-badge">Custom</span>
-                  )}
-                </div>
-              </div>
-              {exercise.isCustom && onDeleteExercise && (
-                <button
-                  className="delete-exercise-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteExercise(exercise.id);
-                  }}
-                >
-                  Delete
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+  return <section className="catalog">
+    {!onPick && <div className="catalog-title">
+      <h2>{fi ? 'Liikekirjasto' : 'Exercises'}</h2>
+      {onAddExercise && <button type="button" onClick={onAddExercise} aria-haspopup="dialog">
+        <span aria-hidden="true">＋ </span>{fi ? 'Lisää liike' : 'Add Exercise'}
+      </button>}
+    </div>}
+    <div className="catalog-search">
+      <input type="search" aria-label={searchLabel} placeholder={searchLabel + '...'}
+        value={search} onChange={event => filters.setSearch(event.target.value)} />
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {fi ? 'Suodata' : 'Filters'}{active > 0 && ' (' + active + ')'}
+      </button>
     </div>
-  );
-};
+    {expanded && <div className="catalog-filters">
+      <select aria-label={fi ? 'Lihasryhmä' : 'Muscle Group'} value={muscleGroup}
+        onChange={event => filters.setMuscleGroup(event.target.value as MuscleGroup | '')}>
+        <option value="">{fi ? 'Kaikki lihasryhmät' : 'All muscle groups'}</option>
+        {Object.keys(muscles).map(key => <option key={key} value={key}>{labelFor(muscles, key)}</option>)}
+      </select>
+      <select aria-label={fi ? 'Liiketyyppi' : 'Category'} value={category}
+        onChange={event => filters.setCategory(event.target.value as ExerciseCategory | '')}>
+        <option value="">{fi ? 'Kaikki tyypit' : 'All categories'}</option>
+        {Object.keys(categories).map(key => <option key={key} value={key}>{labelFor(categories, key)}</option>)}
+      </select>
+      <button type="button" aria-pressed={groupByBase} onClick={() => filters.setGroupByBase(!groupByBase)}>
+        {fi ? 'Ryhmittele perusliikkeen mukaan' : 'Group by Base Exercise'}
+      </button>
+      <button type="button" onClick={filters.reset}>{fi ? 'Tyhjennä' : 'Clear all'}</button>
+    </div>}
+    <div className="catalog-tabs">
+      <button type="button" aria-pressed={!own} onClick={() => filters.setOwn(false)}>
+        {fi ? 'Kaikki' : 'All'} ({exercises.length})
+      </button>
+      <button type="button" aria-pressed={own} onClick={() => filters.setOwn(true)}>
+        {fi ? 'Omat' : 'Custom'} ({customCount})
+      </button>
+    </div>
+    {count === 0 && <div className="catalog-empty" role="status">
+      <p>{own && !customCount ? (fi ? 'Et ole vielä lisännyt omia liikkeitä.' : 'No custom exercises yet.')
+        : fi ? 'Liikkeitä ei löytynyt.' : 'No exercises found.'}</p>
+      <button type="button" onClick={filters.reset}>{fi ? 'Näytä kaikki' : 'Show all'}</button>
+    </div>}
+    {Array.from(groups, ([group, items]) => <div key={group}>
+      {group && <h3>{groupName(group)}</h3>}
+      <ul>{items.map(item => <CatalogRow key={item.id} item={item} onEdit={onEdit} onPick={onPick} />)}</ul>
+    </div>)}
+  </section>;
+}

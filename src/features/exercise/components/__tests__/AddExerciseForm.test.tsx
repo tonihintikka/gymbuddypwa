@@ -6,7 +6,7 @@ describe('AddExerciseForm', () => {
   it('renders the form correctly', () => {
     render(<AddExerciseForm onAdd={async () => true} />);
     
-    expect(screen.getByText('Add New Exercise')).toBeInTheDocument();
+    expect(screen.getByLabelText('Exercise guide')).toBeInTheDocument();
     expect(screen.getByLabelText('Exercise Name')).toBeInTheDocument();
     expect(screen.getByLabelText('Muscle Group')).toBeInTheDocument();
     expect(screen.getByLabelText('Category')).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe('AddExerciseForm', () => {
     fireEvent.click(screen.getByText('Add Exercise'));
     
     // Check that the button text changes to indicate loading
-    expect(screen.getByText('Adding...')).toBeInTheDocument();
+    expect(screen.getByText('Saving...')).toBeInTheDocument();
     
     // Resolve the promise to complete the submission
     resolvePromise!(true);

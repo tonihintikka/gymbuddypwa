@@ -1,12 +1,5 @@
-import { setup } from '../exercise/guides/content';
-import type { Exercise } from '../../types/models';
-
-export const fi = navigator.language.toLowerCase().startsWith('fi');
-
-export function exerciseName(exercise: Exercise) {
-  return fi && !exercise.isCustom && Object.prototype.hasOwnProperty.call(setup, exercise.id)
-    ? setup[exercise.id][0] : exercise.name;
-}
+import { fi } from '../exercise/exerciseText';
+export { exerciseName, fi } from '../exercise/exerciseText';
 
 const days: Record<string, string> = {
   'Day 1 - Upper A': 'Ylävartalo A',

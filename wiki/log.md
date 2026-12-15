@@ -155,3 +155,7 @@ The [release checks](testing.md#catalog-checks-on-2026-12-15) distinguish the 28
 ## [2026-12-15] fix | Wait for the replacement worker to finish installing
 
 The [upgrade check](testing.md#catalog-checks-on-2026-12-15) waits for the installed worker, verifies the entry script on the first reopen and checks the saved workout. The app still defers updates during a workout.
+
+## [2026-12-15] fix | Open guides and edit custom exercises in the library
+
+The [library](exercise.md#exercise-library) and [workout picker](workout-flow.md) share a searchable list. Custom exercises keep their IDs when edited. The [offline check](testing.md#exercise-library-checks) covers guide previews and the saved record after a rename.

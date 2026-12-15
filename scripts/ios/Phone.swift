@@ -36,6 +36,20 @@ final class Phone: XCTestCase {
         sleep(3)
         button("Workout").tap()
         XCTAssertFalse(web.buttons["Finish Workout"].exists, "Use a QA profile with no active workout.")
+        button("Edit exercises").tap()
+        button("Add Exercise").tap()
+        let name = web.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Test curl")
+        XCTAssertEqual(name.value as? String, "Test curl")
+        capture("Exercise editor with keyboard")
+        button("Close").tap()
+        button("Open guide: Bench Press").tap()
+        XCTAssertTrue(button("Side").exists)
+        capture("Library guide")
+        button("Close").tap()
+        button("← Back").tap()
         if web.buttons["Select Day"].exists {
             button("Select Day").tap()
         }

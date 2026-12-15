@@ -231,14 +231,10 @@ describe('WorkoutScreen', () => {
     // Click add exercise to open dialog
     fireEvent.click(screen.getByText(/add exercise/i));
     
-    // Wait for dialog and select an exercise
-    const squatItem = await screen.findByText('Squat'); 
-    fireEvent.click(squatItem); // Click the list item representing Squat
-    
-    // The dialog automatically adds the exercise when an exercise item is clicked
-    // No separate "Add" button needed - clicking the exercise item triggers the add action
-    
-    // Check that addExerciseToWorkout was called with the correct ID
+    fireEvent.click(await screen.findByText('Squat'));
+    expect(addExerciseToWorkoutMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Add: Squat' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(addExerciseToWorkoutMock).toHaveBeenCalledWith('ex1');
   });
 
