@@ -184,6 +184,10 @@ export function equipment(root, move, len, parts) {
     const center=V(0,p.shoulder.y-.153,p.shoulder.z);
     pad(center,1.01,.36);
     for(const x of [-.397,.397])support(center.clone().add(V(x)));
+    const bar=group(root);
+    rod(bar,V(-.88),V(.88),.021,metal);
+    for(const s of both)weight(bar,V(.7*s),.18);
+    updates.push(({sides})=>bar.position.copy(mid(sides)));
   }
   if(k==='extension'){
     const foot=offset(p.sides[0].A,up(romanPlate),-.136);

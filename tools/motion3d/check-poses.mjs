@@ -53,18 +53,24 @@ test('rejects impossible poses even when bone lengths stay constant',()=>{
   invalid(l=>{l.A.y=NaN},/pituus/);
 });
 
-test('rejects a hip thrust elbow folded up over the shoulder',()=>{
+test('keeps the hip thrust hands on the bar and the elbows below the shoulders',()=>{
   const move=moves.find(m=>m.id==='hip-thrust');
+  const held=pose(move,.5);
+  checkPose(move,held,dims);
+  const [right,left]=held.sides;
+  near(right.W.y,left.W.y);
+  near(right.W.z,left.W.z);
+  assert.ok(left.W.x>0.2 && right.W.x<-0.2);
+  const offBar=pose(move,.5);
+  const moved=offBar.sides[1];
+  moved.W=moved.W.clone().add(V(0,.08,-.06));
+  moved.E=joint(moved.S,moved.W,dims.upperArm,dims.lowerArm,V(moved.s*1.15,-1,.08));
+  assert.throws(()=>checkPose(move,offBar,dims),/tanko/);
   const folded=pose(move,.5);
-  const axis=up(folded.tilt), face=forward(folded.tilt);
-  const spine=folded.shoulder.distanceTo(folded.hip);
   for(const l of folded.sides){
-    // The original target kept the hands in front of the chest and the pole above it.
-    l.W=offset(l.S,axis,-.51*spine).addScaledVector(face,.12).addScaledVector(V(l.s),.051);
-    l.E=joint(l.S,l.W,dims.upperArm,dims.lowerArm,V(.5*l.s,.65,.3));
+    l.E=joint(l.S,l.W,dims.upperArm,dims.lowerArm,V(0,1,0));
   }
   assert.throws(()=>checkPose(move,folded,dims),/kyynärpää taakse/);
-  checkPose(move,pose(move,.5),dims);
 });
 
 test('reports the failing phase, side, joint and dimensions for a valid schema',()=>{

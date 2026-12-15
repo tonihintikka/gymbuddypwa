@@ -163,3 +163,7 @@ The [library](exercise.md#exercise-library) and [workout picker](workout-flow.md
 ## [2026-12-15] fix | Rest the hip thrust arms on the bench
 
 The hip thrust arms stay on the bench for the whole lift. The elbow check now rejects the same bend folded up over the shoulders, and the palm lies flat instead of rolling the thumb into the pad. Other exercises keep their arm paths. The hip thrust thumbnail is regenerated. The hand-drawn SVG fallback was already a side view with the arms down and is unchanged.
+
+## [2026-12-15] fix | Hold the hip thrust bar across the hips
+
+The hip thrust guide uses a barbell in the hip crease. The hands keep an overhand grip just outside the hips, and the elbows bend out and down. The joint check requires the hands to stay on that bar. The setup text, thumbnail and side-view fallback match the bar.

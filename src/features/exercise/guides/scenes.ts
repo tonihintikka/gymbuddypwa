@@ -123,7 +123,7 @@ export function picture(id:string,t:number,top=false):string{
  const len=Math.hypot(sx-hx,sy-hy),head:Point=[sx+17*(sx-hx)/len,sy+17*(sy-hy)/len];
  const shoe:Point=k==='bird'||k==='dead'?[ax-9,ay+1]:k==='calf'?[130,201]:[ax+10,ay+1];
  const person=line([[hx,hy],[kx,ky],[ax,ay]],ink,11)+line([[ax,ay],shoe],ink,6)+seg(hx,hy,sx,sy,teal,16)+dot(head,10,skin)+line([[sx,sy],[ex,ey],[wx,wy]],skin,7);
- if(k==='barbell'||k==='barbell-bench'||k==='incline-bench'||k==='smith')prop+=dot([wx,wy],9,orange)+dot([wx,wy],3,ink);
+ if(k==='barbell'||k==='barbell-bench'||k==='incline-bench'||k==='smith'||k==='thrust')prop+=dot([wx,wy],9,orange)+dot([wx,wy],3,ink);
  if(k.includes('dumbbell')||k==='seated-press')prop+=seg(wx-6,wy,wx+6,wy,orange,5)+dot([wx-6,wy],4,orange)+dot([wx+6,wy],4,orange);
  if(k==='goblet')prop+=dot([wx,wy+8],8,orange);
  if(s.detail==='close'){

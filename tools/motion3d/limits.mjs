@@ -35,8 +35,28 @@ function range(value,limits,label,fail){
   }
 }
 
-// Palm down on the bench. The forearm mesh otherwise takes the shortest
-// rotation from +Y, which rolls the thumb into the pad or up over the wrist.
+// Overhand grip on the bar in the hip crease. The bar travels with the pelvis.
+// Short arms on a long torso cannot reach the crease, so the grip slides
+// toward the shoulder along the same line and the hand stays on the bar.
+const thrustPad=0.09, thrustGripX=0.3;
+export function thrustGrip(hip,tilt,shoulder,upper,lower,side){
+  const crease=hip.clone();
+  crease.y+=-Math.sin(tilt)*thrustPad;
+  crease.z+=Math.cos(tilt)*thrustPad;
+  const gripX=thrustGripX*side;
+  const dx=gripX-shoulder.x;
+  const reach=(upper+lower)*0.975;
+  const budget=Math.sqrt(Math.max(0.04,reach*reach-dx*dx));
+  const yz=crease.clone().sub(shoulder);
+  yz.x=0;
+  const dist=yz.length();
+  const hand=crease.clone();
+  if(dist>budget)hand.addScaledVector(yz.normalize(),-(dist-budget));
+  hand.x=gripX;
+  return hand;
+}
+
+// Palm faces the bar. The forearm's shortest rotation rolls the thumb off the grip.
 export function thrustPalm(elbow,wrist){
   const y=elbow.clone().sub(wrist);
   if(y.lengthSq()<1e-8)y.set(0,1,0); else y.normalize();
@@ -86,12 +106,14 @@ export function checkPose(move,p,lengths){
       range(wrap(pitch(forearm)-pitch(arm))*degrees,bounds.elbow,'kyynärpää',fail);
     }
     if(move.rig==='thrust'){
-      // The unsigned angle also accepts this bend folded up over the shoulders.
-      // The elbow should stay below the shoulder-to-wrist line, on the bench.
+      const grip=thrustGrip(p.hip,p.tilt,S,lengths.upperArm,lengths.lowerArm,l.s);
+      if(W.distanceTo(grip)>1e-4)fail('tanko');
+      // The small bend points out and down. A pole above the chest folds it upward.
+      if((E.x-S.x)*l.s<0.015)fail('kyynärpää taakse');
       const chord=delta(W,S);
       const off=arm.clone().addScaledVector(chord,-arm.dot(chord)/Math.max(chord.lengthSq(),1e-8));
       const rise=off.length()<1e-4?0:Math.asin(Math.max(-1,Math.min(1,off.y/off.length())))*degrees;
-      range(rise,[-80,25],'kyynärpää taakse',fail);
+      range(rise,[-80,40],'kyynärpää taakse',fail);
     }
     const wristLimits=['quadruped','push-up','mountain-climbers'].includes(move.rig)?bounds.palm:bounds.wrist;
     range(handAngle*degrees,wristLimits,'ranne',fail);

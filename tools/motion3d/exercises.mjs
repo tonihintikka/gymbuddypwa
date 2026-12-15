@@ -1,5 +1,5 @@
 // Coordinates are in metres. +Y is up, +Z is the direction a standing figure faces.
-import {footPitch} from './limits.mjs';
+import {footPitch,thrustGrip} from './limits.mjs';
 import { V, up, forward, offset, rad, joint } from './geometry.mjs';
 
 // The sled travels along the rail. The footplate has its own fixed pitch.
@@ -159,11 +159,9 @@ export function movement(move,t,len,cycle) {
     }else if(k==='extension'){
       hold(offset(S,face,.184).addScaledVector(axis,-.089).addScaledVector(side,-.19),offset(side,axis,-1.65));
     }else if(k==='thrust'){
-      // Shoulders stay on the bench, so the arms use world directions and do not
-      // swing up as the hips rise. The upper arm lies along the pad toward the
-      // feet and the forearm folds out to the front edge. A pole above the chest
-      // bends the elbow back over the shoulder.
-      arms(V(s*.14,-.29,.95),V(s*.96,.04,-.28));
+      // Overhand grip just outside the hips. The elbow pole points out and down
+      // so the bend does not fold back over the shoulder.
+      hold(thrustGrip(hip,tilt,S,u,l,s),V(s*1.15,-1,.08));
     }else{
       // Hands hold the seat handles.
       hold(offset(S,axis,-reach*.84).addScaledVector(face,.1).addScaledVector(side,.075),V(s*.4,.04,-1));

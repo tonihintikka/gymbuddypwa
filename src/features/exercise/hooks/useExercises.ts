@@ -611,8 +611,8 @@ export const defaultExercises: Exercise[] = [
       {
         id: 'hip-thrust', name: 'Hip Thrust', isCustom: false, muscleGroup: 'Glutes', category: 'Legs', side: 'Back', baseExercise: 'Hip Thrust',
         description: {
-          fi: "Lantionnosto penkkiä vasten painottaa pakaroita ja kuormittaa alaselkää vähemmän kuin kyykky. Tue yläselkä penkkiin lapaluiden kohdalta ja pidä leuka hieman rinnassa. Nosta lantio ylös pakaroita puristamalla, kunnes vartalo on suorassa linjassa, äläkä yliojenna alaselkää.",
-          en: "Hip thrust with the upper back against a bench emphasises the glutes and loads the lower back less than squats. Rest your upper back on the bench at shoulder-blade height and keep your chin slightly tucked. Drive your hips up by squeezing the glutes until your body forms a straight line, and don't overextend your lower back.",
+          fi: "Lantionnosto penkkiä vasten painottaa pakaroita ja kuormittaa alaselkää vähemmän kuin kyykky. Tue yläselkä penkkiin lapaluiden alapuolelle ja pidä leuka hieman rinnassa. Pidä tanko lantion poimussa myötäotteella lantion ulkopuolelta. Nosta lantio ylös pakaroita puristamalla, kunnes vartalo on suorassa linjassa, äläkä yliojenna alaselkää.",
+          en: "Hip thrust with the upper back against a bench emphasises the glutes and loads the lower back less than squats. Rest your upper back on the bench just below the shoulder blades and keep your chin slightly tucked. Hold the bar in the hip crease with an overhand grip just outside your hips. Drive your hips up by squeezing the glutes until your body forms a straight line, and don't overextend your lower back.",
         },
       },
 
