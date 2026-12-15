@@ -6,14 +6,18 @@ import moves from './moves.json' with {type:'json'};
 
 // Read the same TypeScript tables as the live app without executing the application.
 const catalog=await build({stdin:{
-  contents:"export {setup} from '../../src/features/exercise/guides/content.ts'; export {scenes} from '../../src/features/exercise/guides/scenes.ts';",
+  contents:"export {setup} from '../../src/features/exercise/guides/content.ts'; export {scenes,picture} from '../../src/features/exercise/guides/scenes.ts';",
   resolveDir:process.cwd()
 },bundle:true,format:'esm',write:false});
-const {setup,scenes}=await import('data:text/javascript;base64,'+Buffer.from(catalog.outputFiles[0].contents).toString('base64'));
+const {setup,scenes,picture}=await import('data:text/javascript;base64,'+Buffer.from(catalog.outputFiles[0].contents).toString('base64'));
 const kits={goblet:'goblet',sled:'hack',quadruped:'bird',overhead:'barbell',rdl:'barbell','db-rdl':'dumbbell',curl:'dumbbell',lateral:'front-raise','close-row':'t-row'};
 const used=new Set();
 for(const move of moves){
   validate(move);
+  for(const t of [0,.5,1]){
+    const svg=picture(move.id,t);
+    if(!svg||/NaN|undefined|Infinity/.test(svg))throw Error('Virheellinen SVG-kuva '+move.id);
+  }
   if(!setup[move.id] || scenes[move.id]?.kit!==(kits[move.rig]??move.rig) || used.has(move.id)) {
     throw Error('Tarkista liiketunniste ja väline: '+move.id);
   }

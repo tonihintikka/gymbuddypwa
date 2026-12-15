@@ -3,4 +3,4 @@ description: Current GymTrack architecture and feature documentation
 alwaysApply: true
 ---
 
-Follow [the repository guide](../../AGENTS.md). Use the [wiki index](../../wiki/index.md) to find the implemented behavior, the [architecture](../../wiki/architecture.md) for storage ownership and the [release checks](../../wiki/testing.md) when verifying a change. Use existing React components and feature CSS.
+Start every task with the [GymTrack workflow](../../AGENTS.md#workflow-for-every-change). Check the relevant documentation first and record the expected behavior before coding. Use [architecture](../../wiki/architecture.md) for storage ownership. Use existing React components and feature CSS.

@@ -1,3 +1,4 @@
+import {toeOut} from './geometry.mjs';
 import {headPitch} from './limits.mjs';
 import {equipment} from './equipment.mjs';
 import * as T from 'three';
@@ -97,7 +98,7 @@ function makeHead(parent){
   return head;
 }
 function body(parent,move,len){
-  const bird=move.rig==='quadruped';
+  const bird=['quadruped','push-up','mountain-climbers'].includes(move.rig);
   const chest=group(parent);
   const shirt=profile(chest,[[-.5,0],[-.47,.137],[-.35,.143],[-.12,.134],[.22,.177],[.36,.196],[.45,.176],[.5,.075],[.51,0]],teal);
   shirt.scale.set(1,len.spine+.068,.68);
@@ -141,7 +142,7 @@ function body(parent,move,len){
       align(watch,W.clone().lerp(E,.08),W.clone().lerp(E,.17),.036);
       elbow.position.copy(E);
       foot.position.copy(A);
-      foot.rotation.set(footAngle,rad(s*(move.toeOut||0)),0,'XYZ');
+      foot.rotation.set(footAngle,rad(s*(toeOut(move))),0,'XYZ');
       palm.position.copy(W);
       if(bird){
         // The open palm points along +Z. Positive wrist pitch turns the
@@ -155,9 +156,9 @@ function body(parent,move,len){
   });
   return p=>{
     chest.position.copy(p.hip);
-    chest.rotation.x=p.tilt;
+    chest.rotation.set(p.tilt,p.twist??0,0,'XYZ');
     head.position.copy(offset(p.shoulder,up(p.headTilt??p.tilt),.095));
-    head.rotation.x=headPitch(move,p);
+    head.rotation.set(headPitch(move,p),p.twist??0,0,'XYZ');
     if(bell) bell.position.copy(p.grip);
     p.sides.forEach((side,i)=>limbs[i](side));
   };
@@ -212,15 +213,16 @@ function machine(parent,move,len) {
 export function model(scene,move,lengths){
   const root=group(scene);
   const updateBody=body(root,move,lengths);
+  const firstProp=root.children.length;
   const updateMachine=move.rig==='sled'?machine(root,move,lengths):equipment(root,move,lengths,{
     group,box,rod,disc,solid,tube,align,navy,dark,metal,orange,trim,teal
   });
-  if(['quadruped','dead','bridge'].includes(move.rig)){
+  if(['quadruped','dead','bridge','crunches','plank','bicycle-crunches','mountain-climbers'].includes(move.rig)){
     box(root,V(0,-.018,0),.9,.034,2.38,0x879bd0,.015);
     box(root,V(0,-.015,0),.91,.013,2.39,trim,.005);
   }
   return {
-    root,
+    root,props:root.children.slice(firstProp),
     set(p){ updateBody(p); updateMachine?.(p); },
     dispose(){
       root.removeFromParent();

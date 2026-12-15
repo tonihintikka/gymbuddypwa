@@ -23,15 +23,33 @@ Shape of an `Exercise`: [data models](data-models.md).
 
 ## Opening an exercise guide
 
-Expand a program day and select **Exercise guide**. In the workout, tap the same button or the thumbnail. Both open the [guide](../src/features/exercise/guides/guide.ts) for the current exercise, including a substitute. The guide starts still. Play one repetition, pause or drag the slider. Closing the guide returns focus to the opener and keeps the set form intact.
+Expand a day or open the current exercise and tap **Exercise guide** (Liikeohje). The guide follows the selected exercise, including a substitute. The 40+ template has 29 positions across five days and 28 distinct illustrated movements when alternatives are included.
+
+| Available content | Expanded day | Active workout |
+| --- | --- | --- |
+| Setup and scene | Illustrated guide | Movement thumbnail and illustrated guide |
+| Description only | No guide button | Dumbbell icon and text guide |
+| Neither | No guide button | Dumbbell icon without a guide button |
+
+[Training.css](../src/features/workout/components/Training.css) hides the thumbnail or icon on very short screens. The [active screen](../src/features/workout/components/ActiveWorkoutScreen.tsx) uses the description in the current language when an illustration is missing. Custom exercises keep their own names.
+
+The [illustrated guide](../src/features/exercise/guides/guide.ts) opens on a still frame. Play one repetition, pause or drag the slider. Tap a thumbnail or the text button to open the same guide. Each 3D model offers five views. Closing the guide returns focus to its button and keeps the set form intact. The diagrams show the movement schematically. Machine geometry can vary by model.
+
+## Adding a guide
+
+Use the same catalog ID in the [bilingual setup text](../src/features/exercise/guides/content.ts), [3D recipe](../tools/motion3d/moves.json) and [SVG scenes](../src/features/exercise/guides/scenes.ts). Follow the [3D workflow](../tools/motion3d/README.md) to generate the fallback and thumbnail. The [original SVG instructions](../tools/motion/README.md) cover hand-drawn diagrams. Editing a guide under an existing ID needs no program migration. If a program row also changes, follow [the template migration procedure](storage.md#changing-a-built-in-template).
 
 ## 3D exercise guides
 
-The 40+ program has 28 distinct movements including alternatives. [GuideButton](../src/features/exercise/guides/GuideButton.tsx) uses a small WebP image generated from the same model with default proportions. The [service worker](../vite.config.ts) caches the images and the separate player bundle. The first open imports the [player](../tools/motion3d/player.mjs). Guides reuse a single WebGL context. Closing a guide stops playback and releases the model.
+The 82 built-in exercise IDs use 75 distinct rig names. Several exercises share a model. For example, `push-up` and `push-ups` use the same motion so older programs can keep their IDs. The IronFit and PRIMAL chest presses share a schematic press path. The drawings do not specify the dimensions of either machine.
+
+[Motion families](../tools/motion3d/families.mjs) dispatch each additional rig to its pose and equipment functions. [The projection script](../tools/motion3d/project.mjs) samples these models at five points and stores lines for the SVG fallback. Entries that use an existing drawing, such as the two face pulls, reuse that drawing. The fallback runs without Three.js.
+
+[GuideButton](../src/features/exercise/guides/GuideButton.tsx) uses a small WebP image generated from the same model with default proportions. The [service worker](../vite.config.ts) caches the images and the separate player bundle. The first open imports the [player](../tools/motion3d/player.mjs). Guides reuse a single WebGL context. Closing a guide stops playback and releases the model.
 
 Rotate by dragging, select one of five angles or zoom. Tap 1× to slow playback to half speed. The joint overlay and five lengths illustrate a model. Lengths reset on reload. Machine shapes are schematic. The app does not infer a person's joint centres or equipment settings.
 
-If WebGL 2 or the player is unavailable, the [SVG animation](../src/features/exercise/guides/scenes.ts) still works. Exercises with only a description keep the text guide and generic icon in the workout. See [authoring instructions](../tools/motion3d/README.md) for the shared IDs, generator and checks. Adding artwork under existing IDs leaves the program data and IndexedDB schema unchanged.
+If WebGL 2 or the player is unavailable, the [SVG animation](../src/features/exercise/guides/scenes.ts) still works. Exercises with only a description keep the text guide and generic icon in the workout. If the thumbnail alone fails to load, its button displays a still SVG frame.
 
 ### Joint angles
 

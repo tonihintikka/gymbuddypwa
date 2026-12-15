@@ -63,8 +63,9 @@ for(const move of moves){
     validate(move);
     for(const len of sampleSizes){
       const initial=pose(move,0,len);
-      const mid=pose(move,['quadruped','dead'].includes(move.rig)?.25:.5,len);
-      assert(mid.sides.some((l,j)=>['W','E','A','K','S','H'].some(k=>l[k].distanceTo(initial.sides[j][k])>.02)));
+      const mid=pose(move,['quadruped','dead','bicycle-crunches','mountain-climbers'].includes(move.rig)?.25:.5,len);
+      if(move.rig==='plank')near(initial.hip.distanceTo(mid.hip),0);
+      else assert(mid.sides.some((l,j)=>['W','E','A','K','S','H'].some(k=>l[k].distanceTo(initial.sides[j][k])>.02)));
       for(let i=0;i<=100;i++){
         const t=i/100, p=pose(move,t,len);
         near(p.hip.distanceTo(p.shoulder),len.spine);
@@ -86,7 +87,7 @@ for(const move of moves){
               if(p.depth===1)assert(l.A.z<l.H.z-.6);
             }
           }else{
-            if(!['dead','calf','leg-press','seated-curl'].includes(move.rig))same(l.A,ref.A);
+            if(!['dead','calf','leg-press','seated-curl','chest-dip','tricep-dip','push-up','pull-up','chin-up','lunge','dumbbell-lunge','mountain-climbers','bicycle-crunches','leg-extension'].includes(move.rig))same(l.A,ref.A);
             if(p.pivot){
               same(p.pivot,initial.pivot);
               const contact=move.rig==='lever'?'shoulder':'grip';

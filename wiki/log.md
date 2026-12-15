@@ -128,6 +128,10 @@ All 28 exercises used across the five days and their alternatives have a movemen
 
 The [workout screen tests](../src/features/workout/__tests__/workoutScreenFixture.tsx) share a typed context fixture. The [provider and hook](architecture.md) live in separate modules for React Fast Refresh. The [progress picker](../src/features/progress/components/ExercisePicker.tsx) accepts grouped exercises or the history hook's result.
 
+## [2026-12-14] fix | Document the mobile workout release
+
+[Release checks](testing.md#release-verification-on-2026-12-14) separate the installed iOS 26.1 result from the SpringBoard crash and the unresolved iOS 27.2 launch. [Lower B troubleshooting](pwa.md#when-lower-b-looks-out-of-date) distinguishes the installed build, the saved template and a workout already in progress. The [archive](../docs/archive/README.md) holds the original workout and illustration proposals. The [coding workflow](../AGENTS.md#workflow-for-every-change) starts with a documentation review and records expected behavior before implementation.
+
 ## [2026-12-14] ingest | Three movement previews
 
 The [3D experiment](exercise.md#3d-exercise-guides) runs in a local HTML file. It has its own dependencies and tests. The app bundle and IndexedDB schema are unchanged.
@@ -139,3 +143,15 @@ All 28 exercises now have [3D guides](exercise.md#3d-exercise-guides) and tappab
 ## [2026-12-14] fix | Check joint angles before rendering exercise guides
 
 The [3D generator](exercise.md#joint-angles) now checks the same poses before building the app, preview or thumbnails. [Regression tests](testing.md#3d-guides) cover joint errors that passed the length checks.
+
+## [2026-12-15] ingest | Guides for the full exercise catalog
+
+All 82 built-in IDs now have [3D guides](exercise.md#3d-exercise-guides). The [browser checks](testing.md#3d-guides) cover the full list and allow identical thumbnails to share one cached asset.
+
+## [2026-12-15] fix | Align release and authoring instructions with the catalog
+
+The [release checks](testing.md#catalog-checks-on-2026-12-15) distinguish the 28-movement SVG preview from the 82-entry app. The [coding guide](../AGENTS.md) now links to the shared 3D generator and the fallback workflow.
+
+## [2026-12-15] fix | Wait for the replacement worker to finish installing
+
+The [upgrade check](testing.md#catalog-checks-on-2026-12-15) waits for the installed worker, verifies the entry script on the first reopen and checks the saved workout. The app still defers updates during a workout.

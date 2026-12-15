@@ -2,7 +2,11 @@
 
 Symptom, cause, and the rule that keeps it fixed. The bug is old. It was fixed once, then the RIR column brought it back. Shell: [App.css](../../src/App.css). Table: [LoggedSetsList](../../src/features/workout/components/LoggedSetsList.tsx). Related: [PWA](../pwa.md), [architecture](../architecture.md).
 
-## Symptom
+## Current layout
+
+The [current screen](../../src/features/workout/components/ActiveWorkoutScreen.tsx) passes exercise names to the logged sets list. It renders an ordered list under the form. The table remains a fallback when no names are passed. The bottom bar now has three tabs. See the [keyboard and dialog checks](../safari-webkit.md#keyboard-and-dialogs).
+
+## Original symptom
 
 On an installed iPhone PWA (portrait, ~390pt, standalone), the bottom bar (Workout / Exercises / Programs / History / Progress) does not stay at the bottom of the screen.
 

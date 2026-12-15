@@ -23,7 +23,7 @@ for(const engine of [chromium,webkit]){
     await page.locator('canvas').waitFor();
     assert.equal(await page.locator('nav button').count(),moves.length);
     for(const [i,m] of moves.entries()){
-      await tap('nav button:nth-child('+(i+1)+')');
+      await page.selectOption('#picker select',m.id);
       assert(await page.locator('h1').textContent());
       await tap('#start');
       assert.equal(await page.inputValue('#line'),'0');
@@ -36,7 +36,7 @@ for(const engine of [chromium,webkit]){
         assert.equal(await b.getAttribute('aria-pressed'),'true');
         assert.equal(await page.inputValue('#line'),'250');
       }
-      assert.equal(await page.locator('#markers polygon').count(),['goblet','sled','lever'].includes(m.rig)?2:0);
+      assert.equal(await page.locator('#markers polygon').count(),['goblet','sled','lever','squat','front-squat','smith-squat','sumo-deadlift'].includes(m.rig)?2:0);
       await tap('#reset');
       await tap('#open');
       assert.equal(await page.locator('#markers circle').count(),24);
@@ -67,8 +67,8 @@ for(const engine of [chromium,webkit]){
     });
     await page.reload();
     await page.locator('#flat svg').waitFor();
-    for(const tab of await page.locator('nav button').all()){
-      await tab.tap();
+    for(const move of moves){
+      await page.selectOption('#picker select',move.id);
       assert(await page.locator('#flat svg').innerHTML());
       assert(await page.locator('#open').isHidden());
       await tap('#start');

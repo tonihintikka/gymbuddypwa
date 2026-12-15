@@ -1,7 +1,8 @@
+import {toeOut} from './geometry.mjs';
 import {V,rad} from './pose.mjs';
 
 export function overlay(svg,camera,move,p,joints,overhead){
-  const showFeet=overhead && ['goblet','lever','sled'].includes(move.rig);
+  const showFeet=overhead && ['goblet','lever','sled','squat','front-squat','smith-squat','sumo-deadlift'].includes(move.rig);
   if (!showFeet && !joints) {
     if(svg.hasChildNodes())svg.replaceChildren();
     return;
@@ -26,7 +27,7 @@ export function overlay(svg,camera,move,p,joints,overhead){
   if(showFeet){
     const heels=[];
     for(const l of p.sides){
-      const shoe=(x,z)=>V(x,0,z).applyAxisAngle(V(0,1),rad(move.toeOut*l.s)).add(l.A);
+      const shoe=(x,z)=>V(x,0,z).applyAxisAngle(V(0,1),rad(toeOut(move)*l.s)).add(l.A);
       heels.push(shoe(0,-.045));
       const points=[[0,-.09],[.05,-.067],[.052,.09],[.043,.18],[0,.195],[-.046,.18],[-.054,.09],[-.049,-.067]];
       html+=`<polygon points="${path(points.map(([x,z])=>shoe(x,z)))}" stroke="white" stroke-width="2" fill="#263d7f" fill-opacity=".85" stroke-linejoin="round"/>

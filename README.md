@@ -1,54 +1,49 @@
 # GymTrack PWA
 
-GymTrack lets you record sets on your phone, switch equipment during a workout and review the lifts you performed. After installation, a workout can be resumed and saved offline. Export a backup from History to keep a copy outside the device.
+[Open GymTrack](https://gymbuddypwa.vercel.app) to log sets on your phone. The app saves workouts in this browser on this device. Once the service worker has cached the app, you can train offline.
 
-## Current implementation
+## During a workout
 
-- [Architecture and data ownership](wiki/architecture.md) covers the program, active workout, saved history and reports.
-- [Workout flow](wiki/workout-flow.md) covers day editing, equipment changes and logging a set with the phone keypad open.
-- [Release checks](wiki/testing.md) cover the build, the workout acceptance test and the installed iPhone app.
-- [Open simulator findings](docs/2026-12-02-simulator-findings-and-backlog.md) track outstanding mobile issues. [Archived plans](docs/archive/README.md) preserve earlier proposals.
+Expand a day to see the exercises. **Start** begins the workout. The active screen shows elapsed time, the current exercise and your targets. On a Finnish device most training controls use Finnish. The program list and some other screens still use English.
 
-The [wiki](wiki/index.md) describes the checked-out source. See the [hosted demo](https://gymbuddypwa.vercel.app) for the deployed version.
+| I want to… | What to do |
+| --- | --- |
+| See how a movement works | Tap the thumbnail or **Exercise guide** (Liikeohje). All 82 built-in entries have an offline guide, including the 28 movements in the 40+ program. |
+| Use different equipment today | Tap **Alternatives** (Vaihda liike). Switching from Hack Squat to Goblet Squat keeps you at exercise 4 of 6 in Lower B. Both exercises count toward the same two-set target. History keeps their weights separate. |
+| Change future workouts | Expand the program day, open **Edit day** and save the new default or alternatives. |
+| Repeat a set | Tap a previous set to fill weight and reps. Enter decimals with a comma or a point. Tap **Log set** (Kirjaa sarja) and wait for the next set number. |
+| Rest between sets | The default 40+ lower days include a countdown. For Romanian Deadlift, choose a duration first. **Skip** (Ohita) ends the countdown. |
 
-## Technology
+## Exercise guides
 
-- React 19 + TypeScript
-- Vite + `vite-plugin-pwa` (Workbox)
-- IndexedDB
-- Chart.js
-- Vitest
+Play a repetition, slow it to half speed or drag the slider to pause at a particular position. Rotate the model or pick one of five views. In the overhead squat view, the outlines show foot position and direction. The measurement controls change the example model and reset on reload. Machine shapes are schematic.
 
-## Getting Started
+If WebGL 2 is unavailable, the guide shows an animated diagram. Custom exercises keep their own names and use a dumbbell icon. A written description, if available, opens during the workout.
 
-```bash
-npm install
+## On iPhone
+
+Open the app in Safari, use **Share → Add to Home Screen**, then launch it from its icon while online. Return through the same icon to resume a workout. Logged sets and a running rest timer survive a restart. Unsaved input stays in memory only.
+
+The app checks for updates when you return to it. Finish your workout and close the summary to let a waiting update load. If the program still looks different, [check the saved template](wiki/pwa.md#when-lower-b-looks-out-of-date).
+
+Use **History → Backup & data** to [export a backup](wiki/backup-and-storage.md) before clearing browser data or moving to a new device. The file excludes unfinished workouts. There is no account sync.
+
+## Local development
+
+Read the [coding workflow](AGENTS.md#workflow-for-every-change) before making changes. Use Node.js 22.12 or later.
+
+```sh
+npm ci
 npm run dev
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:5173`).
+Open the URL Vite prints. Use a [production build](wiki/testing.md) to test installation, updates and offline use.
 
-### Install as PWA
-
-Use the browser's "Install" or "Add to Home Screen" option. Once installed, the app opens in standalone mode and works offline.
-
-## Data
-
-Everything stays on the device. Clearing browser data removes workouts and programs.
-
-## Project Structure
-
-For the compiled map of the code (architecture, features, storage, PWA), see the **[wiki](wiki/index.md)**.
-
-Key locations:
-
-- `src/features/` — feature modules (exercise, program, workout, history, progress)
-- `src/services/db.ts` — IndexedDB
-- `src/types/models.ts` — domain types
-
-## Changelog
-
-Recent changes are listed in [CHANGELOG.md](CHANGELOG.md).
+- [Wiki](wiki/index.md) and [architecture](wiki/architecture.md) explain the React, TypeScript and IndexedDB code.
+- [Workout flow](wiki/workout-flow.md) covers set entry, equipment changes and recovery.
+- [Changing a built-in template](wiki/storage.md#changing-a-built-in-template) explains how to upgrade saved programs. [3D guide instructions](tools/motion3d/README.md) cover poses, equipment, thumbnails and the offline HTML preview. The [illustration guide](tools/motion/README.md) covers text and SVG diagrams.
+- [Release checks](wiki/testing.md) cover Chrome, WebKit and the installed iPhone app. See [simulator findings](docs/2026-12-02-simulator-findings-and-backlog.md) for open checks.
+- [Changelog](CHANGELOG.md) and [archived plans](docs/archive/README.md) record earlier work.
 
 ## License
 

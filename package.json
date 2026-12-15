@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && npm run check:motion && vite build",
-    "check:motion": "node tools/motion3d/check-catalog.mjs",
+    "check:motion": "node tools/motion3d/check-catalog.mjs && node tools/motion3d/project.mjs --check",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

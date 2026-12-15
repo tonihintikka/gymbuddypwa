@@ -16,9 +16,9 @@ export interface Exercise {
   category?: ExerciseCategory;
   side?: 'Front' | 'Back' | 'Other';
   baseExercise?: string;
-  /** Alternative names for the same movement. Data only; not shown in the UI yet. */
+  /** Alternative search terms in the active workout exercise picker. */
   aliases?: string[];
-  /** Short description with technique and safety cues, in Finnish and English. Data only; not shown in the UI yet. */
+  /** Technique cues for illustrated guides and text-only instructions. */
   description?: LocalizedText;
 }
 
@@ -48,14 +48,14 @@ export interface SetLog {
 export interface LoggedExercise {
   /** Groups equipment changes outside a program. */
   slotId?: string;
-  /** Snapshot of the day row, shared by entries split across equipment. */
+  /** Snapshot of a program row, shared by entries split across equipment. */
   programRow?: { index: number; exercise: ProgramExercise };
   exerciseId: string;
   sets: SetLog[];
 }
 
 /**
- * Represents a completed workout
+ * Represents an active workout or a saved history entry
  */
 export interface WorkoutLog {
   id: string;
@@ -69,7 +69,9 @@ export interface WorkoutLog {
  * Represents an exercise within a program template
  */
 export interface ProgramExercise {
+  /** Fixed rest after a set, in seconds. */
   restSeconds?: number;
+  /** Selectable durations in seconds. The timer starts only after a choice. */
   restRange?: number[];
   alternativeExerciseIds?: string[];
   exerciseId: string;

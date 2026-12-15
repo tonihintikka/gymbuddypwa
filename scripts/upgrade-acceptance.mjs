@@ -104,12 +104,19 @@ try {
   assert.equal(before.program.days[3].exercises[3].restSeconds, undefined);
 
   root = current;
-  await old.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => true));
-  await old.waitForFunction(async () => !!(await navigator.serviceWorker.ready).waiting);
+  // An async predicate returns a truthy Promise before the install completes.
+  // Resolve the registration once, then poll its live state synchronously.
+  const registration = await old.evaluateHandle(() => navigator.serviceWorker.ready);
+  await old.evaluate(async worker => { await worker.update(); }, registration);
+  await old.waitForFunction(worker => worker.waiting?.state === 'installed', registration);
   assert.equal(await old.locator('.training-header').count(), 0);
   await old.close();
   const page = await context.newPage();
   await page.goto(url);
+  const html = await readFile(resolve(current, 'index.html'), 'utf8');
+  const expected = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1];
+  assert.ok(expected, 'Missing module script in the new build');
+  assert.equal(await page.locator('script[type="module"][src]').first().getAttribute('src'), expected);
   await page.locator('.training-header button.motion-open').waitFor();
   const after = await snapshot(page);
   assert.deepEqual(after.active, before.active);
