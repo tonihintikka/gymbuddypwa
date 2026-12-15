@@ -7,10 +7,11 @@ How the app is split. The shell is [App.tsx](../src/App.tsx) and [App.css](../sr
 - React 19 + TypeScript
 - Vite + `vite-plugin-pwa` (Workbox)
 - IndexedDB for workout data and localStorage for navigation preferences
-- Material-ish custom CSS (no component library dependency in core)
+- Feature CSS and shared app styles
+- Three.js for the [3D guides](exercise.md#3d-exercise-guides) and SVG for the fallback
 - Vitest + Testing Library
 
-## Directory Shape
+## Directory structure
 
 ```
 src/
@@ -18,6 +19,7 @@ src/
   tabs.ts                 # the three tab ids, normalizeTab
   components/             # PWA chrome
   features/
+    backup/
     exercise/
     program/
     workout/
@@ -28,9 +30,11 @@ src/
   types/models.ts
 ```
 
-## Feature Module Pattern
+The [motion tools](../tools/motion3d/README.md) live outside `src/`. The standalone preview and the app share the same poses, equipment and viewer. The app loads the viewer when a guide opens.
 
-Every feature follows:
+## Feature modules
+
+Most feature folders follow this pattern.
 
 ```
 features/<name>/
@@ -47,7 +51,8 @@ Screens are thin. Logic lives in hooks. Components receive data and callbacks.
 | --- | --- | --- | --- |
 | Program day | The day editor writes the saved program in IndexedDB when the user saves changes. | Future sessions use the edited targets and alternatives. | [Day editor tests](../src/features/workout/components/__tests__/DayCardEditing.test.tsx) |
 | Preview choice | The expanded day card holds a choice for this workout until Start copies it into the session. | Leaving the preview discards the choice. | [Day editor tests](../src/features/workout/components/__tests__/DayCardEditing.test.tsx) |
-| Active workout | React context holds the live session. The [active workout store](../src/features/workout/activeWorkoutStore.ts) queues writes to the IndexedDB settings record named `activeWorkout`. | The next Log set button appears after the transaction commits. Reopening restores the sets and selected exercise. Finish or discard clears the record. An exported backup excludes it. | [Recovery tests](../src/features/workout/__tests__/activeWorkoutStore.test.ts) |
+| Active workout | React context holds the live session. The [active workout store](../src/features/workout/activeWorkoutStore.ts) queues writes to the IndexedDB settings record named `activeWorkout`. | The next set can be logged after the transaction commits. Reopening restores the sets, selected exercise and any running countdown. Finish or discard clears the record. An exported backup excludes it. | [Recovery tests](../src/features/workout/__tests__/activeWorkoutStore.test.ts) |
+| Set draft | [useWorkout](../src/features/workout/hooks/useWorkout.ts) keeps form values in memory by workout, position and exercise ID. | Switching tabs keeps the draft. Reloading clears it. | [Guide acceptance test](../scripts/guide-acceptance.mjs) |
 | Completed workout | Save workout writes a history record using the actual exercise IDs. Splitting a row preserves the sets logged before a substitution. | History reads the saved record. An export includes it. | [Workout acceptance test](../scripts/workout-acceptance.mjs) |
 | Progress | The Progress screen derives results from saved sets on matching training days. It remembers the exercise selection in localStorage. | Opening Progress computes the report again. | [Progress tests](../src/features/progress/__tests__/progressReport.test.ts) |
 | Backup | History exports the four IndexedDB stores, excluding the active session. Import applies the chosen merge or replacement in one transaction. | A fresh installation can recover the saved history from the file. | [Backup and storage](backup-and-storage.md) and the [acceptance test](../scripts/workout-acceptance.mjs) |

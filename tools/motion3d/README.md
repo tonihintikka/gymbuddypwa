@@ -1,6 +1,6 @@
 # GymTrackin 3D-esikatselu
 
-Sovellus ja erillinen esikatselu käyttävät samoja [malleja](moves.json), liiketunnisteita ja [ohjeita](../../src/features/exercise/guides/content.ts). Kaikilla luettelon 82 valmiilla liiketunnisteella on 3D-malli. Osa liikkeistä esiintyy usealla nimellä. [Sovelluksen katselin](player.mjs) käynnistyy, kun käyttäjä avaa ohjeen. Jos WebGL 2 puuttuu, ohje käyttää [SVG-animaatiota](../../src/features/exercise/guides/scenes.ts).
+Sovellus ja erillinen esikatselu käyttävät samoja [malleja](moves.json), liiketunnisteita ja [ohjeita](../../src/features/exercise/guides/content.ts). Kaikilla luettelon 82 valmiilla liiketunnisteella on 3D-malli. Luettelossa on 75 eri liikemallia. Esimerkiksi `push-up` ja `push-ups` jakavat saman mallin. Säilytä molemmat tunnisteet vanhoja ohjelmia varten. [Sovelluksen katselin](player.mjs) käynnistyy, kun käyttäjä avaa ohjeen. Jos WebGL 2 puuttuu, ohje käyttää [SVG-animaatiota](../../src/features/exercise/guides/scenes.ts).
 
 ## Ajo
 
@@ -19,7 +19,7 @@ Toimintatesti `npm run check:ui` tarvitsee lisäksi repon juuren Playwright-riip
 ## Uuden liikkeen generointi
 
 1. Etsi liiketunniste, tarkista liikkeen kuvaus ja tunnista väline sekä tukipisteet. Tarkista lähteestä, mitkä osat liikkuvat. Pyydä lisäkuva, jos laitteen rakenne jää epäselväksi.
-2. Kopioi lähin vastaava tietue tiedostosta [moves.json](moves.json). Malli `goblet` pitää kuulan käsissä, `sled` liikuttaa kelkkaa suorilla kiskoilla ja `quadruped` ojentaa ristikkäiset raajat vuorotellen. Uusi liikerata tarvitsee uuden mallin. Pelkkä nimenmuutos ei muuta mekaniikkaa.
+2. Lisää [ohjetekstit](../../src/features/exercise/guides/content.ts) suomeksi ja englanniksi. Käytä yksilöllistä suomenkielistä nimeä, jotta liikkeitä voi vaihtaa treenissä nimellä. Kopioi lähin vastaava tietue tiedostosta [moves.json](moves.json). Malli `goblet` pitää kuulan käsissä, `sled` liikuttaa kelkkaa suorilla kiskoilla ja `quadruped` ojentaa ristikkäiset raajat vuorotellen. Uusi liikerata tarvitsee uuden mallin. Pelkkä nimenmuutos ei muuta mekaniikkaa.
 3. Käytä `id`-kentässä luettelon tunnistetta. `seconds` on koko kierroksen kesto sekunteina. `labels` nimeää alkuasennon, liikkeen, ääriasennon ja paluun. `focus` kertoo, mitä kuvasta kannattaa tarkastella. Kyykkyjen `stance` on nilkkojen väli metreinä, `toeOut` jalkaterän kulma asteina. `drop` ja `travel` ovat lähtömallin matkoja metreinä. `lean` ja `railAngle` mitataan pystysuunnasta asteina. Nämä ovat kuvan esimerkkiarvoja.
 4. [Asentolaskenta](pose.mjs) ratkaisee polvet ja kyynärpäät kahden vakiopituisen osan avulla. [Piirtäjä](model.mjs) asettaa kappaleet nivelten välille. [Kamera](stage.mjs) näyttää saman asennon eri suunnista. [Nivelpisteet ja jalkaterien ääriviivat](overlay.mjs) projisoidaan tästä asennosta.
 5. Tarkista [malliryhmät](families.mjs). Lisää uusi malli sopivaan ryhmään ja toteuta siinä sekä `movement` että `equipment`. Katso [reisiojennuksen](limbs.mjs) jalkaterää ja säärirullaa. Ne liikkuvat samojen nivelpisteiden mukaan. Alkuperäisten mallien laskenta on tiedostoissa [exercises.mjs](exercises.mjs) ja [equipment.mjs](equipment.mjs). Lisää ryhmän testeihin välineen kosketuskohta ja virhe, jonka haluat estää. Esimerkiksi [vuorikiipeilijän testi](check-lower.mjs) tarkistaa, ettei polvi käy lattian alla.
@@ -32,9 +32,10 @@ npm --prefix tools/motion3d test
 npm --prefix tools/motion3d run build
 npm run build
 node scripts/guides-3d-acceptance.mjs
+node scripts/guides-3d-acceptance.mjs --chrome
 ```
 
-7. Aja testit ja tee uusi koonti. [Koonti](build.mjs) tarkistaa tunnetut kentät, arvorajat, yksilölliset tunnisteet ja vastaavuuden sovelluksen ohjeeseen ja välineeseen. Tarkista alku-, väli- ja loppuasento sivulta, edestä ja ylhäältä. Vertaa kahvojen, tukien ja nivelten paikkoja lähdeaineistoon.
+7. Avaa `tools/motion3d/dist/gymtrack-3d.html` ja valitse liike **Kaikki**-valikosta. [Koonti](build.mjs) tarkistaa tunnetut kentät, arvorajat, yksilölliset tunnisteet ja vastaavuuden sovelluksen ohjeeseen ja välineeseen. Tarkista alku-, väli- ja loppuasento sivulta, edestä ja ylhäältä. Vertaa kahvojen, tukien ja nivelten paikkoja lähdeaineistoon.
 
 Otsikon pysäytyskuvassa on mallin oletusmitat. Avaa sama ohje napauttamalla kuvaa tai Liikeohje-painiketta. Esikatselussa **Kaikki** avaa aakkosjärjestyksessä olevan luettelon. Myös yläreunan valikkoa voi vierittää sivusuunnassa.
 

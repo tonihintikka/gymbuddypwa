@@ -1,8 +1,40 @@
 # Testing GymTrack
 
+## Catalog checks on 2026-12-15
+
+The catalog has 82 built-in exercise IDs, including 28 in the 40+ program. The [offline guide test](#3d-guides) opened every entry in WebKit and Chrome after stopping the server. Vitest passed 238 tests in 34 files. The motion suite passed 130 tests. These checks cover browser behavior and model geometry. The installed iPhone results below belong to the previous release.
+
+The upgrade test from `4a78187` timed out once while waiting for the new workout header. Three consecutive retries passed. Check which worker controls the first navigation if this recurs.
+
+## Release verification on 2026-12-14
+
+Vercel reported a successful production deployment for [PR #1](https://github.com/tonihintikka/gymbuddypwa/pull/1) at commit `184739a`. Its tree matched the tested commit `184c56e`. These results concern that release.
+
+| Check | Result |
+| --- | --- |
+| ESLint and Vitest | Zero lint errors or warnings. All 236 tests passed in 34 files. |
+| Production build and Chrome | Passed offline resume, history, progress and backup restore. |
+| Playwright WebKit | Passed the 28-guide preview, Finnish set form, missing artwork and the same-origin upgrade from `4a78187`. |
+| Installed PWA on iPhone 17 Pro, iOS 26.1 simulator | Passed the [Lower B test](#automated-iphone-workout). Both screenshots showed the full Log set button above the keyboard. SpringBoard crashed in `XCTAutomationSession` after the final test passed. |
+| iOS 27.2 simulator | Inconclusive. The app opened to a blank screen and system processes crashed. The cause remains open. |
+| VoiceOver on a physical iPhone | Still needs a manual check. |
+
 ## Before a release
 
-From the repository root, run `npm test` and `npm run acceptance`. The latter runs the TypeScript application and Vite project checks, builds the production PWA and tests it in a fresh Chrome profile. It starts its own loopback server and requires Google Chrome on the machine. Run `npm run typecheck` for the type checks alone. Run `npm run lint` separately.
+Run these commands from the repository root with dependencies installed in both the root and [motion tool](../tools/motion3d/README.md#ajo) directories. The Chrome script uses local Google Chrome. The guide and upgrade scripts need a Playwright WebKit executable. If it lives outside Playwright’s default location, set `WEBKIT_EXECUTABLE` for those scripts.
+
+```sh
+npm run lint -- --max-warnings=0
+npm test
+npm --prefix tools/motion3d test
+npm --prefix tools/motion3d run build
+npm run acceptance
+node scripts/guide-acceptance.mjs
+node scripts/guides-3d-acceptance.mjs
+node scripts/guides-3d-acceptance.mjs --chrome
+```
+
+`npm run acceptance` runs `npm run build` and starts a loopback server for Chrome. The build runs `tsc -b`, `npm run check:motion` and Vite. [tsconfig.app.json](../tsconfig.app.json) excludes test files. Vitest runs those tests separately. The [WebKit upgrade check](#upgrade-from-the-previous-release) needs an older build as well.
 
 The [workout acceptance script](../scripts/workout-acceptance.mjs) uses the normal workout, history, progress and backup screens. The first browser profile performs the workout. The second starts with empty history and imports the actual JSON download. Both profiles are temporary.
 
@@ -40,11 +72,23 @@ Use a dedicated English-language iPhone simulator with a decimal point keypad an
 
 [Phone.swift](../scripts/ios/Phone.swift) opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
 
-Run `node scripts/guide-acceptance.mjs` after building to exercise the other viewports, a guide without artwork, offline interaction and the Finnish form. Set `WEBKIT_EXECUTABLE` to an installed Playwright WebKit executable if it lives outside the default location.
+## WebKit guide checks
+
+[guide-acceptance.mjs](../scripts/guide-acceptance.mjs) opens, scrubs and closes the 28 movements in the [40+ SVG preview](../docs/treeniliikkeen-vaihto.html). After editing a 40+ guide, regenerate [the preview data](../docs/guide-preview.js) with `node scripts/build-guide-preview.mjs` before testing.
+
+The script then checks the production build separately. It enters `42,5`, reps, RIR 0 and three modifiers, opens a guide offline, checks the draft and switches equipment. It also checks the Goblet Squat overhead view and the 3D guide for Decline Bench Press. The [workout screen tests](../src/features/workout/components/__tests__/ActiveWorkoutScreen.test.tsx) cover the generic icon and text button for custom exercises. The installed iPhone test covers the actual software keyboard.
 
 ## Upgrade from the previous release
 
-Build commit `4a78187` in a separate directory. Keep its `dist` folder, then build the current checkout. Run `node scripts/upgrade-acceptance.mjs /path/to/old/dist`. The [upgrade test](../scripts/upgrade-acceptance.mjs) uses a temporary WebKit profile and a loopback origin. It logs a set, edits Lower A, switches the served build and checks that Lower B gets a timer while the edited day, history and active session survive. It also opens the guide offline.
+For this migration, use `4a78187` as the baseline. Its Lower B rows have no structured rest times. Build that commit in a separate directory and keep the resulting `dist` folder. Build the current checkout too. Both folders must contain `sw.js`.
+
+```sh
+node scripts/upgrade-acceptance.mjs /path/to/old/dist
+```
+
+The [upgrade script](../scripts/upgrade-acceptance.mjs) serves both builds successively from one loopback origin in a temporary WebKit profile. It logs 42.5 kg × 12 with RIR 0 on the old build, edits Lower A and waits for the replacement service worker. It then closes the old page and opens the new build.
+
+The **saved template** must gain `restSeconds: 90` for Hack Squat. The **active session**, edited Lower A, history and database version must remain unchanged. The script also opens the Hack Squat guide offline. For later migrations, update the baseline and assertions together.
 
 ## 3D guides
 

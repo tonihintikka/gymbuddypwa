@@ -13,7 +13,7 @@ interface Exercise {
   category?: ExerciseCategory;
   side?: 'Front' | 'Back' | 'Other';
   baseExercise?: string;
-  aliases?: string[];              // alternative names; data only, not shown in the UI yet
+  aliases?: string[];              // alternative names searched during equipment changes
   description?: LocalizedText;     // { fi, en } technique notes for the exercise guide
 }
 ```
@@ -56,9 +56,9 @@ interface WorkoutLog {
 }
 ```
 
-`LoggedExercise` stores the actual exercise ID and its sets. For a day workout, its optional `programRow` stores the original row index and a snapshot of the program exercise. Entries split by an equipment change share the index. A free exercise gets a shared `slotId` when the user switches equipment. Older entries without either field each occupy one position.
+`LoggedExercise` stores the actual exercise ID and its sets. For both flat and multi-day programs, its optional `programRow` stores the original row index and a snapshot of the program exercise. Entries split by an equipment change share the index. A free exercise gets a shared `slotId` when the user switches equipment. On restore, [useWorkout](../src/features/workout/hooks/useWorkout.ts) can attach matching program rows to an older session with no grouping fields. [workoutSlots](../src/features/workout/workoutSlots.ts) counts each remaining ungrouped entry separately.
 
-`SetLog` stores `weight`, `reps`, optional modifiers (`isFailure`, `isPaused`, `isSlowEccentric`), and optional `rir` (0–5). Timed sets have an optional `id` that identifies the source of the countdown. See [RIR tracking](rir-tracking.md).
+`SetLog` stores `weight`, `reps`, optional modifiers (`isFailure`, `isPaused`, `isSlowEccentric`), and optional `rir` (0–5). Timed sets have an optional `id`. The [active workout record](../src/features/workout/activeWorkoutStore.ts) stores `recovery: { setId, until }`, where `until` is the deadline in milliseconds since the Unix epoch. Restore keeps only a future deadline with a matching set. See [RIR tracking](rir-tracking.md).
 
 ## Relationships
 

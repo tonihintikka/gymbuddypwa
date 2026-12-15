@@ -35,11 +35,11 @@ The start screen has the links "Change program / Edit programs" and "Edit exerci
 
 ## Day preview
 
-A day card has a header button (`aria-expanded`, `aria-controls`) and a Start button. Tapping the header toggles a list of the day's exercises. Only Start calls `onStartProgram(programId, dayId)`. Several cards can be open at once, and all start collapsed. The list sits in the page flow, so it scrolls with `.app-content`.
+A day card has a header button (`aria-expanded`, `aria-controls`) and a Start button. Tapping the header toggles a list of the day's exercises. Only Start begins a workout. Several cards can be open at once, and all start collapsed. The list sits in the page flow, so it scrolls with `.app-content`.
 
 Each line comes from [formatProgramExerciseLine](../src/features/workout/formatProgramExercise.ts): `Squat 3 × 8–12, RIR 3`. Reps ranges get an en dash, a missing RIR is left out, a missing exercise shows its raw id. A flat program's card shows the whole `exercises` list in stored order and appends `notes` in brackets (several built-ins keep three workouts in one flat list). There are no weights in the preview; the active screen has the "Last time" row.
 
-`WorkoutScreen` still calls `startProgramWorkout(programId, dayId)`.
+In a multi-day program, **Alternatives → Use today** changes the preview for that row. The [day card](../src/features/workout/components/DayCard.tsx) passes a map of row indexes to chosen exercise IDs to `startProgramWorkout` when the user presses Start. Collapsing the card or opening **Edit day** clears the temporary choices. [Editing a program day](program.md#editing-a-program-day) changes future workouts.
 
 ## Active program
 
@@ -50,7 +50,7 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 1. Load the program from IndexedDB.
 2. If `days` exist and `dayId` is given, use that day's exercises. Otherwise fall back to first day or flat list.
 3. Create a new `WorkoutLog` with `programId` and `dayId`.
-4. Map the chosen exercises into `loggedExercises` with empty sets. A day row carries a snapshot of its targets, default exercise and alternatives, along with its position in that day.
+4. Map the chosen exercises into `loggedExercises` with empty sets. Each program row, including a flat program row, carries its index and a snapshot of its targets, rest settings, default exercise and alternatives. A preview choice must appear in that row’s alternatives.
 5. Set it as `currentWorkout`.
 
 `WorkoutScreen` does not keep its own copy of the program or of "is this an empty workout". Both come from the workout: the program is `workout.programId`, and a workout without `programId` is empty and offers save-as-program after the summary.
@@ -63,18 +63,18 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 
 `ActiveWorkoutScreen` receives the workout, program, exercises, and callbacks.
 
-- The workout header replaces the app banner on the active tab. It shows the day, elapsed time, exercise, targets and guide. The finish dialog includes the program name. A dumbbell marks exercises without artwork. A text description can still open on its own.
+- The workout header replaces the app banner on the active tab. It shows the day, elapsed time, exercise, targets and guide. The finish dialog includes the program name. Tap the thumbnail or the guide button to open the [same movement](exercise.md#opening-an-exercise-guide). Custom exercises show a dumbbell icon and can open a written description when available.
 - The header timer is `now - workout.date`, from [formatElapsed](../src/utils/dateFormatters.ts). The screen keeps no start time of its own, so switching tabs or reloading does not restart it. The summary duration uses the same helper.
 - Previous and Next move between [workout positions](../src/features/workout/workoutSlots.ts). Each position points to the latest equipment choice for that row.
-- Day workouts use the saved row snapshot for targets. Older sessions and flat programs can resolve targets from the program.
+- New program workouts use their saved row snapshots for targets. Older sessions without snapshots can resolve targets from the program.
 - Logging a set appends to the current exercise's `sets` array in React state. RIR is optional (0–5 buttons).
-- The set form keeps a draft in memory per workout, position and exercise until the workout ends. [ActiveWorkoutScreen](../src/features/workout/components/ActiveWorkoutScreen.tsx) gives `ExerciseView` a `key` of workout, position and exercise id (the same exercise can appear twice), and `ExerciseView` reads [setFormDefaults](../src/features/workout/setFormDefaults.ts) once per mount:
-  - Weight: the last set already logged for this exercise in the workout, else empty. Nothing carries over from the previous exercise.
+- The set form keeps a draft in memory per workout, position and exercise. It survives tab changes and equipment switches. Reloading the app clears unsubmitted values. [ActiveWorkoutScreen](../src/features/workout/components/ActiveWorkoutScreen.tsx) gives `ExerciseView` a `key` of workout, position and exercise id (the same exercise can appear twice), and `ExerciseView` reads [setFormDefaults](../src/features/workout/setFormDefaults.ts) once per mount:
+  - An existing draft takes priority. Otherwise weight comes from the last set in the current log entry or starts empty.
   - Reps: the last logged set's reps, else `targetReps` when it is a single number ("5"). A range ("8-12") leaves the field empty and stays as the placeholder, because a range cannot go into a `type="number"` input.
   - After Log Set, weight and reps stay (people usually repeat). RIR and the Failure/Paused/Slow Eccentric boxes reset.
   - Weight is `type="text"` with `inputMode="decimal"`, parsed by [parseWeightInput](../src/features/workout/parseWeight.ts), which accepts `62,5` and `62.5`. On a comma region the iOS decimal keypad has only ",", and WebKit rejects "62,5" in a number input and silently blocks the submit. Log set stays disabled until the weight parses. Reps keep `type="number"` with `inputMode="numeric"`.
 - The target line shows progress, not just the target: `2 of 3 sets` (when the template has `targetSets`), followed by the reps and RIR targets. At the target it gets a check mark (`target-sets-done`). More sets can still be logged and the count keeps going (`4 of 3 sets`).
-- The next Log set button becomes available after IndexedDB commits the active workout. A failed write offers Retry save and keeps the workout in memory. Weight and Reps are followed immediately by the submit button. RIR and modifiers follow below. The button reads `Log set N`, where N is the number of the set being logged. The navigation keeps `1 / 7`.
+- The next Log set button becomes available after IndexedDB commits the active workout. A failed write offers Retry save and keeps the workout in memory. Weight and Reps are followed immediately by the submit button. RIR and modifiers follow below. The button reads `Log set N`, where N is the number of the set being logged. The exercise counter is independent of the set number. The form also rejects a second submit within 350 ms.
 - [Log Set](../src/features/workout/components/SetInputForm.tsx) stretches to the form's content box (`align-self: stretch`, no horizontal padding, no `width: 100%`). WebKit still overflows a content-box button that is `width: 100%` plus padding. See [Safari and WebKit](safari-webkit.md).
 - Under the exercise header, above the set form, [LastSessionRow](../src/features/workout/components/LastSessionRow.tsx) shows `Last time · 12 Nov` and every set of this exercise in the newest saved workout that has it (`60×10 · 60×9 RIR 1 · 57.5×8`). `RIR n` appears only on sets that recorded it. The date reads Today, Yesterday, or day and short month. If the exercise has no saved sets, nothing is shown. Tapping a set copies its weight and reps into the form.
 - [useExerciseHistory](../src/features/workout/hooks/useExerciseHistory.ts) reads `workoutLogs` for both the row and a one-line load hint from the last saved set that has an RIR. The active workout is not in `workoutLogs`, so it is never a source. See [RIR tracking](rir-tracking.md).
@@ -85,8 +85,8 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 The in-progress workout is written to the `settings` store as `{ id: 'activeWorkout', workout, activeExerciseIndex, recovery? }` ([activeWorkoutStore](../src/features/workout/activeWorkoutStore.ts)). [useWorkout](../src/features/workout/hooks/useWorkout.ts) writes it from an effect, so every change to the workout or to the active exercise (start, log set, delete set, add exercise, Previous/Next) is saved. It is never written to `workoutLogs`, so History, Progress and the RIR suggestion do not see an unfinished workout.
 
 - Writes and deletes go through one queue, so a slow write cannot land after the delete that follows it.
-- A failed write is logged to the console and does not block the UI.
-- At start, [App](../src/App.tsx) calls `restoreActiveWorkout()` after `initDatabase`, before the first render of the tabs. A restored workout opens the Workout tab even if `localStorage` remembers another tab. `date` is turned back into a `Date` (a structured clone keeps it, a JSON round trip makes it a string). The saved index is clamped to the exercise list.
+- If a write fails, [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) keeps the set in memory, disables further submissions and shows **Retry save** (Yritä uudelleen). Retry writes the same session again. A reload before a successful retry can lose the latest change.
+- At start, [App](../src/App.tsx) calls `restoreActiveWorkout()` after `initDatabase`, before the first render of the tabs. A restored workout opens the Workout tab even if `localStorage` remembers another tab. `date` is turned back into a `Date` (a structured clone keeps it, a JSON round trip makes it a string). The saved index is clamped to the exercise list. The [workout hook](../src/features/workout/hooks/useWorkout.ts) then selects the latest equipment choice at that position.
 - The record is deleted after a successful finish. A failed save does not delete it.
 - [Backup](backup-and-storage.md) leaves the record out of the exported `settings`, because an unfinished workout is device state.
 
@@ -94,7 +94,7 @@ Service worker updates wait while a workout is active or the summary is on scree
 
 ## Finish and discard
 
-"Finish Workout" in the header opens [FinishWorkoutDialog](../src/features/workout/components/FinishWorkoutDialog.tsx). Nothing is saved until the user chooses.
+"Finish Workout" in the header opens [FinishWorkoutDialog](../src/features/workout/components/FinishWorkoutDialog.tsx). The workout stays in the active store until the user saves or discards it.
 
 - Sets are logged: "Save workout" (primary), "Keep training", and a text-style "Discard workout".
 - No set is logged in any exercise: the dialog says so and offers only "Discard workout" and "Keep training". An empty workout is never saved.
@@ -107,7 +107,7 @@ Service worker updates wait while a workout is active or the summary is on scree
 3. On failure it returns `false` and changes nothing: the workout stays in state and the `activeWorkout` record stays. The dialog stays open and shows "Could not save. Your sets are still here. Try again." The summary is not shown.
 4. On success it deletes the `activeWorkout` record, clears state and returns `true`.
 
-After a successful save, `WorkoutScreen` shows `WorkoutSummary`. If the workout was empty (no `programId`), it offers to save it as a new program.
+After a successful save, `WorkoutScreen` shows `WorkoutSummary`. A workout started without a program can be saved as a new program after the summary. It still needs at least one set.
 
 ## Edit History
 
@@ -115,10 +115,16 @@ After a successful save, `WorkoutScreen` shows `WorkoutSummary`. If the workout 
 
 ## Using other equipment
 
-In an expanded preview, tap **Alternatives** beside the exercise and choose **Use today**. The preview lists configured choices. During a workout, [the picker](../src/features/workout/components/ActiveWorkoutScreen.tsx) lists them first and searches the rest of the catalog, including custom exercises. The change lasts for this workout.
+In the day preview, **Alternatives** lists configured choices. During training, **Alternatives** (Vaihda liike) opens [the exercise picker](../src/features/workout/components/ActiveWorkoutScreen.tsx). It shows program choices first and searches the catalog by name, localized name and alias. Custom exercises appear too.
 
-A switch replaces an empty entry. After the first set, the [workout hook](../src/features/workout/hooks/useWorkout.ts) opens another entry in the same position. The counter and targets cover all sets in that position. Each set retains the actual exercise for deletion, history and load hints.
+On Lower B, log one set of Hack Squat and choose Goblet Squat. The header stays at exercise 4 of 6, the target shows 1 of 2 sets and the next button logs set 2. The [logged sets list](../src/features/workout/components/LoggedSetsList.tsx) shows the movement used for each set. History, Progress and load hints use that movement’s ID.
+
+[useAlternative](../src/features/workout/hooks/useWorkout.ts) replaces an empty entry. If the current entry already has sets, the hook inserts a new entry at the same [position](../src/features/workout/workoutSlots.ts). Program entries share `programRow.index`. Free exercises share a `slotId` after a swap. **Add Exercise** always creates another position.
 
 ## Rest between sets
 
-The 40+ lower days include rest times. A timed set starts a [countdown](../src/features/workout/components/WorkoutClock.tsx). For a range, choose a duration first. The active workout stores the deadline and source set ID together. Press Skip, log another set or delete the source set to end that countdown. Opening a guide and switching equipment keep it running. The app checks the clock again on return from the background.
+The [40+ lower days](program.md#rest-times) supply the rest settings. Logging a set starts the fixed duration or the duration selected for that position. The selector defaults to **Timer off**. Its selection for future sets lives in the active screen.
+
+The workout keeps one [countdown](../src/features/workout/components/WorkoutClock.tsx). Opening a guide or switching equipment leaves it running. **Skip**, deleting the source set or logging another set clears it. A new timed set starts its own countdown. Finishing or discarding the workout clears it too.
+
+The [active record](../src/features/workout/activeWorkoutStore.ts) saves the deadline and source set ID together. The clock reads the deadline again when the app returns to the foreground. An open screen shows **Rest complete** at zero. After a reload, only an unexpired timer whose source set still exists returns.
