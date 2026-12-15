@@ -1,6 +1,8 @@
 # GymTrackin liikeanimaatiot
 
-Ehdotus 11.12.2026. Agentti lukee liikkeen kuvauksen ja tunnetun laitteen rakenteen. Se kirjoittaa liikkeestä pienen JSON-tiedoston. GymTrackin piirtokoodi tulkitsee tiedoston samalla tavalla joka kerta. Käyttäjä voi katsoa yhden toiston tai selata vaiheita. [Avaa toimiva mekanismin luonnos](laiteliikkeen-luonnos.html).
+> Arkistoitu suunnitelma. [Nykyinen ohje tekijälle](../../tools/motion/README.md) kuvaa liikereseptit ja kuvan lisäämisen sovellukseen. Alla oleva JSON-esimerkki on varhainen ehdotus. [Sovellus](../../wiki/exercise.md#adding-a-guide) piirtää liikkeen TypeScript-taulukoista.
+
+Ehdotus 11.12.2026. Agentti lukee liikkeen kuvauksen ja tunnetun laitteen rakenteen. Se kirjoittaa liikkeestä pienen JSON-tiedoston. GymTrackin piirtokoodi tulkitsee tiedoston samalla tavalla joka kerta. Käyttäjä voi katsoa yhden toiston tai selata vaiheita. [Avaa toimiva mekanismin luonnos](../laiteliikkeen-luonnos.html).
 
 ## Miten kuvaus muuttuu liikkeeksi
 
@@ -26,7 +28,7 @@ Seuraava on ehdotettu agentin tulos, kun käytettävissä on varmennettu laitema
 }
 ```
 
-[HTML-luonnoksessa](laiteliikkeen-luonnos.html) on tätä yksinkertaisempi ensimmäinen malli. JSON määrittää nivelten sijainnin, varren pituuden, päätekulmat ja esityksen keston. Kesto havainnollistaa liikettä. Luonnos näyttää laitteen mekaniikan. Hahmo ja agentin generointi kuuluvat pilottiin.
+[HTML-luonnoksessa](../laiteliikkeen-luonnos.html) on tätä yksinkertaisempi ensimmäinen malli. JSON määrittää nivelten sijainnin, varren pituuden, päätekulmat ja esityksen keston. Kesto havainnollistaa liikettä. Luonnos näyttää laitteen mekaniikan. Hahmo ja agentin generointi kuuluvat pilottiin.
 
 ## Mitä salin kuvista voi käyttää
 
@@ -43,13 +45,13 @@ Precorin [RSL0505](https://www.precor.com/en-US/products/RSL0505) on esimerkki l
 
 ## Venyttely ja lämmittely
 
-Kokeile [goblet-kyykkyä](liike-esimerkit.html#kyykky) ja [pohjevenytystä](liike-esimerkit.html#venytys). Liukusäätimellä voi pysähtyä haluttuun asentoon.
+Kokeile [goblet-kyykkyä](../liike-esimerkit.html#kyykky) ja [pohjevenytystä](../liike-esimerkit.html#venytys). Liukusäätimellä voi pysähtyä haluttuun asentoon.
 
 Sama soitin voi piirtää kehon yksinään. Bird Dog tarvitsee vasemman ja oikean puolen erottuvan kuvakulman, vastakkaisen käden ja jalan ojennuksen sekä paikallaan pysyvien tukipisteiden merkinnät. Staattisessa venytyksessä näytetään siirtyminen asentoon, pito ja poistuminen. Pidon ajan kuva pysyy paikallaan. Dynaamisessa lämmittelyssä voidaan näyttää yksi hallittu edestakainen liike. Suositellut pitoajat tai harjoitusannokset tarvitsevat oman tarkistetun lähteen. Animaation kellosta niitä ei voi päätellä.
 
 ## Sovitus GymTrackiin ja kokeilun rajat
 
-- Liitä erillinen ohjerekisteri nykyiseen Exercise.id-tunnukseen. Sisäänrakennetut liikkeet ja niiden FI/EN-kuvaukset tulevat jo [koodista](../src/features/exercise/hooks/useExercises.ts). Tallennettuihin ohjelmiin tai treenihistoriaan ei tarvita muutosta.
+- Liitä erillinen ohjerekisteri nykyiseen Exercise.id-tunnukseen. Sisäänrakennetut liikkeet ja niiden FI/EN-kuvaukset tulevat jo [koodista](../../src/features/exercise/hooks/useExercises.ts). Tallennettuihin ohjelmiin tai treenihistoriaan ei tarvita muutosta.
 - Lisää ”Näytä liike” päivän esikatseluun ja aktiivisen liikkeen yhteyteen. Näytä ensin tunnistuskuva, säätökohta ja teksti. Toisto käynnistyy napista. Askelpainikkeet toimivat myös vähennetyn liikkeen asetuksella. Epävarmalle liikkeelle näytetään tarkistettu teksti. Paluu ohjeesta säilyttää kesken olevan sarjan.
 - Säilytä Gitissä laitegeometria, vaihedata ja lähdeviite. Paketoi hyväksytyt ohjeet versionimellä ja lisää pilotti Workboxin esivälimuistiin, jotta ohje avautuu ensimmäistä kertaa myös salilla ilman verkkoa. Lataa piirtäjä vasta ohjeen avauksessa. Ehdotettu budjetti: yhteinen piirtäjä, yksi laite ja kolme ohjetta yhteensä alle 30 kt gzip-pakattuna. Mittaa myös levyllä oleva välimuisti ja ensimmäisen avauksen viive iPhonessa.
 - Pilotti: yksi tunnistettu Precor ja sille Pec Fly, kehonpainoliikkeeksi Bird Dog ja kolmanneksi yksi vahvistettu venytys. Hyväksy, jos vähintään neljä viidestä kokeilijasta löytää oikean laitteen ja tunnistaa liikkeen suunnan ilman selostusta. Jokainen väärin ymmärretty säätö korjataan. Jos laite ei erotu samannäköisestä naapurilaitteesta, kokeile ensin parempaa tunnistuskulmaa tai pientä rajattua tunnistuskuvaa.

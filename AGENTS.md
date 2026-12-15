@@ -1,21 +1,23 @@
-# Agent notes
+# GymTrack coding guide
 
-## Wiki
+## Workflow for every change
 
-`src/`, the tests, and the config are the raw source. `wiki/` is the compiled knowledge layer. Pages describe the code that exists now. They do not restate plans under `docs/` that the code does not implement.
+1. **Check the documentation first.** Start at the [wiki index](wiki/index.md) and read the pages for the affected feature before searching the code. Compare the documented behavior with the source, tests and configuration. Identify any discrepancy before deciding what to change.
+2. **Document the intended result before coding.** By default, write down the current behavior, the intended change and a check that shows it works. Include the effect on existing installations when saved data changes. Use an existing proposal under `docs/` or add a short note there. A small fix can take one sentence. If the documentation already specifies the expected behavior and the check, reuse it.
+3. **Implement and test.** Change the code, add or update regression tests and run the acceptance check from step 2. Use the [test guide](wiki/testing.md) to select additional checks. For documentation-only edits, check the claims against the source, verify the links and run `npm test -- wikiIndex.contract`.
+4. **Reconcile the documentation with the result.** Update the relevant wiki pages to describe what the code does. Remove temporary proposal text. Keep unimplemented work in `docs/`. Check the README and changelog for user-visible changes. Report the documents reviewed or changed, the tests run and any checks still open.
 
-When a change in `src/` alters behavior, structure, or a decision:
+Example acceptance check for Lower B. Log one Hack Squat set, switch to Goblet Squat and verify that the counter stays at 4/6. Log set 2 and save the workout. History must show one set under each exercise.
 
-1. Update the wiki page for that area. Link the source files with a relative path from the page, for example `[useWorkout](../src/features/workout/hooks/useWorkout.ts)`.
-2. If the page is new, add it to `wiki/index.md` under the group that matches the code (`src/features/…`, storage, PWA, or bugs). One relative Markdown link and one line. Do not list raw files, scratch notes, or `docs/` dumps.
-3. Append a heading to `wiki/log.md`: `## [YYYY-MM-DD] ingest|fix|lint | short title`.
+## Checks by change
 
-Cross-links between pages are relative Markdown links (`[RIR](rir-tracking.md)`). Double-bracket links do not render on GitHub.
+- **Built-in programs.** Before editing a template, follow [Changing a built-in template](wiki/storage.md#changing-a-built-in-template). Capture the previous default and test the upgrade with both unchanged and edited days.
+- **Movement guides.** Follow the [motion recipe guide](tools/motion/README.md). Select a matching rig, validate the recipe and render a preview. Check the fallback when artwork is missing.
+- **Mobile layout or set entry.** Run the [installed iPhone check](wiki/testing.md#automated-iphone-workout) for the software keyboard.
+- **PWA or stored data.** Check [upgrades](wiki/testing.md#upgrade-from-the-previous-release) and offline recovery.
 
-`wiki/index.md` is the catalog. Read it before grepping the tree for how a feature works. `wiki/log.md` is the timeline, not a topic page.
+## Wiki maintenance
 
-Keep current behavior in the wiki. When a plan is superseded, move it to `docs/archive/`, repair its links and add it to the archive index with a pointer to the current page. Record proposed work separately from verified behavior.
+When behavior, structure or a design decision changes, link the relevant source files from the wiki. Use relative Markdown links for files and cross-references so GitHub renders them. Add each new topic page to the matching section of the [index](wiki/index.md) with a one-line description. Append a heading in the form `## [YYYY-MM-DD] ingest|fix|lint | short title` to the [log](wiki/log.md).
 
-When changing a built-in program, follow [Changing a built-in template](wiki/storage.md#changing-a-built-in-template) for existing installations and upgrade tests.
-
-For exercise illustrations and animations, follow [the motion recipe guide](tools/motion/README.md). Select a matching rig, validate the recipe and render a preview.
+Move superseded plans to `docs/archive/`, repair their links and add an entry in the [archive index](docs/archive/README.md) pointing to the current wiki page. Keep unfinished proposals separate from verified behavior.

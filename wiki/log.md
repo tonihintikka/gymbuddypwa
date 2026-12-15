@@ -128,6 +128,10 @@ All 28 exercises used across the five days and their alternatives have a movemen
 
 The [workout screen tests](../src/features/workout/__tests__/workoutScreenFixture.tsx) share a typed context fixture. The [provider and hook](architecture.md) live in separate modules for React Fast Refresh. The [progress picker](../src/features/progress/components/ExercisePicker.tsx) accepts grouped exercises or the history hook's result.
 
+## [2026-12-14] fix | Document the mobile workout release
+
+[Release checks](testing.md#release-verification-on-2026-12-14) separate the installed iOS 26.1 result from the SpringBoard crash and the unresolved iOS 27.2 launch. [Lower B troubleshooting](pwa.md#when-lower-b-looks-out-of-date) distinguishes the installed build, the saved template and a workout already in progress. The [archive](../docs/archive/README.md) holds the original workout and illustration proposals. The [coding workflow](../AGENTS.md#workflow-for-every-change) starts with a documentation review and records expected behavior before implementation.
+
 ## [2026-12-14] ingest | Three movement previews
 
 The [3D experiment](exercise.md#3d-exercise-guides) runs in a local HTML file. It has its own dependencies and tests. The app bundle and IndexedDB schema are unchanged.

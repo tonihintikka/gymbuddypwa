@@ -22,14 +22,18 @@ Kyykkymallien HTML-esikatselussa on sivu- ja yläkuva. Yläkuva havainnollistaa 
 
 ## Lisää ohje sovellukseen
 
-Seuraa `goblet-squat`-tunnistetta alla olevissa tiedostoissa, kun teet ensimmäisen ohjeesi. HTML- ja SVG-esikatselut auttavat tarkistamaan liikkeen. Sovellus piirtää kuvan itse kahdesta avainasennosta.
+Seuraa `goblet-squat`-tunnistetta alla olevissa tiedostoissa, kun teet ensimmäisen ohjeesi. HTML- ja SVG-esikatselut auttavat tarkistamaan liikkeen. SVG-versio piirtää kuvan kahdesta avainasennosta.
 
 1. Etsi liikkeen pysyvä tunniste [liikeluettelosta](../../src/features/exercise/hooks/useExercises.ts). Kirjoita tai tarkista tekniikkaohje kentissä `description.fi` ja `description.en`. Tämä teksti näkyy ohjeen Huomioi-kohdassa.
 2. Lisää samalla tunnisteella rivi [content.ts-tiedoston](../../src/features/exercise/guides/content.ts) `setup`-taulukkoon. Anna järjestyksessä liikkeen suomenkielinen nimi, lyhyt aloitus- ja suoritusohje suomeksi sekä sama ohje englanniksi. Englanninkielinen nimi tulee liikeluettelosta.
 3. Lisää tunniste [scenes.ts-tiedoston](../../src/features/exercise/guides/scenes.ts) `scenes`-taulukkoon. Valitse väline sekä alku- ja loppuasento. Sivukuvan koordinaattiparien järjestys on olkapää, lonkka, polvi, nilkka, kyynärpää ja käsi. Jos tarvitset uuden laitteen tai kuvakulman, lisää sille piirto tiedoston `picture`-funktioon. Tarkista lähteestä, mikä osa laitteesta liikkuu ja mikä pysyy paikallaan.
-4. Liikeohje-painike tulee näkyviin päivän esikatselussa ja treenissä, kun sekä teksti että kuva löytyvät valitun liikkeen tunnisteella. Nykyisen liikkeen ohjetta voi päivittää samalla tunnisteella ilman tietokantamigraatiota. Jos muutat myös valmiin ohjelman sisältöä, noudata [ohjelmamuutoksen migraatio-ohjetta](../../wiki/storage.md#changing-a-built-in-template).
+4. Tarkista [ohjeen avautuminen](../../wiki/exercise.md#opening-an-exercise-guide) päivän esikatselussa ja treenissä. Kuvallinen ohje edellyttää samaa tunnistetta taulukoissa `setup` ja `scenes`. Jos lisäät yläkuvan, lisää myös kuvakulman valinta [ohjeikkunaan](../../src/features/exercise/guides/guide.ts). Katso mallia goblet-kyykystä.
 
-Päivitä 40+ -ohjelman esikatselu ja aja tarkistukset repon juuresta:
+Jos kuva puuttuu, treenin otsikossa näkyy käsipainokuvake. **Liikeohje** avaa kuvauksen, jos se on saatavilla käyttäjän kielellä. Muuten painike jää pois. Päivän esikatselusta saa auki vain kuvallisen ohjeen. Matalassa näkymässä otsikon kuva tai kuvake jää pois tilan säästämiseksi.
+
+Voit päivittää ohjeen samalla liiketunnisteella ilman tietokantamigraatiota. Jos muutat myös valmiin ohjelman sisältöä, noudata [ohjelmamuutoksen migraatio-ohjetta](../../wiki/storage.md#changing-a-built-in-template).
+
+Päivitä 40+ -ohjelman esikatselu ja aja tarkistukset projektin juuresta.
 
 ```sh
 node scripts/build-guide-preview.mjs
@@ -38,6 +42,6 @@ npm run build
 node scripts/guide-acceptance.mjs
 ```
 
-Viimeinen komento käyttää Playwrightin WebKitiä. Jos muutat ohjelman oletus- tai vaihtoehtoliikkeiden määrää, tarkista myös testin odottama määrä. Kokeile uutta ohjetta treenissä: syötä paino ja toistot, avaa ohje, selaa liike loppuasentoon ja sulje ohje. Tarkista, että näet oikean välineen ja palaat samoihin sarjatietoihin.
+Viimeinen komento käyttää Playwrightin WebKitiä. Jos muutat ohjelman oletus- tai vaihtoehtoliikkeiden määrää, tarkista myös testin odottama määrä. Kokeile uutta ohjetta myös treenissä. Syötä paino ja toistot, avaa ohje, selaa liike loppuasentoon ja sulje ohje. Tarkista, että näet oikean välineen ja palaat samoihin sarjatietoihin.
 
 Kaikilla 40+ -ohjelman liikkeillä on myös [3D-malli ja pikkukuva](../motion3d/README.md). Käytä samaa liiketunnistetta kaikissa kolmessa. Säilytä SVG-versio laitteille, joilla 3D-näkymä ei toimi.

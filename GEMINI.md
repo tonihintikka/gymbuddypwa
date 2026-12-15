@@ -1,23 +1,22 @@
 # Gemini Configuration for GymTrack PWA
 
-This document provides instructions for the Gemini agent to effectively assist with development in this repository.
+Start every task with the [GymTrack workflow](AGENTS.md#workflow-for-every-change). It covers documentation before coding, acceptance checks and the final documentation review.
 
 ## 1. Core Commands
 
 - **Install dependencies:** `npm install`
 - **Run development server:** `npm run dev`
 - **Run tests:** `npm test`
-  - But please ask if you stuck writing tests.
 - **Run linter:** `npm run lint`
 - **Build for production:** `npm run build`
 
 ## 2. Architectural Conventions
 
-- **State Management:** Use custom React Hooks (`useSomething`) and React Context for state management. The main workout state is managed in `src/features/workout/context/WorkoutContext.tsx`. Avoid introducing new state management libraries like Redux or Zustand.
-- **Component Structure:** Components are organized by feature under `src/features/`. Each feature has its own `components`, `hooks`, and `__tests__` subdirectories. Shared components are in `src/components/`.
+- **State Management:** Use custom React Hooks (`useSomething`) and React Context for state management. [useWorkout](src/features/workout/hooks/useWorkout.ts) owns the workout state. [WorkoutProvider](src/features/workout/context/WorkoutContext.tsx) shares it with [useWorkoutContext](src/features/workout/context/useWorkoutContext.ts). Avoid introducing new state management libraries like Redux or Zustand.
+- **Component Structure:** Components are organized by feature under `src/features/`. Keep components, hooks and tests with the feature they serve. Shared components are in `src/components/`.
 - **Styling:** Use the existing feature CSS and app styles. Do not introduce other styling libraries like styled-components or Tailwind CSS.
 - **Data Models:** All core data types (e.g., `WorkoutLog`, `Exercise`, `Program`) are centralized in `src/types/models.ts`. Always use these types.
-- **Database:** All IndexedDB logic is handled by the `src/services/db.ts` service and abstracted by the `useIndexedDB` hook. Do not interact with IndexedDB directly in components.
+- **Database:** Use `src/services/db.ts`, `useIndexedDB` or the existing feature store for transactions. Do not interact with IndexedDB directly in components.
 - **File Naming:**
     - Components: `PascalCase.tsx` (e.g., `ExerciseList.tsx`)
     - Hooks: `useCamelCase.ts` (e.g., `useExercises.ts`)
@@ -29,9 +28,9 @@ This document provides instructions for the Gemini agent to effectively assist w
 - **`src/services/db.ts`**: The core IndexedDB service definition.
 - **`src/hooks/useIndexedDB.ts`**: The primary hook for interacting with the database.
 - **`src/features/`**: All application features are modularized here. When adding a new feature, follow the existing structure.
-- **`public/manifest.json`**: The PWA web app manifest.
+- [vite.config.ts](vite.config.ts) defines the manifest and Workbox settings. [main.tsx](src/main.tsx) registers the service worker.
 - **`eslint.config.js`**: ESLint configuration.
-- **`vite.config.ts`**: Vite configuration.
+- [AGENTS.md](AGENTS.md) links to the wiki, program migration procedure and movement guide instructions.
 
 ## 4. Development Goals & Rules
 
@@ -46,5 +45,5 @@ This document provides instructions for the Gemini agent to effectively assist w
 ## 5. PWA Requirements
 
 - The app must be fully functional offline.
-- Use a cache-first strategy for static assets and a network-first strategy for dynamic data.
-- Ensure the `public/manifest.json` is correctly configured with all required icons.
+- Workbox precaches the app. Workout data lives in IndexedDB. [Pending updates](wiki/pwa.md#updates-while-training) wait for the active workout and summary to close.
+- Check the icons in the generated manifest before release. Follow the [release checks](wiki/testing.md) for the production build and installed PWA.

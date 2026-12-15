@@ -23,7 +23,21 @@ Shape of an `Exercise`: [data models](data-models.md).
 
 ## Opening an exercise guide
 
-Expand a program day and select **Exercise guide**. In the workout, tap the same button or the thumbnail. Both open the [guide](../src/features/exercise/guides/guide.ts) for the current exercise, including a substitute. The guide starts still. Play one repetition, pause or drag the slider. Closing the guide returns focus to the opener and keeps the set form intact.
+Expand a day or open the current exercise and tap **Exercise guide** (Liikeohje). The guide follows the selected exercise, including a substitute. The 40+ template has 29 positions across five days and 28 distinct illustrated movements when alternatives are included.
+
+| Available content | Expanded day | Active workout |
+| --- | --- | --- |
+| Setup and scene | Illustrated guide | Movement thumbnail and illustrated guide |
+| Description only | No guide button | Dumbbell icon and text guide |
+| Neither | No guide button | Dumbbell icon without a guide button |
+
+[Training.css](../src/features/workout/components/Training.css) hides the thumbnail or icon on very short screens. The [active screen](../src/features/workout/components/ActiveWorkoutScreen.tsx) uses the description in the current language when an illustration is missing. Custom exercises keep their own names.
+
+The [illustrated guide](../src/features/exercise/guides/guide.ts) opens on a still frame. Play one repetition, pause or drag the slider. Tap a thumbnail or the text button to open the same guide. Each 3D model offers five views. Closing the guide returns focus to its button and keeps the set form intact. The diagrams show the movement schematically. Machine geometry can vary by model.
+
+## Adding a guide
+
+Follow the [movement guide instructions](../tools/motion/README.md). The app checks the same exercise ID in [setup](../src/features/exercise/guides/content.ts) and [scenes](../src/features/exercise/guides/scenes.ts). The recipe tool creates previews. The production renderer reads the bundled TypeScript tables. Editing a guide under an existing ID needs no program migration. If a program row also changes, follow [the template migration procedure](storage.md#changing-a-built-in-template).
 
 ## 3D exercise guides
 

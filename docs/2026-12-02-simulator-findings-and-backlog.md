@@ -1,18 +1,33 @@
-# Simulator findings and testing backlog, 2026-12-02
+# iPhone simulator findings
 
-The workout-session flow and the navigation change were tested on the iOS simulator (iPhone 17 Pro, iOS 26.1) as an installed PWA, and in a desktop browser at 375×812. This note lists what that found, what it means for testing, and the open items. The current test setup is described in [wiki/testing.md](../wiki/testing.md). Nothing below is decided yet; the backlog is a proposal.
+## Follow-up on 2026-12-14
+
+The [installed PWA test](../wiki/testing.md#automated-iphone-workout) passed on an iPhone 17 Pro simulator with iOS 26.1. The test logged two sets with the keyboard open, resumed the workout and countdown, switched equipment at 4/6 and saved the workout. The final run produced a SpringBoard crash report after the test passed. The first frame on the failing thread was in `XCTAutomationSession`. Treat the test outcome and simulator crash as separate observations.
+
+On the iOS 27.2 simulator, the first launch showed a blank screen. System processes also crashed. Neither observation establishes the cause. See [release results](../wiki/testing.md#release-verification-on-2026-12-14).
+
+## Open checks
+
+- Recheck the blank launch on a stable iOS 27.2 installation. Record whether Safari and the installed app behave differently.
+- Verify VoiceOver on a physical iPhone. Check the exercise name, position, set confirmation and focus after closing a guide. Check that the clock does not interrupt speech every second.
+- Test **Finish Workout** immediately after a scroll. While the native dialog is open, try tapping the bottom bar. The automated test confirms the finish flow but does not press the background tabs.
+- Check **Start empty workout** on a 402×874 viewport with a long program description.
+
+## Original run on 2026-12-02
+
+The original checks used the installed PWA on an iPhone 17 Pro simulator running iOS 26.1 and a desktop browser at 375×812.
 
 ## What the runs found
 
 | Finding | Found by | Status |
 |---|---|---|
-| "62,5" could not be logged: WebKit rejects a comma in `type="number"`, and the iOS keypad of a comma region has no "." | Simulator | Fixed `31c6ea0` |
-| A waiting update reloaded the page between Save and the summary, so the summary never showed | Simulator, real update cycle | Fixed `31c6ea0` |
-| Day-card header and start screen links rendered as solid blue blocks | Desktop browser | Fixed `fc05272` |
-| Sub-view Back button rendered as a blue block; "Exercises" title showed twice | Simulator | Fixed `6b12dbc` |
-| Workout summary laid out the exercises in a row and pushed the first one off screen (old `History.css` rule) | Simulator | Fixed in the commit that adds this note |
-| Log set button is below the fold once the RIR picker and checkboxes show | Simulator | Fixed locally on 2026-12-03 |
-| The finish dialog's overlay does not cover the bottom bar | Simulator | Open |
+| "62,5" could not be logged: WebKit rejects a comma in `type="number"`, and the iOS keypad of a comma region has no "." | Simulator | Fixed `f70539a` |
+| A waiting update reloaded the page between Save and the summary, so the summary never showed | Simulator, real update cycle | Fixed `f70539a` |
+| Day-card header and start screen links rendered as solid blue blocks | Desktop browser | Fixed `14e71cd` |
+| Sub-view Back button rendered as a blue block; "Exercises" title showed twice | Simulator | Fixed `d264c32` |
+| Workout summary laid out the exercises in a row and pushed the first one off screen (old `History.css` rule) | Simulator | Fixed in `be38714` |
+| Log set button is below the fold once the RIR picker and checkboxes show | Simulator | Verified again on 2026-12-14 |
+| The old finish overlay left the bottom bar exposed | Simulator | Now uses [WorkoutDialog](../src/features/workout/components/WorkoutDialog.tsx). Background taps still need a device check. |
 | The first tap on Finish Workout right after a scroll did nothing; the second opened the dialog | Simulator | Open, not reproduced yet |
 | On the 5-day program the long description pushes "Start empty workout" below the fold on a 402×874 screen | Simulator | Open, minor |
 
@@ -35,18 +50,10 @@ Two kinds of check:
 1. **Regression tests for a specific bug.** Typing "62,5" logs 62.5 kg. After Save with an update waiting, the summary shows and the new version loads only after Done.
 2. **Invariants that cover a whole class of bug**, run on every screen: no horizontal overflow (`scrollWidth <= innerWidth`), no console errors, readable contrast on every button (axe-core would have flagged blue text on a blue button), the primary action visible without scrolling. Two of the three CSS leaks would have failed the first or third check.
 
-What automation cannot replace: Playwright's WebKit is desktop WebKit, not iOS Safari. It does not show the iOS keypad or the installed standalone mode. A short simulator pass before a release stays, for the items in [wiki/testing.md](../wiki/testing.md#ios-simulator).
+What automation cannot replace: Playwright's WebKit is desktop WebKit, not iOS Safari. It does not show the iOS keypad or the installed standalone mode. A short simulator pass before a release stays, for the items in [wiki/testing.md](../wiki/testing.md#installed-iphone-app).
 
-## Backlog
+## Further regression coverage
 
-Ordered by value for the effort. Sizes are rough.
+The [Chrome test](../scripts/workout-acceptance.mjs) covers substitution, offline recovery and backup restore. [WebKit](../wiki/testing.md#webkit-guide-checks) now covers decimal commas and switching movements. The [upgrade test](../wiki/testing.md#upgrade-from-the-previous-release) checks a waiting worker while the old workout is active.
 
-1. **Keep the installed-app release check**. Log set passed on 2026-12-04 with the software keypad open. Repeat when the set form or app layout changes.
-2. **Overlay covers the bottom bar** (S). The dialog overlay sits under the fixed nav. Raise the overlay's `z-index` above `.app-nav`, or hide the nav while a dialog is open.
-3. **Extend browser coverage**. The [workout acceptance test](../scripts/workout-acceptance.mjs) covers substitution, offline recovery and backup restore in Chrome. Add WebKit coverage for decimal input and the update-during-save scenario.
-4. **Invariant checks in the e2e suite** (S after 3). Overflow, console errors, and `@axe-core/playwright` for contrast, on each screen the suite visits.
-5. **Property test for `parseWeightInput`** (S). `fast-check`: random strings never give `NaN`, a negative number, or a value that differs from the same input with "." and ",". Same quarantine note.
-6. **Scope feature CSS** (M). CSS Modules or a feature class prefix, so a rule cannot leak to another screen. Larger change; do it after the e2e suite exists to catch regressions.
-7. **Investigate the missed Finish tap** (S). Check whether a tap during scroll momentum is dropped by iOS or by a re-render.
-
-What can be left out for now: the CSS scoping (6) until something else leaks, and the description length on the start screen.
+Candidates for additional checks include a worker arriving during Save, contrast across screens and randomized decimal inputs for `parseWeightInput`. Keep the software keyboard and standalone launch in the installed app checks.

@@ -19,7 +19,15 @@ Important settings:
 
 An installed iOS PWA still picks up new versions without being removed from the home screen: `registration.update()` runs on load, on `visibilitychange` and hourly, and the waiting worker is applied from the start screen.
 
-Safari button and nav rules: [safari-webkit.md](safari-webkit.md).
+### When Lower B looks out of date
+
+1. Open the installed app online. If a workout is in progress, save it and close the summary and any follow-up prompt. Return to the app to trigger another update check. A successful Vercel deployment tells you which build is available on the server. An open app can still be running the previous build.
+2. Expand **Day 4 - Lower B** on the start screen. The default begins with Bird Dog. Hack Squat is fourth and has a 90-second rest after a logged set. An existing session can still use the targets it copied when it started.
+3. If the new header is visible but the day differs, check **Edit day**. The [program loader](storage.md#changing-a-built-in-template) only replaces lower-day rows that match a known default. A changed note or an explicitly cleared alternative list can keep a day on its saved version. An edited row can therefore lack a timer.
+
+Keep the local data intact during diagnosis. [Export a backup](backup-and-storage.md) before any reset. The file excludes the active workout.
+
+See [Safari and WebKit](safari-webkit.md) for the layout checks.
 
 ## iOS Specifics
 
@@ -51,7 +59,7 @@ The old data-URI approach was unreliable on iOS.
 
 Once the app is installed and the service worker has cached the shell:
 
-- Starting and finishing workouts
+- Logging sets, swapping equipment, opening bundled movement guides and finishing workouts
 - Viewing history and programs
 - Progress charts (computed from local data)
 

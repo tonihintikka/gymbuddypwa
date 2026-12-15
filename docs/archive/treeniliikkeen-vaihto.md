@@ -1,6 +1,8 @@
 # Liikkeen vaihto ja ohje kesken treenin
 
-Suunnitteluluonnos 14.12.2026. [Kokeile yhden treenirivin prototyyppiä](treeniliikkeen-vaihto.html). Käyttöliittymäehdotus on suomeksi. Toteutuksessa tekstit sovitetaan sovelluksen kieleen.
+> Arkistoitu suunnitelma. Liikkeen vaihto kuuluu nyt [treeninäkymään](../../wiki/workout-flow.md#using-other-equipment). [HTML-esikatselu](../treeniliikkeen-vaihto.html) on edelleen käytössä liikeohjeiden testauksessa.
+
+Suunnitteluluonnos 14.12.2026. [Kokeile yhden treenirivin prototyyppiä](../treeniliikkeen-vaihto.html). Käyttöliittymäehdotus on suomeksi. Toteutuksessa tekstit sovitetaan sovelluksen kieleen.
 
 ## Näkymä
 
@@ -20,17 +22,17 @@ Liikeohje ja Vaihda liike ovat samanarvoisia painikkeita. [Applen painikeohje](h
 
 ## Sovitus nykyiseen sovellukseen
 
-[AlternativePicker](../src/features/workout/components/AlternativePicker.tsx) piiloutuu, kun tunnettuja vaihtoehtoja ei ole. [useWorkout](../src/features/workout/hooks/useWorkout.ts) edellyttää ohjelmariviä ja hyväksyy vain oletuksen tai rivin vaihtoehdon. Nykyinen logiikka osaa jo jakaa kirjaukset eri liikkeille. Tämä selittää yhden rajoituksen. Käyttäjän iPhone-havaintoa ei ole toistettu.
+[AlternativePicker](../../src/features/workout/components/AlternativePicker.tsx) piiloutuu, kun tunnettuja vaihtoehtoja ei ole. [useWorkout](../../src/features/workout/hooks/useWorkout.ts) edellyttää ohjelmariviä ja hyväksyy vain oletuksen tai rivin vaihtoehdon. Nykyinen logiikka osaa jo jakaa kirjaukset eri liikkeille. Tämä selittää yhden rajoituksen. Käyttäjän iPhone-havaintoa ei ole toistettu.
 
-Toteutuksessa siirrä valinta nykyisen liikkeen [otsikon](../src/features/workout/components/ExerciseView.tsx) yhteyteen. Hae ohje toteutuneella exerciseId:llä. Laajenna vaihdon hyväksyntä olemassa olevaan luetteloliikkeeseen. Säilytä rivin identiteetti myös vapaassa treenissä; vaihtoehdon valinta ja uuden liikekohdan lisääminen ovat erillisiä toimintoja. Tarkista [aktiivisen treenin näkymä](../src/features/workout/components/ActiveWorkoutScreen.tsx) ja palautus tallennetusta treenistä, kun yhdellä ohjelmarivillä on useita kirjauksia.
+Toteutuksessa siirrä valinta nykyisen liikkeen [otsikon](../../src/features/workout/components/ExerciseView.tsx) yhteyteen. Hae ohje toteutuneella exerciseId:llä. Laajenna vaihdon hyväksyntä olemassa olevaan luetteloliikkeeseen. Säilytä rivin identiteetti myös vapaassa treenissä; vaihtoehdon valinta ja uuden liikekohdan lisääminen ovat erillisiä toimintoja. Tarkista [aktiivisen treenin näkymä](../../src/features/workout/components/ActiveWorkoutScreen.tsx) ja palautus tallennetusta treenistä, kun yhdellä ohjelmarivillä on useita kirjauksia.
 
 Hyväksymiskokeet: vaihto ilman asetettuja vaihtoehtoja, vaihto ennen ensimmäistä sarjaa ja sen jälkeen, paluu alkuperäiseen liikkeeseen, haun peruminen, ohjeen avaus keskeneräisellä syötteellä sekä sovelluksen sulkeminen ja avaaminen offline-tilassa. Historian ja edistymisraportin on näytettävä kunkin sarjan todellinen liike. Prototyypin harjoitus on esimerkkidataa muistissa.
 
 
 ## Sarjalomakkeen käytös (tarkistettu koodista)
 
-Tuotantototeutuksessa käytetään samaa [SetInputForm](../src/features/workout/components/SetInputForm.tsx) -komponenttia. Sarjan tallennus välittää painon, toistot, valinnaisen RIR-arvon 0–5 ja kolme itsenäistä merkintää (Failure, Paused, Slow Eccentric). Tavoite-RIR tulee ohjelmariviltä, toteutunut RIR sarjalta. Kirjauksen jälkeen paino ja toistot jäävät syötteisiin. Muut valinnat nollautuvat. RIR 0 eroaa tyhjästä valinnasta.
+Tuotantototeutuksessa käytetään samaa [SetInputForm](../../src/features/workout/components/SetInputForm.tsx) -komponenttia. Sarjan tallennus välittää painon, toistot, valinnaisen RIR-arvon 0–5 ja kolme itsenäistä merkintää (Failure, Paused, Slow Eccentric). Tavoite-RIR tulee ohjelmariviltä, toteutunut RIR sarjalta. Kirjauksen jälkeen paino ja toistot jäävät syötteisiin. Muut valinnat nollautuvat. RIR 0 eroaa tyhjästä valinnasta.
 
-[ExerciseView](../src/features/workout/components/ExerciseView.tsx) näyttää myös edellisen treenin sarjat ja historiasta lasketun painoehdotuksen, kun tiedot löytyvät. Edellisen sarjan napautus kopioi painon ja toistot. Painoehdotus muuttaa vain painoa. Kirjatun sarjan tiedot voi tarkistaa tai poistaa. Tuotannossa Kirjaa sarja estetään myös treenin tallennuksen ollessa kesken tai epäonnistunut. Luonnos käyttää muistissa olevia esimerkkisarjoja.
+[ExerciseView](../../src/features/workout/components/ExerciseView.tsx) näyttää myös edellisen treenin sarjat ja historiasta lasketun painoehdotuksen, kun tiedot löytyvät. Edellisen sarjan napautus kopioi painon ja toistot. Painoehdotus muuttaa vain painoa. Kirjatun sarjan tiedot voi tarkistaa tai poistaa. Tuotannossa Kirjaa sarja estetään myös treenin tallennuksen ollessa kesken tai epäonnistunut. Luonnos käyttää muistissa olevia esimerkkisarjoja.
 
 Liikeohjeen avaaminen säilyttää kaikki kuusi syötettä. Vaihto tallettaa keskeneräisen lomakkeen alkuperäiselle treeniriville ja liikkeelle. Paluu siihen palauttaa myös valitun RIR:n ja merkinnät.

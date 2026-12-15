@@ -1,6 +1,6 @@
 # Safari and WebKit
 
-iPhone rules that desktop Chromium does not show. Verified with Playwright WebKit, iPhone 13, 390×844, against `vite preview` of the production build (service worker controlling the page).
+The original layout checks ran against a production preview in Playwright WebKit with an iPhone 13 viewport (390×844). The [installed iPhone test](testing.md#automated-iphone-workout) exercises the software keyboard.
 
 ## Buttons
 
@@ -15,6 +15,12 @@ The reset is one declaration block. Longhands after `all: unset` in that block a
 - `min-width: 0` and `max-width: 100%`
 
 The button label is `Log set N` (the set being logged); the layout rules are the same. Log Set does not use `width: 100%`. `.set-input-form` is a column flex container. The button is `align-self: stretch` with horizontal padding `0`, so a content-box button still ends on the form's content edge, the same left and right inset as the Weight and Reps fields. Add Exercise under the card uses the same stretch.
+
+## Keyboard and dialogs
+
+[SetInputForm](../src/features/workout/components/SetInputForm.tsx) watches focus and changes to `visualViewport`. When the keypad or navigation bar covers the button, the form scrolls `.app-content` as far as the space above the inputs allows. Tapping the submit button while an input is focused prevents the pointer press from moving focus. [Training.css](../src/features/workout/components/Training.css) sets a 52 px minimum height for that button and hides the header artwork at viewport heights up to 600 px.
+
+[WorkoutDialog](../src/features/workout/components/WorkoutDialog.tsx) uses `showModal()` for equipment changes, text guides and finishing a workout on supported browsers. The [illustrated guide](../src/features/exercise/guides/guide.ts) has its own modal dialog. Check the bottom bar and focus return on the installed app.
 
 ## Bottom nav
 

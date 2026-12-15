@@ -11,60 +11,25 @@ RIR means reps in reserve: how many more reps you could have done before you cou
 - [resolveProgramExercise](../src/features/workout/resolveProgramExercise.ts)
 - [usePrograms](../src/features/program/hooks/usePrograms.ts), [mergeProgramTargets](../src/features/program/mergeProgramTargets.ts)
 
-## Goal
+## Targets and logged values
 
-Log how hard a set actually was, show the hardness the program asked for, and turn the previous session into a one-line load suggestion.
+The 40+ program sets `targetRir` per row. For example, Lower B uses 2 for Hip Thrust and Leg Curl and 3 for the other four exercises. All Day 5 targets are 3. See [the program](program.md) and [its source](../src/features/program/hooks/usePrograms.ts).
 
-The person using this is 47 and coming back from almost no training. The useful default is RIR 2–3: hard enough to progress, easy enough to repeat five days a week. The app should make that default visible and should not push the load when the last set was already a grind.
-
-## Why RIR 2–3
-
-- RIR 0–1 is a near-max set. It costs more recovery than it is worth for a new lifter, and beginners usually misjudge true failure.
-- RIR 2–3 means the set stops with reps left. That is the recovery-friendly band for this user.
-- RIR 4+ is so easy that the weight is not doing much. Next time the load can move up a little.
-
-The seeded program follows that split. Primary compounds are target RIR 3. Smaller exercises (curls, pushdowns, laterals, calves, planks, leg curl, leg extension) are target RIR 2. Day 5, the lighter day, is target RIR 3 on every exercise so the end of the week stays easier.
-
-## Data model
-
-Source: [src/types/models.ts](../src/types/models.ts).
-
-```ts
-interface SetLog {
-  weight: number;
-  reps: number;
-  isFailure?: boolean;
-  isPaused?: boolean;
-  isSlowEccentric?: boolean;
-  rir?: number; // 0–5, optional
-}
-
-interface ProgramExercise {
-  exerciseId: string;
-  targetSets?: number;
-  targetReps?: string;
-  notes?: string;
-  targetRir?: number; // optional
-}
-```
-
-Both fields are optional. Logs and programs saved before this change do not have them. IndexedDB stores the object as-is ([db.ts](../src/services/db.ts), still version 1). No schema upgrade. A missing field reads back as `undefined`.
-
-`rir` is written only when the user picks a number ([WorkoutScreen.handleLogSet](../src/features/workout/components/WorkoutScreen.tsx)). Clearing it in [history](history.md) deletes the key so `undefined` is not put into IndexedDB.
+The target belongs to the program row. The optional `SetLog.rir` belongs to the actual set. [WorkoutScreen](../src/features/workout/components/WorkoutScreen.tsx) saves 0 as a deliberate choice and omits the field when nothing is selected. Clearing RIR in [History](history.md) removes it. Older records can omit either field. See [data models](data-models.md).
 
 ## Where it shows up
 
 | Surface | What you see |
 |---------|----------------|
 | Set logger (`SetInputForm`) | Buttons 0–5. Optional. A second tap clears the choice. Resets after each logged set. |
-| Active exercise (`ExerciseView`) | Target line includes `RIR n` when the template has `targetRir`. The Last time row shows `RIR n` on past sets that have it. |
-| Logged sets, summary, history | The number, or an en dash when it was not recorded. History edit is a 0–5 field. |
+| [Training header](../src/features/workout/components/ActiveWorkoutScreen.tsx) and previous sets | Target line includes `RIR n` when the template has `targetRir`. The Last time row shows `RIR n` on past sets that have it. |
+| Logged sets, summary, history | The active list omits RIR for sets without a value. History edit accepts 0–5. |
 | Program detail | Each exercise shows `RIR n`. Multi-day programs list days (the flat `exercises` array on `five-day-40plus` is empty, so the day list is what makes the targets visible). |
 | Day picker | Day card meta appends `RIR 2` or `RIR 2–3`. |
 
-Adding an exercise to a flat program accepts an optional target RIR (`AddExerciseToProgramForm`). Day templates are shown read-only; add/remove still edits the flat list only, and that button is hidden when `days` is present.
+When adding an exercise to a flat program, the user can set a target RIR. **Edit day** on a multi-day program changes the exercise and alternatives while keeping the row’s target.
 
-`resolveProgramExercise` picks the template row for the active set. For a day program it uses `workout.dayId`, then index, then exercise id. Without that, the 5-day workout would look at `program.exercises`, which is `[]`, and the target RIR would never appear.
+The active screen reads `programRow.exercise` first. Switching equipment keeps that target. For older entries without a snapshot or a free-exercise slot ID, [resolveProgramExercise](../src/features/workout/resolveProgramExercise.ts) looks up the row in the selected day or flat list. It tries the position with a matching ID, then searches by exercise ID.
 
 ## Recommendation
 
@@ -80,9 +45,7 @@ Pure functions in [rir.ts](../src/features/workout/rir.ts). [useExerciseHistory]
 | 2 | Same weight. |
 | 3–5 | Add **2.5 kg**. |
 
-2.5 kg is one 1.25 kg plate per side. The logger is in kilograms, and that is the smallest usual barbell jump. A 5 kg jump is large for someone starting over: an RIR 3 set often becomes an RIR 0 set. The same step is used for every exercise, including dumbbells and bodyweight. It is a hint. "Use N kg" copies it into the weight field. The user can still type something else.
-
-No previous RIR means no banner.
+The default increment is 2.5 kg across the catalog. **Use N kg** changes only the weight field. Tapping a previous set copies both weight and reps. With no saved RIR for that movement the app shows no suggestion.
 
 ### Last time row
 
@@ -98,25 +61,6 @@ When the last session had no RIR, the suggestion comes from an older workout and
 
 ## Seed and migration
 
-The program is `five-day-40plus` in `builtInPrograms` ([usePrograms.ts](../src/features/program/hooks/usePrograms.ts)).
+[mergeMissingTargetRir](../src/features/program/mergeProgramTargets.ts) fills missing targets by exercise ID in the same day or flat list. It leaves existing values alone and skips ambiguous IDs with conflicting targets. It can also fill missing alternatives for a matching exercise at the same position. An explicit empty list stays empty.
 
-On load, `usePrograms` still inserts a missing built-in and still replaces a saved copy that has no `days` with the code copy. After that, `mergeMissingTargetRir` copies `targetRir` onto saved exercises that lack it.
-
-- Match by exercise id inside the same day (or the flat list).
-- If that id has two different targets in code, skip it.
-- An existing `targetRir` is left alone, including one the user set.
-- Exercises the user added, which are not in the code template, are left alone.
-- The old description ("leaving 1-2 reps in the tank") is replaced when targets are filled, because that sentence contradicts RIR 2–3.
-
-Returns null when nothing changed, so the effect does not write on every visit.
-
-## Future
-
-Not built. Do not treat these as current behavior.
-
-- Per-equipment jumps (dumbbells often move 2 kg, some machines 5 kg). Bodyweight exercises could suggest a rep instead of 2.5 kg.
-- Look at more than the last session: several RIR 0 workouts in a row, or a week off, should suggest a deload rather than another increase.
-- Double progression inside the rep range: add a rep first, add weight only at the top of the range.
-- Fold RIR into estimated 1RM (the [progress](progress.md) charts still use raw reps).
-- Edit `targetRir` on a day of a built-in program from the program screen.
-- A rest timer that lengthens after a low RIR set.
+The [program migration](storage.md#changing-a-built-in-template) separately recognizes earlier 40+ lower-day defaults. Rest durations come from those program rows and stay independent of the RIR a user logs.
