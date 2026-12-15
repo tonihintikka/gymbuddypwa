@@ -4,7 +4,7 @@
 
 The catalog has 82 built-in exercise IDs, including 28 in the 40+ program. The [offline guide test](#3d-guides) opened every entry in WebKit and Chrome after stopping the server. Vitest passed 238 tests in 34 files. The motion suite passed 130 tests. These checks cover browser behavior and model geometry. The installed iPhone results below belong to the previous release.
 
-WebKit sometimes serves the old HTML immediately after the last workout tab closes. That page can keep the replacement worker waiting. The upgrade check compares the loaded script URL with the two builds. If the previous script loads, it checks the saved data again, closes the tab and leaves the origin without clients for one second before trying again. A second stale response gets a two-second gap. An unknown script, changed data or a third stale response fails the test. The test never forces activation.
+WebKit sometimes serves the old HTML immediately after the last workout tab closes. That page can keep the replacement worker waiting. The upgrade check compares the loaded script URL with the two builds. If the previous script loads, it checks the saved data again, closes the tab and leaves the origin without clients for one second before trying again. A second stale response gets a two-second gap. An unknown script, changed data or a third stale response fails the test. If the app reloads during a database read, the test verifies the new script URL and repeats the data checks on the new page. The test never forces activation.
 
 ## Release verification on 2026-12-14
 

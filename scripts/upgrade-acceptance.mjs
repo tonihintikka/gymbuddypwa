@@ -73,7 +73,18 @@ async function reopenAfterUpgrade(context, url, before) {
     const src = await script.getAttribute('src');
     if (src === currentScript) return page;
     assert.equal(src, previousScript, 'Unexpected entry script during upgrade');
-    const saved = await snapshot(page);
+    let saved;
+    try {
+      saved = await snapshot(page);
+    } catch (error) {
+      // The old app can reload itself during the IndexedDB read. Accept
+      // only a navigation to the expected bundle. The caller reads and
+      // compares every saved record again on that page.
+      if (!/Execution context was destroyed/.test(error.message)) throw error;
+      await page.waitForLoadState('domcontentloaded');
+      assert.equal(await script.getAttribute('src'), currentScript);
+      return page;
+    }
     assert.deepEqual(saved.active, before.active);
     assert.deepEqual(saved.history, before.history);
     assert.deepEqual(saved.program.days[1], before.program.days[1]);
