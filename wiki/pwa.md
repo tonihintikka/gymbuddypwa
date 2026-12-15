@@ -21,7 +21,7 @@ An installed iOS PWA still picks up new versions without being removed from the 
 
 ### When Lower B looks out of date
 
-1. Open the installed app online. If a workout is in progress, save it and close the summary and any follow-up prompt. Return to the app to trigger another update check. A successful Vercel deployment tells you which build is available on the server. An open app can still be running the previous build. If the old screen returns immediately, close all open copies of GymTrack, leave them closed briefly and reopen the same Home Screen icon. The [WebKit test](testing.md#catalog-checks-on-2026-12-15) reproduced this timing issue.
+1. Open the installed app online. If a workout is in progress, save it and close the summary and any follow-up prompt. Return to the app to trigger another update check. A successful Vercel deployment tells you which build is available on the server. An open app can still be running the previous build.The [upgrade check](testing.md#catalog-checks-on-2026-12-15) verifies that installation finishes before testing the next launch.
 2. Expand **Day 4 - Lower B** on the start screen. The default begins with Bird Dog. Hack Squat is fourth and has a 90-second rest after a logged set. An existing session can still use the targets it copied when it started.
 3. If the new header is visible but the day differs, check **Edit day**. The [program loader](storage.md#changing-a-built-in-template) only replaces lower-day rows that match a known default. A changed note or an explicitly cleared alternative list can keep a day on its saved version. An edited row can therefore lack a timer.
 

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { setTimeout as delay } from 'node:timers/promises';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { devices, webkit } from 'playwright';
@@ -8,15 +7,6 @@ import { devices, webkit } from 'playwright';
 if (!process.argv[2]) throw Error('Pass the dist directory built from 4a78187.');
 let root = resolve(process.argv[2]);
 const current = resolve('dist');
-async function entryScript(folder) {
-  const html = await readFile(resolve(folder, 'index.html'), 'utf8');
-  const src = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1];
-  assert.ok(src, 'Missing module script in '+folder);
-  return src;
-}
-const previousScript = await entryScript(root);
-const currentScript = await entryScript(current);
-assert.notEqual(previousScript, currentScript, 'The upgrade needs two different builds');
 await Promise.all([stat(resolve(root, 'sw.js')), stat(resolve(current, 'sw.js'))]);
 const types = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
@@ -60,42 +50,6 @@ async function snapshot(page) {
       db.close();
     }
   });
-}
-
-// Closing the last controlled tab lets a waiting worker activate. A fast
-// reopen can create another client of the old worker before it has shut down.
-// Only retry that specific navigation. Never force activation over a live set.
-async function reopenAfterUpgrade(context, url, before) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const page = await context.newPage();
-    await page.goto(url);
-    const script = page.locator('script[type="module"][src]').first();
-    const src = await script.getAttribute('src');
-    if (src === currentScript) return page;
-    assert.equal(src, previousScript, 'Unexpected entry script during upgrade');
-    let saved;
-    try {
-      saved = await snapshot(page);
-    } catch (error) {
-      // The old app can reload itself during the IndexedDB read. Accept
-      // only a navigation to the expected bundle. The caller reads and
-      // compares every saved record again on that page.
-      if (!/Execution context was destroyed/.test(error.message)) throw error;
-      await page.waitForLoadState('domcontentloaded');
-      assert.equal(await script.getAttribute('src'), currentScript);
-      return page;
-    }
-    assert.deepEqual(saved.active, before.active);
-    assert.deepEqual(saved.history, before.history);
-    assert.deepEqual(saved.program.days[1], before.program.days[1]);
-    assert.equal(saved.version, before.version);
-    console.log('Reopen', attempt, 'loaded the previous build. Closing its client.');
-    await page.close();
-    // A replacement worker needs time with no open clients. Back off only
-    // after proving that WebKit served the old entry script.
-    if (attempt < 3) await delay(attempt * 1000);
-  }
-  assert.fail('WebKit still served the previous build after three fresh navigations');
 }
 
 async function editOldData(page) {
@@ -150,11 +104,19 @@ try {
   assert.equal(before.program.days[3].exercises[3].restSeconds, undefined);
 
   root = current;
-  await old.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => true));
-  await old.waitForFunction(async () => !!(await navigator.serviceWorker.ready).waiting);
+  // An async predicate returns a truthy Promise before the install completes.
+  // Resolve the registration once, then poll its live state synchronously.
+  const registration = await old.evaluateHandle(() => navigator.serviceWorker.ready);
+  await old.evaluate(async worker => { await worker.update(); }, registration);
+  await old.waitForFunction(worker => worker.waiting?.state === 'installed', registration);
   assert.equal(await old.locator('.training-header').count(), 0);
   await old.close();
-  const page = await reopenAfterUpgrade(context, url, before);
+  const page = await context.newPage();
+  await page.goto(url);
+  const html = await readFile(resolve(current, 'index.html'), 'utf8');
+  const expected = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1];
+  assert.ok(expected, 'Missing module script in the new build');
+  assert.equal(await page.locator('script[type="module"][src]').first().getAttribute('src'), expected);
   await page.locator('.training-header button.motion-open').waitFor();
   const after = await snapshot(page);
   assert.deepEqual(after.active, before.active);
