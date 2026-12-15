@@ -1,5 +1,5 @@
 import {toeOut} from './geometry.mjs';
-import {headPitch} from './limits.mjs';
+import {headPitch,thrustPalm} from './limits.mjs';
 import {equipment} from './equipment.mjs';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -148,6 +148,9 @@ function body(parent,move,len){
         // The open palm points along +Z. Positive wrist pitch turns the
         // fingers toward the front of the figure from a hanging arm.
         palm.rotation.x=Math.PI/2-Math.atan2(W.z-E.z,E.y-W.y)-handAngle;
+      }else if(move.rig==='thrust'){
+        palm.quaternion.copy(thrustPalm(E,W));
+        palm.rotateX(-handAngle);
       }else{
         palm.quaternion.copy(forearm.quaternion);
         palm.rotateX(-handAngle);

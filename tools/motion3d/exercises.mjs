@@ -159,7 +159,11 @@ export function movement(move,t,len,cycle) {
     }else if(k==='extension'){
       hold(offset(S,face,.184).addScaledVector(axis,-.089).addScaledVector(side,-.19),offset(side,axis,-1.65));
     }else if(k==='thrust'){
-      hold(offset(S,axis,-.51*spine).addScaledVector(face,.12).addScaledVector(side,.051),V(.5*s,.65,.3));
+      // Shoulders stay on the bench, so the arms use world directions and do not
+      // swing up as the hips rise. The upper arm lies along the pad toward the
+      // feet and the forearm folds out to the front edge. A pole above the chest
+      // bends the elbow back over the shoulder.
+      arms(V(s*.14,-.29,.95),V(s*.96,.04,-.28));
     }else{
       // Hands hold the seat handles.
       hold(offset(S,axis,-reach*.84).addScaledVector(face,.1).addScaledVector(side,.075),V(s*.4,.04,-1));

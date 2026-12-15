@@ -18,6 +18,7 @@ All notable changes to GymTrack PWA are documented here.
 ### Joint angles
 
 - Updated the 40+ animations and thumbnails so hands follow forearms and feet follow the shin or footplate. The 3D generator now stops when a joint exceeds the model’s angle limits.
+- Hip thrust keeps the arms on the bench. An elbow folded back over the shoulder now stops the build.
 
 ## 2026-12-14
 

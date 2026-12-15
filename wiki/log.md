@@ -159,3 +159,7 @@ The [upgrade check](testing.md#catalog-checks-on-2026-12-15) waits for the insta
 ## [2026-12-15] fix | Open guides and edit custom exercises in the library
 
 The [library](exercise.md#exercise-library) and [workout picker](workout-flow.md) share a searchable list. Custom exercises keep their IDs when edited. The [offline check](testing.md#exercise-library-checks) covers guide previews and the saved record after a rename.
+
+## [2026-12-15] fix | Rest the hip thrust arms on the bench
+
+The hip thrust arms stay on the bench for the whole lift. The elbow check now rejects the same bend folded up over the shoulders, and the palm lies flat instead of rolling the thumb into the pad. Other exercises keep their arm paths. The hip thrust thumbnail is regenerated. The hand-drawn SVG fallback was already a side view with the arms down and is unchanged.

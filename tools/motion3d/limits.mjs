@@ -1,5 +1,7 @@
 // Visual bounds for this rig, in degrees. They are authoring rules, not a
 // measurement of the viewer's mobility. Y is up, Z points in front of the figure.
+import { Matrix4, Quaternion, Vector3 } from 'three';
+
 const degrees=180/Math.PI;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const pitch=v=>Math.atan2(v.z,-v.y);
@@ -31,6 +33,18 @@ function range(value,limits,label,fail){
     const angle=Number(shown)===min||Number(shown)===max?value.toFixed(5):shown;
     fail(label+' '+angle+'° ('+min+'…'+max+'°)');
   }
+}
+
+// Palm down on the bench. The forearm mesh otherwise takes the shortest
+// rotation from +Y, which rolls the thumb into the pad or up over the wrist.
+export function thrustPalm(elbow,wrist){
+  const y=elbow.clone().sub(wrist);
+  if(y.lengthSq()<1e-8)y.set(0,1,0); else y.normalize();
+  const x=new Vector3().crossVectors(new Vector3(0,1,0),y);
+  if(x.lengthSq()<1e-8)x.set(1,0,0); else x.normalize();
+  const z=new Vector3().crossVectors(x,y).normalize();
+  if(z.y<0){x.negate();z.negate();}
+  return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,z));
 }
 
 export function headPitch(move,p){
@@ -71,7 +85,21 @@ export function checkPose(move,p,lengths){
     if(move.rig==='curl'||move.rig==='pushdown'){
       range(wrap(pitch(forearm)-pitch(arm))*degrees,bounds.elbow,'kyynärpää',fail);
     }
-    range(handAngle*degrees,['quadruped','push-up','mountain-climbers'].includes(move.rig)?bounds.palm:bounds.wrist,'ranne',fail);
+    if(move.rig==='thrust'){
+      // The unsigned angle also accepts this bend folded up over the shoulders.
+      // The elbow should stay below the shoulder-to-wrist line, on the bench.
+      const chord=delta(W,S);
+      const off=arm.clone().addScaledVector(chord,-arm.dot(chord)/Math.max(chord.lengthSq(),1e-8));
+      const rise=off.length()<1e-4?0:Math.asin(Math.max(-1,Math.min(1,off.y/off.length())))*degrees;
+      range(rise,[-80,25],'kyynärpää taakse',fail);
+    }
+    const wristLimits=['quadruped','push-up','mountain-climbers'].includes(move.rig)?bounds.palm:bounds.wrist;
+    range(handAngle*degrees,wristLimits,'ranne',fail);
+    if(move.rig==='thrust'){
+      const palm=thrustPalm(E,W).multiply(new Quaternion().setFromAxisAngle(new Vector3(1,0,0),-handAngle));
+      const thumb=new Vector3(-l.s,0,0).applyQuaternion(palm);
+      range(Math.asin(Math.max(-1,Math.min(1,thumb.y)))*degrees,bounds.wrist,'ranne',fail);
+    }
     // Use the torso's forward axis, even when the figure lies on a bench.
     const behind=(arm.y*Math.sin(p.tilt)-arm.z*Math.cos(p.tilt))/arm.length();
     range(Math.asin(Math.max(-1,Math.min(1,behind)))*degrees,bounds.shoulderBack,'olkapää taakse',fail);

@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import moves from './moves.json' with {type:'json'};
 import {checkPose,footPitch} from './limits.mjs';
+import {joint} from './geometry.mjs';
 import {dims,pose,rail,sampleSizes,validate,offset,up,forward,V} from './pose.mjs';
 
 import {pressPlate,pressRail} from './exercises.mjs';
@@ -50,6 +51,20 @@ test('rejects impossible poses even when bone lengths stay constant',()=>{
   invalid(l=>{l.handAngle=2},/ranne/);
   invalid((l,p)=>{p.headTilt=2},/niska/);
   invalid(l=>{l.A.y=NaN},/pituus/);
+});
+
+test('rejects a hip thrust elbow folded up over the shoulder',()=>{
+  const move=moves.find(m=>m.id==='hip-thrust');
+  const folded=pose(move,.5);
+  const axis=up(folded.tilt), face=forward(folded.tilt);
+  const spine=folded.shoulder.distanceTo(folded.hip);
+  for(const l of folded.sides){
+    // The original target kept the hands in front of the chest and the pole above it.
+    l.W=offset(l.S,axis,-.51*spine).addScaledVector(face,.12).addScaledVector(V(l.s),.051);
+    l.E=joint(l.S,l.W,dims.upperArm,dims.lowerArm,V(.5*l.s,.65,.3));
+  }
+  assert.throws(()=>checkPose(move,folded,dims),/kyynärpää taakse/);
+  checkPose(move,pose(move,.5),dims);
 });
 
 test('reports the failing phase, side, joint and dimensions for a valid schema',()=>{
