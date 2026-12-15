@@ -1,8 +1,14 @@
 # Testing GymTrack
 
+## Local library checks on 2026-12-15
+
+All 240 tests in 35 files passed. The [library test](#exercise-library-checks) ran offline in WebKit. The [installed iPhone check](#automated-iphone-workout) passed on an iPhone 17 Pro simulator with iOS 26.1. The exercise name and both Log set buttons were visible above the software keyboard in the screenshots.
+
+SpringBoard crashed in `XCTAutomationSession` about 0.15 seconds after the test suite passed. The faulting frame matches the December 14 reports. No new web app crash report appeared.
+
 ## Catalog checks on 2026-12-15
 
-The catalog has 82 built-in exercise IDs, including 28 in the 40+ program. The [offline guide test](#3d-guides) opened every entry in WebKit and Chrome after stopping the server. Vitest passed 238 tests in 34 files. The motion suite passed 130 tests. These checks cover browser behavior and model geometry. The installed iPhone results below belong to the previous release.
+The catalog has 82 built-in exercise IDs, including 28 in the 40+ program. The [offline guide test](#3d-guides) opened every entry in WebKit and Chrome after stopping the server. Vitest passed 238 tests in 34 files. The motion suite passed 130 tests. These checks cover browser behavior and model geometry. These results describe the catalog release before the library changes.
 
 The first upgrade runs occasionally reopened the previous build. The test passed an asynchronous predicate to Playwright, which returned before the new worker finished installing. The [upgrade check](../scripts/upgrade-acceptance.mjs) now waits for the replacement worker to reach `installed` while the old workout is still visible. It checks the new entry script on the first reopen and verifies the saved data before disconnecting the server.
 
@@ -29,6 +35,7 @@ npm test
 npm --prefix tools/motion3d test
 npm --prefix tools/motion3d run build
 npm run acceptance
+node scripts/exercise-library-acceptance.mjs
 node scripts/guide-acceptance.mjs
 node scripts/guides-3d-acceptance.mjs
 node scripts/guides-3d-acceptance.mjs --chrome
@@ -68,9 +75,13 @@ Use a dedicated English-language iPhone simulator with a decimal point keypad an
 1. Run `npm run build` and `npm run preview -- --host 127.0.0.1 --port 5234 --strictPort`.
 2. In simulator Safari, open `http://127.0.0.1:5234/`. Add the page to the Home Screen as **GymTrack QA** with Open as Web App enabled. Keep the icon on page one or two. Start with the program list or the default 40+ program and no unfinished workout.
 3. Find the simulator UUID with `xcrun simctl list devices booted`. From the repository root run `bash scripts/ios/run.sh <UUID>`. The [runner](../scripts/ios/run.sh) copies its Xcode project to a temporary directory and prints the result folder.
-4. Open the resulting `.xcresult` in Xcode. Review both keyboard screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
+4. Open the resulting `.xcresult` in Xcode. Review the exercise editor and both set entry screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
 
-[Phone.swift](../scripts/ios/Phone.swift) opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
+[Phone.swift](../scripts/ios/Phone.swift) enters a name in the exercise editor, cancels and opens the Bench Press guide. It then opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
+
+## Exercise library checks
+
+[The WebKit library test](../scripts/exercise-library-acceptance.mjs) stops the local server after the service worker takes control. It checks the library on a narrow screen and a phone turned sideways, opens an offline 3D guide, adds a custom exercise and renames it. It compares the saved ID and text, reloads the app and opens the written guide from an empty workout. Set `GYM_SCREENSHOTS` to an output directory to keep the Finnish library and form screenshots.
 
 ## WebKit guide checks
 

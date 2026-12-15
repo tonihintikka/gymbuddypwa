@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Exercise, Program, ProgramDay, ProgramExercise } from '../../../types/models';
+import { fi } from '../workoutText';
 import { DayCard } from './DayCard';
 
 interface WorkoutStartScreenProps {
@@ -56,7 +57,7 @@ export const WorkoutStartScreen = ({
       )}
       {onManageExercises && (
         <button type="button" className="text-link" onClick={onManageExercises}>
-          Edit exercises
+          {fi ? 'Liikekirjasto' : 'Edit exercises'}
         </button>
       )}
     </div>

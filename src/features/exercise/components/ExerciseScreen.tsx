@@ -1,76 +1,35 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useExercises } from '../hooks/useExercises';
 import { ExerciseList } from './ExerciseList';
 import { AddExerciseDialog } from './AddExerciseDialog';
-import { Exercise } from '../../../types/models';
+import type { Exercise } from '../../../types/models';
 
 export const ExerciseScreen = () => {
-  const {
-    exercises,
-    loading,
-    error,
-    addExercise,
-    removeExercise
-  } = useExercises();
+  const { exercises, loading, error, addExercise, updateExercise, removeExercise } = useExercises();
+  const [editor, setEditor] = useState<Exercise | 'new' | null>(null);
+  const [created, setCreated] = useState(0);
+  const screen = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const scroll = screen.current?.closest('.app-content');
+    if (scroll) scroll.scrollTop = 0;
+  }, [created]);
 
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
+  const editing = editor && editor !== 'new' ? editor : undefined;
 
-  const handleAddExercise = async (exercise: Omit<Exercise, 'id' | 'isCustom'>) => {
-    const success = await addExercise(exercise);
-    if (success) {
-      setIsAddDialogOpen(false);
-    }
-    return success;
-  };
-
-  const handleDeleteExercise = async (exerciseId: string) => {
-    if (window.confirm('Are you sure you want to delete this exercise?')) {
-      await removeExercise(exerciseId);
-      if (selectedExercise?.id === exerciseId) {
-        setSelectedExercise(null);
-      }
-    }
-  };
-
-  return (
-    <div className="exercise-screen feature-container">
-      {error && (
-        <div className="error-banner">
-          Error: {error}
-        </div>
-      )}
-
-      <ExerciseList
-        exercises={exercises}
-        loading={loading}
-        onSelectExercise={setSelectedExercise}
-        onAddExercise={() => setIsAddDialogOpen(true)}
-        onDeleteExercise={handleDeleteExercise}
-      />
-
-      <AddExerciseDialog
-        isOpen={isAddDialogOpen}
-        onClose={() => setIsAddDialogOpen(false)}
-        onAdd={handleAddExercise}
-      />
-
-      {selectedExercise && (
-        <div className="exercise-details">
-          <h3>{selectedExercise.name}</h3>
-          <p>Type: {selectedExercise.isCustom ? 'Custom' : 'Built-in'}</p>
-          <p>Muscle Group: {selectedExercise.muscleGroup}</p>
-          <p>Category: {selectedExercise.category}</p>
-          <p>Side: {selectedExercise.side}</p>
-          <p>Base Exercise: {selectedExercise.baseExercise}</p>
-          <button
-            className="close-details"
-            onClick={() => setSelectedExercise(null)}
-          >
-            Close
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  return <div ref={screen} className="exercise-screen feature-container">
+    {error && <p role="alert">{error}</p>}
+    <ExerciseList key={created} initiallyOwn={created > 0} exercises={exercises} loading={loading}
+      onAddExercise={() => setEditor('new')} onEdit={setEditor} />
+    {editor && <AddExerciseDialog
+      exercise={editing}
+      onClose={() => setEditor(null)}
+      onDelete={editing ? () => removeExercise(editing.id) : undefined}
+      onAdd={async changes => {
+        if (editing) return updateExercise(editing.id, changes);
+        const saved = await addExercise(changes);
+        if (saved) setCreated(count => count + 1);
+        return saved;
+      }}
+    />}
+  </div>;
 };

@@ -14,6 +14,12 @@ Expand a day to see the exercises. **Start** begins the workout. The active scre
 | Repeat a set | Tap a previous set to fill weight and reps. Enter decimals with a comma or a point. Tap **Log set** (Kirjaa sarja) and wait for the next set number. |
 | Rest between sets | The default 40+ lower days include a countdown. For Romanian Deadlift, choose a duration first. **Skip** (Ohita) ends the countdown. |
 
+## Exercise library
+
+On the Workout start screen, choose **Edit exercises** (Liikekirjasto). Search by Finnish or English name or try an alias such as `RDL`. Tap a movement to open its guide. During a workout, **Add Exercise** opens the same list with a separate **Add** button.
+
+Use **Add Exercise** in the [library](wiki/exercise.md#exercise-library) to create a custom exercise with a written guide. Open **Custom** (Omat) to change its name or instructions. The ID stays the same in programs and history.
+
 ## Exercise guides
 
 Play a repetition, slow it to half speed or drag the slider to pause at a particular position. Rotate the model or pick one of five views. In the overhead squat view, the outlines show foot position and direction. The measurement controls change the example model and reset on reload. Machine shapes are schematic.

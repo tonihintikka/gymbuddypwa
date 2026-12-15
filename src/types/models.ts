@@ -16,7 +16,7 @@ export interface Exercise {
   category?: ExerciseCategory;
   side?: 'Front' | 'Back' | 'Other';
   baseExercise?: string;
-  /** Alternative search terms in the active workout exercise picker. */
+  /** Alternative search terms in the library and workout pickers. */
   aliases?: string[];
   /** Technique cues for illustrated guides and text-only instructions. */
   description?: LocalizedText;

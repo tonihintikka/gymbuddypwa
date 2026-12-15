@@ -725,6 +725,12 @@ export function useExercises() {
     return await saveItem(newExercise);
   }, [saveItem]);
 
+  const updateExercise = useCallback(async (id: string, changes: Omit<Exercise, 'id' | 'isCustom'>) => {
+    const current = customExercises.find(item => item.id === id);
+    if (!current?.isCustom || !changes.name.trim() || defaultExercises.some(item => item.id === id)) return false;
+    return saveItem({ ...current, ...changes, name: changes.name.trim(), id, isCustom: true });
+  }, [customExercises, saveItem]);
+
   // Delete a custom exercise
   const removeExercise = useCallback(async (id: string) => {
     const exercise = allExercises.find(ex => ex.id === id);
@@ -743,6 +749,7 @@ export function useExercises() {
     loading,
     error,
     addExercise,
+    updateExercise,
     removeExercise,
     reload: loadItems,
   };

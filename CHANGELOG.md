@@ -4,6 +4,12 @@ All notable changes to GymTrack PWA are documented here.
 
 ## 2026-12-15
 
+### Exercise library
+
+- Open any built-in guide from the exercise list. Search by Finnish name, English name or alias and filter for your own exercises.
+- Add written instructions to a custom exercise and edit it without losing its links to programs and history.
+- Preview a guide during training before tapping **Add** to include the movement in the workout.
+
 ### Exercise guides for the full catalog
 
 - Added 3D guides, workout thumbnails and Finnish and English instructions for the remaining 54 built-in exercise IDs. All 82 entries now have an offline guide. The catalog includes several names for the same movement.

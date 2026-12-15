@@ -13,12 +13,12 @@ interface Exercise {
   category?: ExerciseCategory;
   side?: 'Front' | 'Back' | 'Other';
   baseExercise?: string;
-  aliases?: string[];              // alternative names searched during equipment changes
+  aliases?: string[];              // search terms in the library and workout pickers
   description?: LocalizedText;     // { fi, en } technique notes for the exercise guide
 }
 ```
 
-`LocalizedText` is `{ fi: string; en: string }`. Every built-in exercise in [useExercises](../src/features/exercise/hooks/useExercises.ts) has a `description`. Both fields are optional, so older custom exercises and backups without them stay valid. Backup export writes whole exercise records and import passes them through unchanged, so the fields survive a backup round trip. No IndexedDB index or version bump is involved.
+`LocalizedText` is `{ fi: string; en: string }`. Every built-in exercise in [useExercises](../src/features/exercise/hooks/useExercises.ts) has a `description`. The `aliases` and `description` properties are optional, so older custom exercises and backups without them stay valid. Backup export writes whole exercise records and import passes them through unchanged, so the fields survive a backup round trip. No IndexedDB index or version bump is involved.
 
 Built-in exercises live in [useExercises](../src/features/exercise/hooks/useExercises.ts). Custom exercises are stored in IndexedDB and merged at runtime. See [exercises](exercise.md).
 

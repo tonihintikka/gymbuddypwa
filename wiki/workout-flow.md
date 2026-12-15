@@ -78,7 +78,7 @@ The active program is derived, never stored. It is recomputed from `workoutLogs`
 - [Log Set](../src/features/workout/components/SetInputForm.tsx) stretches to the form's content box (`align-self: stretch`, no horizontal padding, no `width: 100%`). WebKit still overflows a content-box button that is `width: 100%` plus padding. See [Safari and WebKit](safari-webkit.md).
 - Under the exercise header, above the set form, [LastSessionRow](../src/features/workout/components/LastSessionRow.tsx) shows `Last time · 12 Nov` and every set of this exercise in the newest saved workout that has it (`60×10 · 60×9 RIR 1 · 57.5×8`). `RIR n` appears only on sets that recorded it. The date reads Today, Yesterday, or day and short month. If the exercise has no saved sets, nothing is shown. Tapping a set copies its weight and reps into the form.
 - [useExerciseHistory](../src/features/workout/hooks/useExerciseHistory.ts) reads `workoutLogs` for both the row and a one-line load hint from the last saved set that has an RIR. The active workout is not in `workoutLogs`, so it is never a source. See [RIR tracking](rir-tracking.md).
-- "Add Exercise" appends a new empty `LoggedExercise`.
+- "Add Exercise" opens the [exercise library](exercise.md#exercise-library). Tap a row to read its guide or **Add** to append an empty `LoggedExercise`. The library editor is available from the start screen.
 
 ## Persistence
 

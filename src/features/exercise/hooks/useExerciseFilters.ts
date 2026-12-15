@@ -1,87 +1,35 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Exercise, ExerciseCategory, MuscleGroup } from '../../../types/models';
+import { useState } from 'react';
+import type { Exercise, ExerciseCategory, MuscleGroup } from '../../../types/models';
+import { matchesExercise } from '../exerciseText';
 
-export type MuscleGroupFilter = MuscleGroup | 'All';
-export type ExerciseCategoryFilter = ExerciseCategory | 'All';
+export function useExerciseFilters(exercises: Exercise[], initiallyOwn = false) {
+  const [search, setSearch] = useState('');
+  const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | ''>('');
+  const [category, setCategory] = useState<ExerciseCategory | ''>('');
+  const [groupByBase, setGroupByBase] = useState(false);
+  const [own, setOwn] = useState(initiallyOwn);
 
-export interface ActiveChip {
-  key: string;
-  label: string;
-  onRemove: () => void;
-}
-
-export interface UseExerciseFiltersResult {
-  search: string;
-  setSearch: (value: string) => void;
-  muscleGroup: MuscleGroupFilter;
-  setMuscleGroup: (value: MuscleGroupFilter) => void;
-  category: ExerciseCategoryFilter;
-  setCategory: (value: ExerciseCategoryFilter) => void;
-  groupByBase: boolean;
-  toggleGroup: () => void;
-  reset: () => void;
-  hasActiveFilters: boolean;
-  activeChips: ActiveChip[];
-  getFiltered: (exercises: Exercise[]) => Exercise[];
-}
-
-export function useExerciseFilters(initial?: Partial<Pick<UseExerciseFiltersResult, 'search' | 'muscleGroup' | 'category' | 'groupByBase'>>): UseExerciseFiltersResult {
-  const [search, setSearch] = useState<string>(initial?.search ?? '');
-  const [muscleGroup, setMuscleGroup] = useState<MuscleGroupFilter>(initial?.muscleGroup ?? 'All');
-  const [category, setCategory] = useState<ExerciseCategoryFilter>(initial?.category ?? 'All');
-  const [groupByBase, setGroupByBase] = useState<boolean>(initial?.groupByBase ?? false);
-
-  const toggleGroup = useCallback(() => setGroupByBase(prev => !prev), []);
-
-  const reset = useCallback(() => {
+  const reset = () => {
     setSearch('');
-    setMuscleGroup('All');
-    setCategory('All');
-  }, []);
+    setMuscleGroup('');
+    setCategory('');
+    setOwn(false);
+    setGroupByBase(false);
+  };
 
-  const hasActiveFilters = useMemo(() => muscleGroup !== 'All' || category !== 'All', [muscleGroup, category]);
+  const filtered = exercises.filter(item =>
+    (!own || item.isCustom) && (!muscleGroup || item.muscleGroup === muscleGroup)
+    && (!category || item.category === category) && matchesExercise(item, search));
 
-  const activeChips = useMemo<ActiveChip[]>(() => {
-    const chips: ActiveChip[] = [];
-    if (muscleGroup !== 'All') {
-      chips.push({
-        key: 'muscleGroup',
-        label: String(muscleGroup),
-        onRemove: () => setMuscleGroup('All'),
-      });
-    }
-    if (category !== 'All') {
-      chips.push({
-        key: 'category',
-        label: String(category),
-        onRemove: () => setCategory('All'),
-      });
-    }
-    return chips;
-  }, [muscleGroup, category]);
-
-  const getFiltered = useCallback((exercises: Exercise[]) => {
-    const query = search.trim().toLowerCase();
-    return exercises.filter(exercise => {
-      const nameMatch = query.length === 0 || exercise.name.toLowerCase().includes(query);
-      const muscleGroupMatch = muscleGroup === 'All' || exercise.muscleGroup === muscleGroup;
-      const categoryMatch = category === 'All' || exercise.category === category;
-      return nameMatch && muscleGroupMatch && categoryMatch;
-    });
-  }, [search, muscleGroup, category]);
+  const groups = new Map<string, Exercise[]>();
+  for (const item of filtered) {
+    const key = groupByBase ? item.baseExercise || item.name : '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(item);
+  }
 
   return {
-    search,
-    setSearch,
-    muscleGroup,
-    setMuscleGroup,
-    category,
-    setCategory,
-    groupByBase,
-    toggleGroup,
-    reset,
-    hasActiveFilters,
-    activeChips,
-    getFiltered,
+    search, setSearch, muscleGroup, setMuscleGroup, category, setCategory,
+    groupByBase, setGroupByBase, own, setOwn, reset, groups, count: filtered.length,
   };
 }

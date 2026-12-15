@@ -1,146 +1,124 @@
-import { useState } from 'react';
-import { Exercise, MuscleGroup, ExerciseCategory } from '../../../types/models';
+import { useState, type FormEvent } from 'react';
+import type { Exercise } from '../../../types/models';
+import { categories, fi, labelFor, muscles, sides } from '../exerciseText';
 
-interface AddExerciseFormProps {
+export interface AddExerciseFormProps {
+  exercise?: Exercise;
   onAdd: (exercise: Omit<Exercise, 'id' | 'isCustom'>) => Promise<boolean>;
   onCancel?: () => void;
+  onDelete?: () => Promise<boolean>;
+  onBusy?: (busy: boolean) => void;
 }
 
-export const AddExerciseForm = ({ onAdd, onCancel }: AddExerciseFormProps) => {
-  const [exerciseName, setExerciseName] = useState('');
-  const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>('Chest');
-  const [category, setCategory] = useState<ExerciseCategory>('Push');
-  const [side, setSide] = useState<'Front' | 'Back' | 'Other'>('Front');
-  const [baseExercise, setBaseExercise] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+function Options({ labels }: { labels: Record<string, string> }) {
+  return <>
+    <option value="">{fi ? 'Ei valittu' : 'Unspecified'}</option>
+    {Object.keys(labels).map(key => <option key={key} value={key}>{labelFor(labels, key)}</option>)}
+  </>;
+}
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+export function AddExerciseForm({ exercise, onAdd, onCancel, onDelete, onBusy }: AddExerciseFormProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const lang = fi ? 'fi' : 'en';
+  const other = fi ? 'en' : 'fi';
 
-    if (!exerciseName.trim()) {
-      setError('Exercise name cannot be empty');
+  async function save(action: () => Promise<boolean>, failure: string) {
+    if (busy) return;
+    setBusy(true);
+    onBusy?.(true);
+    setError('');
+    try {
+      if (await action()) onCancel?.();
+      else setError(failure);
+    } catch {
+      setError(failure);
+    } finally {
+      setBusy(false);
+      onBusy?.(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const value = (key: string) => String(data.get(key) ?? '').trim();
+    const name = value('name');
+    if (!name) {
+      setError(fi ? 'Anna liikkeelle nimi.' : 'Exercise name cannot be empty');
+      form.querySelector('input')?.focus();
       return;
     }
-
-    setIsSubmitting(true);
-    setError(null);
-
-    try {
-      const success = await onAdd({
-        name: exerciseName,
-        muscleGroup,
-        category,
-        side,
-        baseExercise: baseExercise || exerciseName,
+    const description = { fi: value('fi'), en: value('en') };
+    const aliases = value('aliases') === exercise?.aliases?.join(', ')
+      ? exercise.aliases : value('aliases').split(',').map(term => term.trim()).filter(Boolean);
+    const failure = exercise ? (fi ? 'Muokkaus epäonnistui.' : 'Failed to save changes')
+      : (fi ? 'Liikkeen lisäys epäonnistui.' : 'Failed to add exercise');
+    void save(async () => {
+      const ok = await onAdd({
+        name,
+        muscleGroup: value('muscleGroup') as Exercise['muscleGroup'] || undefined,
+        category: value('category') as Exercise['category'] || undefined,
+        side: value('side') as Exercise['side'] || undefined,
+        baseExercise: value('base') || name,
+        aliases: aliases?.length ? aliases : undefined,
+        description: description.fi || description.en ? description : undefined,
       });
+      if (ok && !exercise) form.reset();
+      return ok;
+    }, failure);
+  }
 
-      if (success) {
-        setExerciseName('');
-        if (onCancel) {
-          onCancel();
-        }
-      } else {
-        setError('Failed to add exercise');
-      }
-    } catch (err) {
-      setError('An error occurred while adding the exercise');
-      console.error(err);
-    } finally {
-      setIsSubmitting(false);
+  function remove() {
+    if (!exercise || !onDelete) return;
+    if (window.confirm(fi ? 'Poistetaanko liike ”' + exercise.name + '”? Ohjelmista ja historiasta voi kadota liikkeen nimi.'
+      : 'Delete “' + exercise.name + '”? Programs and history may lose its name.')) {
+      void save(onDelete, fi ? 'Poistaminen epäonnistui.' : 'Failed to delete exercise');
     }
-  };
+  }
 
-  return (
-    <div className="add-exercise-form">
-      <h2>Add New Exercise</h2>
-
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="exercise-name">Exercise Name</label>
-          <input
-            id="exercise-name"
-            type="text"
-            value={exerciseName}
-            onChange={(e) => setExerciseName(e.target.value)}
-            placeholder="Enter exercise name"
-            disabled={isSubmitting}
-            autoFocus
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="muscle-group">Muscle Group</label>
-          <select id="muscle-group" value={muscleGroup} onChange={(e) => setMuscleGroup(e.target.value as MuscleGroup)} disabled={isSubmitting}>
-            <option value="Chest">Chest</option>
-            <option value="Back">Back</option>
-            <option value="Shoulders">Shoulders</option>
-            <option value="Biceps">Biceps</option>
-            <option value="Triceps">Triceps</option>
-            <option value="Quads">Quads</option>
-            <option value="Hamstrings">Hamstrings</option>
-            <option value="Glutes">Glutes</option>
-            <option value="Calves">Calves</option>
-            <option value="Abs">Abs</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="category">Category</label>
-          <select id="category" value={category} onChange={(e) => setCategory(e.target.value as ExerciseCategory)} disabled={isSubmitting}>
-            <option value="Push">Push</option>
-            <option value="Pull">Pull</option>
-            <option value="Legs">Legs</option>
-            <option value="Core">Core</option>
-            <option value="Full Body">Full Body</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="side">Side</label>
-          <select id="side" value={side} onChange={(e) => setSide(e.target.value as 'Front' | 'Back' | 'Other')} disabled={isSubmitting}>
-            <option value="Front">Front</option>
-            <option value="Back">Back</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="base-exercise">Base Exercise (optional)</label>
-          <input
-            id="base-exercise"
-            type="text"
-            value={baseExercise}
-            onChange={(e) => setBaseExercise(e.target.value)}
-            placeholder="e.g., Bench Press"
-            disabled={isSubmitting}
-          />
-        </div>
-
-        {error && <div className="error-message">{error}</div>}
-
-        <div className="form-actions">
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={isSubmitting}
-              className="secondary"
-            >
-              Cancel
-            </button>
-          )}
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Adding...' : 'Add Exercise'}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-};
+  return <form className="catalog-editor" onSubmit={submit}>
+    <fieldset disabled={busy}>
+      <label>{fi ? 'Liikkeen nimi' : 'Exercise Name'}
+        <input name="name" defaultValue={exercise?.name} aria-required="true" />
+      </label>
+      <div className="catalog-pair">
+        <label>{fi ? 'Lihasryhmä' : 'Muscle Group'}
+          <select name="muscleGroup" defaultValue={exercise?.muscleGroup ?? ''}><Options labels={muscles} /></select>
+        </label>
+        <label>{fi ? 'Liiketyyppi' : 'Category'}
+          <select name="category" defaultValue={exercise?.category ?? ''}><Options labels={categories} /></select>
+        </label>
+      </div>
+      <label>{fi ? 'Liikeohje' : 'Exercise guide'}
+        <textarea name={lang} rows={3} defaultValue={exercise?.description?.[lang]}
+          placeholder={fi ? 'Esim. laitteen säädöt ja suoritus' : 'Equipment settings and technique'} />
+      </label>
+      <p>{fi ? 'Ohje näkyy treenin aikana Liikeohje-painikkeesta.' : 'Open this text with Exercise guide during a workout.'}</p>
+      <details>
+        <summary>{fi ? 'Lisätiedot' : 'More details'}</summary>
+        <label>{fi ? 'Muut nimet (erota pilkulla)' : 'Other names (comma-separated)'}
+          <input name="aliases" defaultValue={exercise?.aliases?.join(', ')} />
+        </label>
+        <label>{fi ? 'Kehon puoli' : 'Side'}
+          <select name="side" defaultValue={exercise?.side ?? ''}><Options labels={sides} /></select>
+        </label>
+        <label>{fi ? 'Perusliike' : 'Base Exercise (optional)'}
+          <input name="base" defaultValue={exercise?.baseExercise !== exercise?.name ? exercise?.baseExercise : ''} />
+        </label>
+        <label>{fi ? 'Ohje englanniksi' : 'Guide in Finnish'}
+          <textarea name={other} rows={3} defaultValue={exercise?.description?.[other]} />
+        </label>
+      </details>
+      {error && <p role="alert">{error}</p>}
+      <div className="catalog-pair">
+        {onCancel && <button type="button" className="secondary" onClick={onCancel}>{fi ? 'Peruuta' : 'Cancel'}</button>}
+        <button type="submit">{busy ? (fi ? 'Odota…' : 'Saving...') : exercise ? (fi ? 'Tallenna' : 'Save changes') : (fi ? 'Lisää liike' : 'Add Exercise')}</button>
+      </div>
+      {exercise && onDelete && <button type="button" className="catalog-remove" onClick={remove}>
+        {fi ? 'Poista liike' : 'Delete exercise'}
+      </button>}
+    </fieldset>
+  </form>;
+}

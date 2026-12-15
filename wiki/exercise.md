@@ -6,17 +6,25 @@ Catalog of movements. Built-ins are compiled into the app. Custom exercises are 
 
 - [useExercises](../src/features/exercise/hooks/useExercises.ts) — `defaultExercises` plus custom rows from the `exercises` store.
 - [ExerciseScreen](../src/features/exercise/components/ExerciseScreen.tsx) and [ExerciseList](../src/features/exercise/components/ExerciseList.tsx).
-- [useExerciseFilters](../src/features/exercise/hooks/useExerciseFilters.ts), [FilterChips](../src/features/exercise/components/FilterChips.tsx), [FiltersBottomSheet](../src/features/exercise/components/FiltersBottomSheet.tsx).
-- [AddExerciseForm](../src/features/exercise/components/AddExerciseForm.tsx) creates a custom exercise (UUID, `isCustom: true`).
+- [useExerciseFilters](../src/features/exercise/hooks/useExerciseFilters.ts) and [exerciseText](../src/features/exercise/exerciseText.ts) handle filtering and bilingual search.
+- [AddExerciseDialog](../src/features/exercise/components/AddExerciseDialog.tsx) opens the [custom exercise form](../src/features/exercise/components/AddExerciseForm.tsx).
 
-The Exercise screen opens from the Workout tab start screen ("Edit exercises"). There is no Exercises tab; see [architecture](architecture.md).
+## Exercise library
+
+Open **Edit exercises** (Liikekirjasto) from the Workout start screen. Search by Finnish or English name or by an alias such as `RDL`. **Filters** narrows the list by muscle group and category and can group variations by base exercise. Tap a built-in row to open its guide. Closing it returns you to the same list and search.
+
+**Add Exercise** (Lisää liike) creates a custom exercise. Give it a name and optionally add a muscle group, category and written guide. **More details** contains search aliases, body side, base exercise and a second language for the guide. If you enter one language, the workout shows that text in both locales. A custom exercise uses a dumbbell icon.
+
+After adding an exercise, the **Custom** (Omat) list opens. Tap a row to edit it. Saving keeps its UUID, so programs and workout logs still refer to the same exercise. Deletion requires confirmation and can leave an unknown exercise in older records. Built-in exercises are read-only.
+
+During a workout the [add dialog](../src/features/workout/components/AddExerciseToWorkoutDialog.tsx) uses the same list. Tap the name or picture to preview an available guide. Only **Add** appends the exercise.
 
 ## Rules
 
 - A built-in id is a stable string (`bench-press`, `hack-squat`). The array in `useExercises` is the list.
 - Custom exercises are loaded with [useIndexedDB](../src/hooks/useIndexedDB.ts) on `STORES.EXERCISES` and merged at runtime. They are not in the source array.
 - Filters are muscle group, category, and grouping by `baseExercise`.
-- Every built-in exercise carries an optional bilingual `description` (`{ fi, en }`) with short technique and safety cues, and some carry `aliases` (alternative English names). The active workout uses descriptions in guides and searches aliases in the equipment picker. See [data models](data-models.md).
+- Every built-in exercise carries an optional bilingual `description` (`{ fi, en }`) with short technique and safety cues, and some carry `aliases` (alternative English names). The library and workout pickers search those aliases. See [data models](data-models.md).
 - The same catalog feeds [program editors](program.md) and the add-exercise dialog during a [workout](workout-flow.md).
 
 Shape of an `Exercise`: [data models](data-models.md).

@@ -258,7 +258,7 @@ export const WorkoutScreen = () => {
       <div className="manage-view">
         <div className="manage-header">
           <button type="button" className="text-link manage-back" onClick={closeManageView}>
-            ← Back
+            {fi && manageView === 'exercises' ? '← Takaisin' : '← Back'}
           </button>
         </div>
         {manageView === 'programs' ? <ProgramScreen /> : <ExerciseScreen />}
