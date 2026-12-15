@@ -4,7 +4,7 @@
 
 The catalog has 82 built-in exercise IDs, including 28 in the 40+ program. The [offline guide test](#3d-guides) opened every entry in WebKit and Chrome after stopping the server. Vitest passed 238 tests in 34 files. The motion suite passed 130 tests. These checks cover browser behavior and model geometry. The installed iPhone results below belong to the previous release.
 
-The upgrade test from `4a78187` timed out once while waiting for the new workout header. Three consecutive retries passed. Check which worker controls the first navigation if this recurs.
+WebKit sometimes serves the old HTML immediately after the last workout tab closes. That page can keep the replacement worker waiting. The upgrade check compares the loaded script URL with the two builds. If the previous script loads, it checks the saved data again, closes the tab and leaves the origin without clients for one second before trying again. A second stale response gets a two-second gap. An unknown script, changed data or a third stale response fails the test. The test never forces activation.
 
 ## Release verification on 2026-12-14
 
@@ -86,7 +86,7 @@ For this migration, use `4a78187` as the baseline. Its Lower B rows have no stru
 node scripts/upgrade-acceptance.mjs /path/to/old/dist
 ```
 
-The [upgrade script](../scripts/upgrade-acceptance.mjs) serves both builds successively from one loopback origin in a temporary WebKit profile. It logs 42.5 kg × 12 with RIR 0 on the old build, edits Lower A and waits for the replacement service worker. It then closes the old page and opens the new build.
+The [upgrade script](../scripts/upgrade-acceptance.mjs) serves both builds successively from one loopback origin in a temporary WebKit profile. It logs 42.5 kg × 12 with RIR 0 on the old build, edits Lower A and waits for the replacement service worker. It then closes the old page and [checks which build opens](#catalog-checks-on-2026-12-15).
 
 The **saved template** must gain `restSeconds: 90` for Hack Squat. The **active session**, edited Lower A, history and database version must remain unchanged. The script also opens the Hack Squat guide offline. For later migrations, update the baseline and assertions together.
 

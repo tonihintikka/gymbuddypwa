@@ -151,3 +151,7 @@ All 82 built-in IDs now have [3D guides](exercise.md#3d-exercise-guides). The [b
 ## [2026-12-15] fix | Align release and authoring instructions with the catalog
 
 The [release checks](testing.md#catalog-checks-on-2026-12-15) distinguish the 28-movement SVG preview from the 82-entry app. The [coding guide](../AGENTS.md) now links to the shared 3D generator and the fallback workflow.
+
+## [2026-12-15] fix | Detect an old entry script on immediate reopen
+
+The [upgrade check](testing.md#catalog-checks-on-2026-12-15) verifies saved data on a stale navigation and gives the worker time to activate with all tabs closed. The app still defers updates during a workout.
