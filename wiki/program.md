@@ -23,7 +23,7 @@ Programs are managed from the Workout tab: start screen, "Change program / Edit 
 
 Expand a day and tap **Edit day**. Replace opens the exercise catalog, including custom exercises. Each row keeps its position, targets, notes and rest settings. Add or remove alternatives on that row. Save changes commits the draft to the selected day. Cancel closes it. If another tab changed the day while the editor was open, reopen the editor to load that version. [Day editor](../src/features/workout/components/DayEditor.tsx) and [day storage](../src/features/program/saveDayExercises.ts).
 
-The five-day program offers dumbbell bench press and Smith incline bench press on Day 1's bench row. Day 4 starts with Bird Dog and offers Lever Squat on the Hack Squat row. Existing installations upgrade recognized lower-day defaults when the program loads. See [template migrations](storage.md#changing-a-built-in-template). An empty saved list means the user removed the choices.
+The five-day program offers dumbbell bench press and Smith incline bench press on Day 1's bench row. Day 3 offers the chest-supported lateral raise machine on the lateral raise row. Day 4 starts with Bird Dog and offers Lever Squat on the Hack Squat row. Existing installations upgrade recognized lower-day defaults when the program loads. See [template migrations](storage.md#changing-a-built-in-template). An empty saved list means the user removed the choices.
 
 ## Rest times
 

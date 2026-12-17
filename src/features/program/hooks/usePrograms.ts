@@ -82,7 +82,7 @@ export const builtInPrograms: Program[] = [
       { exerciseId: 'bench-press', targetSets: 4, targetReps: '8-10', notes: 'Push Day' },
       { exerciseId: 'incline-dumbbell-press', targetSets: 3, targetReps: '8-12', notes: 'Push Day' },
       { exerciseId: 'overhead-press', targetSets: 3, targetReps: '8-10', notes: 'Push Day' },
-      { exerciseId: 'lateral-raise', targetSets: 3, targetReps: '10-15', notes: 'Push Day' },
+      { exerciseId: 'lateral-raise', alternativeExerciseIds: ['machine-lateral-raise'], targetSets: 3, targetReps: '10-15', notes: 'Push Day' },
       { exerciseId: 'tricep-pushdown', targetSets: 3, targetReps: '10-15', notes: 'Push Day' },
       { exerciseId: 'overhead-tricep-extension', targetSets: 3, targetReps: '10-15', notes: 'Push Day' },
       // Pull Day
@@ -166,7 +166,7 @@ export const builtInPrograms: Program[] = [
           { exerciseId: 'incline-bench-press', targetSets: 3, targetReps: '10-12', targetRir: 3 },
           { exerciseId: 'lat-pulldown', targetSets: 3, targetReps: '10-12', targetRir: 3 },
           { exerciseId: 't-bar-row', targetSets: 3, targetReps: '10-12', targetRir: 3 },
-          { exerciseId: 'lateral-raise', targetSets: 3, targetReps: '12-15', targetRir: 2 },
+          { exerciseId: 'lateral-raise', alternativeExerciseIds: ['machine-lateral-raise'], targetSets: 3, targetReps: '12-15', targetRir: 2 },
           { exerciseId: 'face-pull', targetSets: 2, targetReps: '12-15', targetRir: 2 },
         ]
       },

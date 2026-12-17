@@ -8,7 +8,7 @@ Expand a day to see the exercises. **Start** begins the workout. The active scre
 
 | I want to… | What to do |
 | --- | --- |
-| See how a movement works | Tap the thumbnail or **Exercise guide** (Liikeohje). All 82 built-in entries have an offline guide, including the 28 movements in the 40+ program. |
+| See how a movement works | Tap the thumbnail or **Exercise guide** (Liikeohje). All 83 built-in entries have an offline guide, including the 29 movements in the 40+ program. |
 | Use different equipment today | Tap **Alternatives** (Vaihda liike). Switching from Hack Squat to Goblet Squat keeps you at exercise 4 of 6 in Lower B. Both exercises count toward the same two-set target. History keeps their weights separate. |
 | Change future workouts | Expand the program day, open **Edit day** and save the new default or alternatives. |
 | Repeat a set | Tap a previous set to fill weight and reps. Enter decimals with a comma or a point. Tap **Log set** (Kirjaa sarja) and wait for the next set number. |

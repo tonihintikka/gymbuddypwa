@@ -352,6 +352,15 @@ export const defaultExercises: Exercise[] = [
       },
 
       {
+        id: 'machine-lateral-raise', name: 'Machine Lateral Raise', isCustom: false, muscleGroup: 'Shoulders', category: 'Push', side: 'Front', baseExercise: 'Lateral Raise',
+        aliases: ['Lateral Raise Machine', 'Seated Lateral Raise'],
+        description: {
+          fi: "Rintatuettu sivunosto laitteessa kohdistuu hartian sivuun; ylätrapetsi ja etuolkapää avustavat. Säädä istuin niin, että olkanivel on vivun nivelen tasalla. Tue rinta pehmusteeseen, ota kahvoista neutraali ote ja pidä kyynärpäissä pieni koukku. Nosta kahvat sivuille noin olkapäiden korkeudelle kyynärpäät edellä ilman kohautusta, ja laske hallitusti. Kevyt kuorma riittää; 40+ -ohjelmassa tavoitteena on noin kaksi toistoa varastossa.",
+          en: "The chest-supported lateral raise machine targets the side of the shoulders, with the upper traps and front delts assisting. Set the seat so your shoulder joint lines up with the lever pivot. Keep your chest on the pad, hold the handles with a neutral grip and a slight elbow bend. Lead with your elbows and raise the handles out to about shoulder height without shrugging, then lower under control. A light load is enough; in the 40+ program the target is about two reps in reserve.",
+        },
+      },
+
+      {
         id: 'smith-shoulder-press', name: 'Smith Shoulder Press', isCustom: false, muscleGroup: 'Shoulders', category: 'Push', side: 'Front', baseExercise: 'Overhead Press',
         description: {
           fi: "Smith-laitteen pystypunnerrus harjoittaa hartioita ohjatulla tangolla. Pidä selkä tuettuna ja keskivartalo tiukkana. Työnnä tanko ylös ja laske se hallitusti olkapäiden eteen.",

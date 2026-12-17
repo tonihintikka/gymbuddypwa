@@ -31,7 +31,7 @@ Shape of an `Exercise`: [data models](data-models.md).
 
 ## Opening an exercise guide
 
-Expand a day or open the current exercise and tap **Exercise guide** (Liikeohje). The guide follows the selected exercise, including a substitute. The 40+ template has 29 positions across five days and 28 distinct illustrated movements when alternatives are included.
+Expand a day or open the current exercise and tap **Exercise guide** (Liikeohje). The guide follows the selected exercise, including a substitute. The 40+ template has 29 positions across five days and 29 distinct illustrated movements when alternatives are included. Day 3 offers the chest-supported lateral raise machine in place of the dumbbell lateral raise.
 
 | Available content | Expanded day | Active workout |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Use the same catalog ID in the [bilingual setup text](../src/features/exercise/g
 
 ## 3D exercise guides
 
-The 82 built-in exercise IDs use 75 distinct rig names. Several exercises share a model. For example, `push-up` and `push-ups` use the same motion so older programs can keep their IDs. The IronFit and PRIMAL chest presses share a schematic press path. The drawings do not specify the dimensions of either machine.
+The 83 built-in exercise IDs use 76 distinct rig names. Several exercises share a model. For example, `push-up` and `push-ups` use the same motion so older programs can keep their IDs. The IronFit and PRIMAL chest presses share a schematic press path. The drawings do not specify the dimensions of either machine.
 
 [Motion families](../tools/motion3d/families.mjs) dispatch each additional rig to its pose and equipment functions. [The projection script](../tools/motion3d/project.mjs) samples these models at five points and stores lines for the SVG fallback. Entries that use an existing drawing, such as the two face pulls, reuse that drawing. The fallback runs without Three.js.
 

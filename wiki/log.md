@@ -171,3 +171,7 @@ The hip thrust guide uses a barbell in the hip crease. The hands keep an overhan
 ## [2026-12-15] fix | Rest the hip thrust bar on the pelvis
 
 The bar center is lifted to the front of the pelvis and thighs, using the shirt, pelvis oval and thigh tube plus the rod radius. It touches that surface at the bottom and at the top and no longer passes through the mesh. A mesh check rejects a bar moved back into the hips.
+
+## [2026-12-17] ingest | Chest-supported lateral raise machine
+
+[Sivunosto laitteessa](exercise.md#opening-an-exercise-guide) is an alternative to the dumbbell lateral raise on Day 3 and on the push day. The [3D guide](../tools/motion3d/limbs.mjs) uses a seat, a chest pad and two handled levers. Existing rows that have not set alternatives receive the new choice when the program loads.

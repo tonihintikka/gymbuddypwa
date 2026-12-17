@@ -55,6 +55,7 @@
   {"id": "front-raise", "rig": "front-raise", "seconds": 4.4, "labels": ["Alkuasento", "Nosta eteen", "Hartioiden taso", "Laske"], "focus": "Sivulta näet, miten painot kulkevat kaaressa eteen."},
   {"id": "dumbbell-front-raise", "rig": "front-raise", "seconds": 4.4, "labels": ["Alkuasento", "Nosta eteen", "Hartioiden taso", "Laske"], "focus": "Katso sivulta, miten kyynärkulma pysyy samana noston ajan."},
   {"id": "cable-lateral-raise", "rig": "cable-lateral-raise", "seconds": 4.4, "labels": ["Alkuasento", "Nosta sivulle", "Hartioiden taso", "Laske"], "focus": "Edestä näet, miten vaijeri kulkee vartalon etupuolella."},
+  {"id": "machine-lateral-raise", "rig": "machine-lateral-raise", "seconds": 4.4, "labels": ["Alkuasento", "Nosta sivulle", "Hartioiden taso", "Laske"], "focus": "Edestä näet, miten kahvat nousevat olkanivelen ympäri."},
   {"id": "smith-shoulder-press", "rig": "smith-shoulder-press", "seconds": 4.6, "labels": ["Alkuasento", "Punnerra", "Yläasento", "Laske"], "focus": "Sivulta näet tangon pystysuoran liikeradan kasvojen edessä."},
   {"id": "barbell-curl", "rig": "barbell-curl", "seconds": 4.2, "labels": ["Alkuasento", "Koukista", "Yläasento", "Laske"], "focus": "Katso sivulta, miten tanko liikkuu kyynärpäiden pysyessä paikallaan."},
   {"id": "hammer-curl", "rig": "hammer-curl", "seconds": 4.2, "labels": ["Alkuasento", "Koukista", "Yläasento", "Laske"], "focus": "Edestä näet, miten kämmenet pysyvät vastakkain."},

@@ -56,6 +56,10 @@ describe('mergeMissingTargetRir', () => {
     saved.description = 'Custom description';
     const merged = mergeMissingTargetRir(saved, builtIn)!;
     expect(merged.days![0].exercises[0].alternativeExerciseIds).toEqual(['dumbbell-bench-press', 'smith-incline-bench-press']);
+    const upperSaved: Program = structuredClone(builtIn);
+    delete upperSaved.days![2].exercises[3].alternativeExerciseIds;
+    const upper = mergeMissingTargetRir(upperSaved, builtIn)!;
+    expect(upper.days![2].exercises[3].alternativeExerciseIds).toEqual(['machine-lateral-raise']);
     expect(merged.days![1].exercises[0].alternativeExerciseIds).toEqual([]);
     expect(merged.description).toBe('Custom description');
     expect(mergeMissingTargetRir(merged, builtIn)).toBeNull();

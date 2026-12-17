@@ -31,6 +31,12 @@ function checkMovement(m){
           near(W.z,a.W.z);
           near(W.x,a.W.x);
           assert(b.W.y>a.W.y+.28);
+        }else if(m.rig==='machine-lateral-raise'){
+          const bend=E.clone().sub(S).angleTo(W.clone().sub(E));
+          assert(bend>rad(20)&&bend<rad(120));
+          assert(a.W.y<S.y-.32 && Math.abs(b.W.y-S.y)<.25);
+          assert(Math.abs(b.W.x)>Math.abs(a.W.x)+.28);
+          near(W.z,a.W.z);
         }else if(m.rig==='cable-lateral-raise'){
           if(j===0)near(W.distanceTo(a.W),0);
           else assert(b.W.x>a.W.x+.35 && b.W.z>S.z+.15);

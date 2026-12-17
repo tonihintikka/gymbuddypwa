@@ -2,7 +2,7 @@ import {V,offset,up,forward,joint,rad} from './geometry.mjs';
 import {footPitch} from './limits.mjs';
 
 const lying=k=>k==='skull-crusher'||k==='dumbbell-skull-crusher';
-const seated=k=>['leg-extension','preacher-curl','smith-shoulder-press'].includes(k);
+const seated=k=>['leg-extension','preacher-curl','smith-shoulder-press','machine-lateral-raise'].includes(k);
 const preacherAngle=rad(46);
 const smithOffset=.225;
 
@@ -31,6 +31,17 @@ export function movement(move,t,len,cycle,base){
       const angle=rad(17+68*q);
       a.E=bend(S,u,angle,s*.028);
       a.W=bend(a.E,l,angle+rad(10),s*.018);
+    }else if(k==='machine-lateral-raise'){
+      // The lever pivot sits just in front of the shoulder. The handle stays
+      // on that arc, with a slight elbow bend when the arms can reach it.
+      const dz=.055, hang=.24, raised=1.48;
+      const angle=hang+(raised-hang)*q;
+      const clearance=Math.max(.22, S.y-(H.y+.02));
+      const wanted=Math.min((u+l)*.94, clearance/Math.cos(hang));
+      const lever=Math.sqrt(Math.max(.05, wanted*wanted-dz*dz));
+      const pivot=S.clone().add(V(0,0,dz));
+      a.W=pivot.clone().add(V(s*Math.sin(angle)*lever,-Math.cos(angle)*lever,0));
+      a.E=joint(S,a.W,u,l,V(s*.15,-.2,1));
     }else if(k==='cable-lateral-raise'){
       if(s===1){
         const angle=rad(6+83*q);
@@ -106,13 +117,45 @@ function cables(root,k,{p,group,box,disc,strut,mid,link,dark,metal,navy,trim,ora
 
 export function equipment(root,move,len,parts){
   const k=move.rig;
-  const {p,box,disc,group,pad,support,strut,link,weight,mid,orange,trim,navy,metal,dark,both}=parts;
+  const {p,box,disc,rod,group,pad,support,strut,link,weight,mid,orange,trim,navy,metal,dark,both}=parts;
   const {hip,tilt}=p;
   if(seated(k)){
     const seat=hip.clone().add(V(0,-.14,.074));
     support(seat);
     pad(seat,.46,.38);
-    if(k==='preacher-curl'){
+    if(k==='machine-lateral-raise'){
+      const chest=offset(p.shoulder,forward(tilt),.16).add(V(0,-.06,0));
+      const board=box(root,chest,.36,.46,.07,dark,.02);
+      board.rotation.x=-.22;
+      support(chest.clone().add(V(0,-.22,.08)));
+      const pivots=p.sides.map(({S})=>S.clone().add(V(0,0,.055)));
+      for(const pivot of pivots){
+        disc(root,pivot,.07,.04,orange);
+        strut(pivot.clone().add(V(0,-.55,.12)),pivot,.03,navy);
+      }
+      const levers=both.map(()=>link(.026,metal));
+      const handles=both.map(()=>{
+        const grip=group(root);
+        rod(grip,V(0,-.02,-.07),V(0,.03,.07),.016,orange);
+        return grip;
+      });
+      const stackBase=chest.clone().add(V(.42,-chest.y+.08,.05));
+      box(root,stackBase,.28,.1,.32,navy);
+      const stack=group(root,stackBase);
+      for(let i=0;i<6;i++)box(stack,V(0,.12+i*.042),.24,.036,.22,i===5?orange:trim);
+      const pulley=V(0,p.shoulder.y+.16,chest.z+.02);
+      disc(root,pulley,.05,.04,dark);
+      const wires=both.map(()=>link(.008,dark));
+      return ({sides,depth})=>{
+        sides.forEach(({S,W},i)=>{
+          const pivot=S.clone().add(V(0,0,.055));
+          levers[i](pivot,W);
+          handles[i].position.copy(W);
+          wires[i](pulley,W.clone().lerp(pivot,.35));
+        });
+        stack.position.y=depth*.16;
+      };
+    }else if(k==='preacher-curl'){
       const center=bend(p.shoulder,len.upperArm*.65,preacherAngle);
       const slope=Math.PI/2-preacherAngle;
       const rest=offset(center,up(slope),-.106);
