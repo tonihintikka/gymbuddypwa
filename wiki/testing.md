@@ -35,6 +35,7 @@ npm test
 npm --prefix tools/motion3d test
 npm --prefix tools/motion3d run build
 npm run acceptance
+node scripts/set-keyboard-acceptance.mjs
 node scripts/exercise-library-acceptance.mjs
 node scripts/guide-acceptance.mjs
 node scripts/guides-3d-acceptance.mjs
@@ -68,16 +69,22 @@ Vitest runs React Testing Library tests in jsdom. The [active workout store test
 
 [Simulator findings](../docs/2026-12-02-simulator-findings-and-backlog.md) record observed failures and the remaining work.
 
+## Set entry with a keyboard
+
+See [the iPhone keyboard bug](bugs/ios-set-entry-focus.md) for the symptom and fix. The [WebKit keypad test](../scripts/set-keyboard-acceptance.mjs) opens Upper B with five previous sets, logs two sets and edits the third. The script simulates the keyboard resize and subsequent pan by changing `visualViewport` in desktop WebKit. The test checks the field position and focus separately, including a tap on Log set. Use the installed test below for the actual iPhone keyboard.
+
 ## Automated iPhone workout
 
-Use a dedicated English-language iPhone simulator with a decimal point keypad and test data. Disconnect the hardware keyboard in Simulator. The test saves a real workout to the local QA profile and terminates the standalone web app to check recovery.
+Use a dedicated English-language iPhone simulator with a decimal point keypad and test data. Disconnect the hardware keyboard in Simulator. The test saves two Upper B workouts and one Lower B workout to the local QA profile and terminates the standalone web app to check recovery.
 
 1. Run `npm run build` and `npm run preview -- --host 127.0.0.1 --port 5234 --strictPort`.
 2. In simulator Safari, open `http://127.0.0.1:5234/`. Add the page to the Home Screen as **GymTrack QA** with Open as Web App enabled. Keep the icon on page one or two. Start with the program list or the default 40+ program and no unfinished workout.
 3. Find the simulator UUID with `xcrun simctl list devices booted`. From the repository root run `bash scripts/ios/run.sh <UUID>`. The [runner](../scripts/ios/run.sh) copies its Xcode project to a temporary directory and prints the result folder.
-4. Open the resulting `.xcresult` in Xcode. Review the exercise editor and both set entry screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
+4. Open the resulting `.xcresult` in Xcode. Review the exercise editor, the Upper B keypad before and after the edit, and both Lower B set screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
 
-[Phone.swift](../scripts/ios/Phone.swift) enters a name in the exercise editor, cancels and opens the Bench Press guide. It then opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
+[Phone.swift](../scripts/ios/Phone.swift) enters a name in the exercise editor, cancels and opens the Bench Press guide. It saves five sets on Incline Bench Press to populate the history and load hint. On a second Upper B workout it opens Weight after two sets, waits for the keypad to settle and changes 40 to 41.5 kg for set 3.
+
+It then opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
 
 ## Exercise library checks
 

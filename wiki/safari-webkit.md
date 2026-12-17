@@ -18,7 +18,7 @@ The button label is `Log set N` (the set being logged); the layout rules are the
 
 ## Keyboard and dialogs
 
-[SetInputForm](../src/features/workout/components/SetInputForm.tsx) watches focus and changes to `visualViewport`. When the keypad or navigation bar covers the button, the form scrolls `.app-content` as far as the space above the inputs allows. Tapping the submit button while an input is focused prevents the pointer press from moving focus. [Training.css](../src/features/workout/components/Training.css) sets a 52 px minimum height for that button and hides the header artwork at viewport heights up to 600 px.
+[SetInputForm](../src/features/workout/components/SetInputForm.tsx) adjusts the inner scroll position when the iPhone keypad opens. If Weight or Reps disappears, check both focus and visibility. The [problem and solution](bugs/ios-set-entry-focus.md) explain the two viewport changes and why the Log set button also handles `mousedown`.
 
 [WorkoutDialog](../src/features/workout/components/WorkoutDialog.tsx) uses `showModal()` for equipment changes, text guides and finishing a workout on supported browsers. The [illustrated guide](../src/features/exercise/guides/guide.ts) has its own modal dialog. Check the bottom bar and focus return on the installed app.
 

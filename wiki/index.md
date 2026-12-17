@@ -26,5 +26,6 @@ Open the page for the feature you are changing. Follow the [coding workflow](../
 
 ## Bugs and decisions
 
+- [iPhone keyboard hides the active set field](bugs/ios-set-entry-focus.md) (viewport movement, focus loss on submit and regression checks)
 - [Bottom nav not fixed](bugs/bottom-nav-not-fixed.md) (page width and the old RIR table)
 - [Global CSS leaks](bugs/global-css-leaks.md) (button and summary styles shared across screens)

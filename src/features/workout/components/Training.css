@@ -1,5 +1,6 @@
 .app-content.training {
   padding: 0 env(safe-area-inset-right) calc(68px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  scroll-padding-top: calc(8px + env(safe-area-inset-top));
   scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom));
   background: #f4f6fb;
   color: #182043;
