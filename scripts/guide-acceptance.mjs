@@ -14,7 +14,7 @@ const errors=[];page.on('pageerror',err=>errors.push(err.message));
 try {
   await page.goto(pathToFileURL(resolve('docs/treeniliikkeen-vaihto.html')).href);
   const names=await page.evaluate(()=>programGuideMoves.map(m=>m.name));
-  assert.equal(names.length,28);
+  assert.equal(names.length,29);
   for(const name of names){
     if(await page.locator('#current').textContent()!==name){
       await btn('Vaihda liike').tap();await btn(name).tap();
@@ -28,7 +28,7 @@ try {
     await btn('Sulje').tap();
     await page.waitForFunction(()=>document.activeElement?.id==='info');
   }
-  console.log('Opened, scrubbed and closed all 28 guides from the file preview.');
+  console.log('Opened, scrubbed and closed all 29 guides from the file preview.');
   await page.goto(server.resolvedUrls.local[0]);
   await btn('Select Day').click();
   await page.getByRole('button',{name:/^Day 4 - Lower B/}).tap();

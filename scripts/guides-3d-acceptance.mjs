@@ -12,7 +12,7 @@ try{
   const program=builtInPrograms.find(p=>p.id==='five-day-40plus');
   for(const day of program.days)for(const row of day.exercises)
     for(const id of [row.exerciseId,...row.alternativeExerciseIds??[]])names.set(id,setup[id][0]);
-  assert.equal(names.size,28);
+  assert.equal(names.size,29);
   const {defaultExercises}=await catalog.ssrLoadModule('/src/features/exercise/hooks/useExercises.ts');
   for(const exercise of defaultExercises){
     const row=setup[exercise.id];
