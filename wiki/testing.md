@@ -35,6 +35,7 @@ npm test
 npm --prefix tools/motion3d test
 npm --prefix tools/motion3d run build
 npm run acceptance
+node scripts/set-keyboard-acceptance.mjs
 node scripts/exercise-library-acceptance.mjs
 node scripts/guide-acceptance.mjs
 node scripts/guides-3d-acceptance.mjs
@@ -68,16 +69,22 @@ Vitest runs React Testing Library tests in jsdom. The [active workout store test
 
 [Simulator findings](../docs/2026-12-02-simulator-findings-and-backlog.md) record observed failures and the remaining work.
 
+## Set entry with a keyboard
+
+See [the iPhone keyboard bug](bugs/ios-set-entry-focus.md) for the symptom and fix. The [WebKit keypad test](../scripts/set-keyboard-acceptance.mjs) opens Upper B with five previous sets, logs two sets and edits the third. The script simulates the keyboard resize and subsequent pan by changing `visualViewport` in desktop WebKit. The test checks the field position and focus separately, including a tap on Log set. Use the installed test below for the actual iPhone keyboard.
+
 ## Automated iPhone workout
 
-Use a dedicated English-language iPhone simulator with a decimal point keypad and test data. Disconnect the hardware keyboard in Simulator. The test saves a real workout to the local QA profile and terminates the standalone web app to check recovery.
+Use a dedicated English-language iPhone simulator with a decimal point keypad and test data. Disconnect the hardware keyboard in Simulator. The test saves two Upper B workouts and one Lower B workout to the local QA profile and terminates the standalone web app to check recovery.
 
 1. Run `npm run build` and `npm run preview -- --host 127.0.0.1 --port 5234 --strictPort`.
 2. In simulator Safari, open `http://127.0.0.1:5234/`. Add the page to the Home Screen as **GymTrack QA** with Open as Web App enabled. Keep the icon on page one or two. Start with the program list or the default 40+ program and no unfinished workout.
 3. Find the simulator UUID with `xcrun simctl list devices booted`. From the repository root run `bash scripts/ios/run.sh <UUID>`. The [runner](../scripts/ios/run.sh) copies its Xcode project to a temporary directory and prints the result folder.
-4. Open the resulting `.xcresult` in Xcode. Review the exercise editor and both set entry screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
+4. Open the resulting `.xcresult` in Xcode. Review the exercise editor, the Upper B keypad before and after the edit, and both Lower B set screenshots. The Log set button must be above the keyboard for each tap. XCTest can query the keyboard frame only when the accessibility process exposes it. Check for new Web or SpringBoard reports in `~/Library/Logs/DiagnosticReports` after the test exits.
 
-[Phone.swift](../scripts/ios/Phone.swift) enters a name in the exercise editor, cancels and opens the Bench Press guide. It then opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
+[Phone.swift](../scripts/ios/Phone.swift) enters a name in the exercise editor, cancels and opens the Bench Press guide. It saves five sets on Incline Bench Press to populate the history and load hint. On a second Upper B workout it opens Weight after two sets, waits for the keypad to settle and changes 40 to 41.5 kg for set 3.
+
+It then opens Lower B, enters 42.5 kg × 12 twice on Hack Squat, reopens the PWA from its icon, skips the countdown and changes to Goblet Squat. The position must still read 4 / 6. The test then saves the workout.
 
 ## Exercise library checks
 
@@ -85,7 +92,7 @@ Use a dedicated English-language iPhone simulator with a decimal point keypad an
 
 ## WebKit guide checks
 
-[guide-acceptance.mjs](../scripts/guide-acceptance.mjs) opens, scrubs and closes the 28 movements in the [40+ SVG preview](../docs/treeniliikkeen-vaihto.html). After editing a 40+ guide, regenerate [the preview data](../docs/guide-preview.js) with `node scripts/build-guide-preview.mjs` before testing.
+[guide-acceptance.mjs](../scripts/guide-acceptance.mjs) opens, scrubs and closes the 29 movements in the [40+ SVG preview](../docs/treeniliikkeen-vaihto.html). After editing a 40+ guide, regenerate [the preview data](../docs/guide-preview.js) with `node scripts/build-guide-preview.mjs` before testing.
 
 The script then checks the production build separately. It enters `42,5`, reps, RIR 0 and three modifiers, opens a guide offline, checks the draft and switches equipment. It also checks the Goblet Squat overhead view and the 3D guide for Decline Bench Press. The [workout screen tests](../src/features/workout/components/__tests__/ActiveWorkoutScreen.test.tsx) cover the generic icon and text button for custom exercises. The installed iPhone test covers the actual software keyboard.
 
@@ -105,6 +112,6 @@ The **saved template** must gain `restSeconds: 90` for Hack Squat. The **active 
 
 Run `npm run check:motion` from the repository root to check the 3D catalog without a browser. Run `npm --prefix tools/motion3d test` for [regression and contact tests](../tools/motion3d/check-poses.mjs). These include a horizontal shoe on a straightened leg, a knee bending backwards, a hip thrust hand that leaves the bar, a hip thrust elbow folded up over the shoulder, and a hip thrust bar moved into the pelvis. The examples preserve bone lengths. The bar check compares the rod with the shirt, pelvis and thigh meshes. The [lower-body tests](../tools/motion3d/check-lower.mjs) also check floor clearance, weight contact and the alternating sides of bicycle crunches and mountain climbers. Run `node tools/motion3d/project.mjs` after changing those poses or equipment. The build compares the generated keyframes with the checked-in file.
 
-After a production build, run `node scripts/guides-3d-acceptance.mjs` for WebKit. Add `--chrome` for Chrome. The [test](../scripts/guides-3d-acceptance.mjs) compares the recipe IDs with the full built-in catalog, checks the 28 program IDs and the image files in the service worker cache, goes offline before the first open and checks the thumbnail, movement and focus for every exercise. It also checks camera controls, measurements, small displays and the SVG fallback. Set `WEBKIT_EXECUTABLE` as above if needed.
+After a production build, run `node scripts/guides-3d-acceptance.mjs` for WebKit. Add `--chrome` for Chrome. The [test](../scripts/guides-3d-acceptance.mjs) compares the recipe IDs with the full built-in catalog, checks the 29 program IDs and the image files in the service worker cache, goes offline before the first open and checks the thumbnail, movement and focus for every exercise. It also checks camera controls, measurements, small displays and the SVG fallback. Set `WEBKIT_EXECUTABLE` as above if needed.
 
 The [iPhone check](../scripts/ios/Phone.swift) captures the default 3D view and the side view of Hack Squat before entering sets. Review the screenshots for empty canvases and controls obscured by the keyboard.

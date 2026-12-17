@@ -49,13 +49,13 @@ let stopped = false;
 try {
   await page.goto(server.resolvedUrls.local[0]);
   await button('Liikekirjasto').tap();
-  await button('Kaikki (82)').waitFor();
+  await button('Kaikki (83)').waitFor();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await server.close();
   stopped = true;
   await page.waitForFunction(() => document.querySelector('.catalog img')?.naturalWidth > 0);
   assert.ok((await search.boundingBox()).y >= 52);
-  assert.equal(await page.locator('.catalog-row img').count(), 82);
+  assert.equal(await page.locator('.catalog-row img').count(), 83);
   await capture('liikekirjasto');
   for (const [width, height] of [[844, 390], [320, 568]]) {
     await page.setViewportSize({ width, height });

@@ -27,6 +27,54 @@ final class Phone: XCTestCase {
         add(attachment)
     }
 
+    func saveWorkout() {
+        button("Finish Workout").tap()
+        button("Save workout").tap()
+        button("Done").tap()
+    }
+
+    func checkUpperBKeyboard() {
+        let start = "Start Day 3 - Upper B"
+        let weight = web.textFields.element(boundBy: 0)
+        let reps = web.textFields.element(boundBy: 1)
+
+        // Populate both rows of previous sets and the load recommendation.
+        button(start).tap()
+        weight.tap()
+        weight.typeText("40")
+        reps.tap()
+        reps.typeText("12")
+        for number in 1...5 {
+            button("RIR 2").tap()
+            button("Log set " + String(number)).tap()
+        }
+        XCTAssertTrue(button("Log set 6").exists)
+        saveWorkout()
+
+        button(start).tap()
+        button("40×12 RIR 2").tap()
+        button("Log set 1").tap()
+        button("Log set 2").tap()
+        let third = button("Log set 3")
+        capture("Upper B before keypad")
+        // Tap to the right of the centred number so the caret follows the last digit.
+        weight.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+        // Check after the native pan, before typing could bring the field back.
+        sleep(2)
+        capture("Upper B keypad settled")
+        XCTAssertTrue(weight.isHittable && reps.isHittable && third.isHittable)
+        XCTAssertGreaterThanOrEqual(weight.frame.minY, 60)
+        XCTAssertEqual(weight.value as? String, "40")
+        weight.typeText(XCUIKeyboardKey.delete.rawValue + "1.5")
+        XCTAssertEqual(weight.value as? String, "41.5")
+        capture("Upper B weight edited")
+        third.tap()
+        XCTAssertTrue(button("Log set 4").exists)
+        capture("Upper B after set 3")
+        XCTAssertTrue(weight.isHittable && reps.isHittable)
+        saveWorkout()
+    }
+
     func testInstalledWorkout() {
         continueAfterFailure = false
         launchQA()
@@ -53,6 +101,7 @@ final class Phone: XCTestCase {
         if web.buttons["Select Day"].exists {
             button("Select Day").tap()
         }
+        checkUpperBKeyboard()
         button("Start Day 4 - Lower B").tap()
         for _ in 0..<3 { button("Next").tap() }
         capture("Hack squat")
@@ -96,8 +145,6 @@ final class Phone: XCTestCase {
         let position = web.staticTexts["Exercise 4 / 6"].firstMatch
         XCTAssertTrue(position.waitForExistence(timeout: 3))
         capture("After equipment change")
-        button("Finish Workout").tap()
-        button("Save workout").tap()
-        button("Done").tap()
+        saveWorkout()
     }
 }

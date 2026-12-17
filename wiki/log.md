@@ -175,3 +175,7 @@ The bar center is lifted to the front of the pelvis and thighs, using the shirt,
 ## [2026-12-17] ingest | Chest-supported lateral raise machine
 
 [Sivunosto laitteessa](exercise.md#opening-an-exercise-guide) is an alternative to the dumbbell lateral raise on Day 3 and on the push day. The [3D guide](../tools/motion3d/limbs.mjs) uses a seat, a chest pad and two handled levers. Existing rows that have not set alternatives receive the new choice when the program loads.
+
+## [2026-12-17] fix | Keep the active set input visible on iPhone
+
+The [iPhone set entry fix](bugs/ios-set-entry-focus.md) keeps the active field visible after the viewport moves and preserves focus on submit. The [Upper B checks](testing.md#set-entry-with-a-keyboard) cover a third set with two rows of previous results.

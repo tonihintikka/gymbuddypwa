@@ -80,24 +80,45 @@ export const SetInputForm = ({
     const element = form.current;
     const viewport = window.visualViewport;
     if (!element || !viewport) return;
+    const scroll = element.closest('.app-content');
+    const button = element.querySelector('.log-set-btn');
+    if (!scroll || !button) return;
+
+    let frame = 0;
     const reveal = () => {
-      if (!element.querySelector('.set-input-row input:focus')) return;
-      const scroll = element.closest('.app-content');
-      const button = element.querySelector('.log-set-btn');
-      if (!scroll || !button) return;
+      frame = 0;
+      const focused = element.querySelector('.set-input-row input:focus');
+      if (!focused) return;
+
+      // iOS may pan the visual viewport after the keypad has already resized it.
+      // Measure both edges again, including the space occupied by the status bar.
       const nav = document.querySelector('.app-nav');
-      const bottom = Math.min(viewport.height + viewport.offsetTop, nav?.getBoundingClientRect().top ?? Infinity);
-      const overflow = button.getBoundingClientRect().bottom + 8 - bottom;
-      const available = element.getBoundingClientRect().top - viewport.offsetTop - 8;
-      if (overflow > 0 && available > 0) scroll.scrollTop += Math.min(available, overflow);
+      const top = viewport.offsetTop + (parseFloat(getComputedStyle(scroll).scrollPaddingTop) || 8);
+      const bottom = Math.min(viewport.height + viewport.offsetTop, nav?.getBoundingClientRect().top ?? Infinity) - 8;
+      if (bottom <= top) return;
+      const field = focused.getBoundingClientRect();
+      const formTop = element.getBoundingClientRect().top;
+      const buttonBottom = button.getBoundingClientRect().bottom;
+      // Prefer the field itself when there isn't room for the label and button.
+      const start = buttonBottom - formTop <= bottom - top ? formTop : field.top;
+      const delta = Math.min(start - top, Math.max(0, buttonBottom - bottom));
+      if (Math.abs(delta) >= 1) scroll.scrollTop += delta;
     };
-    viewport.addEventListener('resize', reveal);
-    viewport.addEventListener('scroll', reveal);
-    element.addEventListener('focusin', reveal);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(reveal);
+    };
+    viewport.addEventListener('resize', schedule);
+    viewport.addEventListener('scroll', schedule);
+    window.addEventListener('scroll', schedule);
+    element.addEventListener('focusin', schedule);
+    element.addEventListener('input', schedule);
     return () => {
-      viewport.removeEventListener('resize', reveal);
-      viewport.removeEventListener('scroll', reveal);
-      element.removeEventListener('focusin', reveal);
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener('resize', schedule);
+      viewport.removeEventListener('scroll', schedule);
+      window.removeEventListener('scroll', schedule);
+      element.removeEventListener('focusin', schedule);
+      element.removeEventListener('input', schedule);
     };
   }, []);
 
@@ -111,6 +132,11 @@ export const SetInputForm = ({
     setWeight(formatKg(pickedSet.weight));
     setReps(String(pickedSet.reps));
   }, [pickedSet]);
+
+  // WebKit can still send a compatibility mousedown after a cancelled pointerdown.
+  const keepInputFocus = (event: React.MouseEvent) => {
+    if (form.current?.querySelector('.set-input-row input:focus')) event.preventDefault();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,10 +198,8 @@ export const SetInputForm = ({
 
       <button
         type="submit"
-        onPointerDown={event => {
-          // Keep the iOS keypad on the active number field through a tap.
-          if (form.current?.querySelector('.set-input-row input:focus')) event.preventDefault();
-        }}
+        onPointerDown={keepInputFocus}
+        onMouseDown={keepInputFocus}
         className="log-set-btn" data-saved={saved}
         disabled={waitingForSave || parseWeightInput(weight) === null || !reps}
       >

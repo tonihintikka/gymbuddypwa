@@ -9,6 +9,10 @@ All notable changes to GymTrack PWA are documented here.
 - Day 3 of the 40+ program can substitute a chest-supported lateral raise machine for the dumbbell lateral raise. The same choice is on the push day of Push/Pull/Legs. Open **Alternatives** and tap **Use today**. The row keeps its sets, reps and RIR 2.
 - The machine guide shows a seat, a chest pad and two levers with handles. Raise the handles out to about shoulder height and lower them under control.
 
+### Set entry on iPhone
+
+- Keep Weight and Reps visible when the keyboard opens and the screen shifts. Tapping Log set keeps the active field focused.
+
 ## 2026-12-15
 
 ### Exercise library

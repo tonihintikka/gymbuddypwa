@@ -14,6 +14,22 @@ describe('SetInputForm set number', () => {
   });
 });
 
+describe('Log set focus', () => {
+  it.each(['Weight', 'Reps'])('keeps %s focused through WebKit compatibility mouse events', label => {
+    const onLogSet = vi.fn();
+    render(<SetInputForm initialWeight="40" initialReps="12" onLogSet={onLogSet} />);
+    const button = screen.getByRole('button', { name: 'Log set 1' });
+    expect(fireEvent.mouseDown(button)).toBe(true);
+    const input = screen.getByLabelText(label);
+    input.focus();
+    expect(fireEvent.pointerDown(button)).toBe(false);
+    expect(fireEvent.mouseDown(button)).toBe(false);
+    fireEvent.click(button);
+    expect(input).toHaveFocus();
+    expect(onLogSet).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('SetInputForm weight', () => {
   it('accepts a comma as the decimal separator', () => {
     const onLogSet = vi.fn();
